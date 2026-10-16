@@ -41,7 +41,7 @@ All price + market data for a symbol in one call.
 | HTTP | Meaning |
 |---|---|
 | 400 | Bad request — missing params, validation failed, or Orderly error |
-| 401 | Auth failure — missing or expired `session` (`session_required`: sign a fresh one), or an invalid Bankr API key |
+| 401 | Auth failure — missing or expired `session` (`session_required`: sign a fresh one), missing/expired Lab signature (`labAuth`), wallet not registered, or an invalid Bankr API key |
 | 409 | `key_required` / `key_expired` — the wallet has no live trading key: run the Registration Flow, then retry |
 | 403 | Forbidden — Bankr key has `allowedRecipients` set |
 | 404 | Not found — symbol, order, or resource doesn't exist |
@@ -52,6 +52,8 @@ All price + market data for a symbol in one call.
 |---|---|---|
 | `session_required` | Missing, expired or ended session, or no walletAddress | Mint and sign a fresh session (`GET /v2/session/new`), retry once |
 | `walletSig_required` | An out-of-date endpoint still asking for the retired static signature | Stop and tell the user; never sign `nexus-trading-key-v1` |
+| `sign_to_save` / `sign_to_read` (401) | Lab write or full Lab read without a valid `labAuth`; `reason` says why | Sign the Lab message (feed-leaderboard.md → "The Lab signature"); nothing was written |
+| `published_permanent` (409) | Tried to delete a published call | Published calls are permanent; nothing to fix |
 | `wallet_not_registered` | No Orderly account in KV | Run registration flow |
 | `insufficient_margin` | Not enough free collateral | Reduce size, add leverage, or deposit |
 | `below_min_notional` | Order below Orderly minimum (~$10) | Increase notional |
