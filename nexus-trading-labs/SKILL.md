@@ -51,8 +51,8 @@ A v2 session alone doesn't close that: any old copy of the signature still re-de
 and from then on the old signature gets `401 v1_retired`. Anything else (e.g. `skipped_in_use` while a v1 agent
 holds a position) = still live: tell the user, and register again once that's cleared.
 
-**Saving to a user's Lab (calls, notes, profile, copying a call) needs a SECOND signature, `labAuth`**, over a
-different message, valid 24h. walletSig does not work there. Message, body format and the read → change → write
+**Saving to a user's Lab (calls, notes, profile, copying a call) and posting comments or reactions need a
+SECOND signature, `labAuth`**, over a different message, valid 24h. walletSig does not work there. Message, body format and the read → change → write
 rule: references/feed-leaderboard.md → "Trader Lab".
 
 ---
