@@ -45,7 +45,7 @@ A second signature, separate from `walletSig`. Sign this exact text with `sign_m
 
 ```
 Nexus Lab: sign in with this wallet
-Lets Nexus save and open your calls, notes and profile, post your comments, reactions and takes, and update your follows, notifications, phone alerts and Telegram link.
+Lets Nexus save and open your calls, notes and profile, post your comments, reactions and takes, and update your follows, notifications, phone alerts, Telegram link and desk membership.
 Address: <the wallet address, all lowercase>
 Timestamp: <ts>
 No funds move. No trades. Valid 24 hours.
@@ -78,6 +78,7 @@ No funds move. No trades. Valid 24 hours.
 | `expired` | signed more than 24 hours ago | sign again with a fresh `ts` |
 | `future` | `ts` is more than 5 minutes ahead of the server | use the current time in ms |
 | `wrong_signer` | the signature doesn't recover to the address in the URL | right wallet? address lowercased in the message? text exactly as above? |
+| `resign` | signed over the older text (without "desk membership"), on a route that only takes the current one | sign the text above again |
 
 Fix the cause once and retry once. Never loop, never fall back to an unsigned write, and never save from
 the public view to get around it. If it still fails, tell the user nothing was saved.
