@@ -24,8 +24,8 @@ keldrin tells you what happened, what is coming and what a Coinbase tokenized st
 |---|---|---|
 | REST API | `https://keldrin.vercel.app/v1/...` (below) | free, fair use |
 | Remote MCP | `claude mcp add --transport http keldrin https://keldrin.vercel.app/mcp` | free |
-| CLI | `npx -y keldrin@0.7.1 context NVDAc` (no dependencies, Node 20+) | free |
-| Snapshot / report on keldrin | `GET /v1/snapshot`, `GET /v1/report?token=NVDAc` | 3 free complete answers per client per day, then 402 |
+| CLI | `npx -y keldrin@0.7.2 context NVDAc` (no dependencies, Node 20+) | free |
+| Snapshot / report on keldrin | `GET /v1/snapshot`, `GET /v1/report?token=NVDAc` | 3 free complete answers a day per network address (shared by every agent or user calling from that address), then 402; paid calls have no daily limit and need no account |
 | Snapshot / report via x402 | `https://x402.bankr.bot/0xb98f0de777eea8c481b64e33d3e0066cea38fa91/keldrin-snapshot` and `.../keldrin-report` (also `https://keldrin.vercel.app/api/snapshot` and `/api/report`, which forward to them) | $0.05 USDC on Base per call |
 
 Docs: `https://keldrin.vercel.app/llms.txt` · contract: `https://keldrin.vercel.app/openapi.json`.
@@ -34,11 +34,17 @@ Docs: `https://keldrin.vercel.app/llms.txt` · contract: `https://keldrin.vercel
 
 - "When is the next dividend or split for NVDAc, and how will the token's multiplier change?" → `GET /v1/assets/{token}/corporate-actions`
 - "What was AAPLc's NAV every trading day last month, with proof?" → `GET /v1/assets/{token}/nav/history?interval=daily&from=YYYY-MM-DD`
+- "When did NVIDIA last report earnings, with the filing?" → `GET /v1/assets/{token}/earnings` (SEC 8-K item 2.02 with SEC's acceptance time; past releases only, no predicted dates)
+- "How volatile is NVDAc, and what was its worst drawdown?" → `GET /v1/assets/{token}/risk` (from official NAV closes; history, not a forecast)
 - "Is the NAV I see fresh, or is the market closed?" → `GET /v1/assets/{token}/market-context`
 - "What does the token trade at on Base right now, and how deep is the market?" → `GET /v1/assets/{token}/dex`
+- "How many tokens have launched against NVDAc on Clanker, and how much trades in those pools?" → `GET /v1/assets/{token}/adoption` (verified Clanker v5 pools: launches, swaps, stock-side volume net/tax/gross; these pools price the community token in the stock, never the stock itself)
+- "Which stocks do builders pair new tokens with?" → `GET /v1/pairs/overview?platform=clanker`; the pools themselves → `GET /v1/pairs?stock={token}`
 - "Give me all of it for every stock in one call" → snapshot; "everything about one stock" → report.
 
-Don't use it for: stocks that are not Coinbase tokenized stocks on Base, live equity prices on the exchange, order execution, or advice. NAV, market context and DEX prices exist only for tokens with a verified Chainlink NAV feed (`GET /mcp` tool `list_assets` with `with_nav_only: true`, or the snapshot's list); corporate actions cover all tracked tokens.
+Every token in `GET /v1/assets` says what is verified for it, and for each missing capability why (`missing`, explained in `meta.missing_reasons`): `coverage_level` is `full` (NAV history, risk, market context, corporate actions; DEX price where verified pools exist, see `capabilities.dex_price`), `market` (verified DEX pools, no verified NAV), `identity` (identity and corporate actions only) `unverified`, or `unknown` (coverage could not be read right now).
+
+Don't use it for: stocks that are not Coinbase tokenized stocks on Base, live equity prices on the exchange, order execution, or advice. NAV, risk and market context exist only for tokens with a verified Chainlink NAV feed (`GET /mcp` tool `list_assets` with `with_nav_only: true`, or the snapshot's list); DEX prices exist where verified plain pools exist (`capabilities.dex_price`); corporate actions cover all tracked tokens.
 
 Tokens are given as a contract address (preferred) or an exact symbol such as `NVDAc`.
 
@@ -88,4 +94,4 @@ Rules:
 
 ## Privacy
 
-keldrin's API stores no request content. The free-try counter keeps a salted hash of the client address per day (deleted after 2 days), never the address itself. Paid calls pass through Bankr x402 Cloud.
+keldrin's API stores no request content. The free-try counter keeps a salted hash of the caller's network address per day (so agents on one shared server share one allowance) (deleted after 2 days), never the address itself. Paid calls pass through Bankr x402 Cloud.
