@@ -17,7 +17,7 @@ curl -q -sS 'https://futurecast.ml85.xyz/api/v1/x402/signals/btc-eth-snapshot?ut
 
 An available snapshot returns HTTP 402 with exactly 50,000 atomic USDC units on Base (eip155:8453). HTTP 409 means there is no active eligible observation. HTTP 503 indicates unavailability. Neither response asks for payment.
 
-In [NeuraLiquid MCP v1.4.0](https://github.com/Marcolist/neuraliquid-mcp/releases/tag/v1.4.0), use `inspect_btc_eth_snapshot` and `check_purchase_readiness(product="btc_eth_snapshot")`. After operator approval, `buy_or_resume_btc_eth_snapshot` uses a dedicated snapshot receipt file. Reuse the same file if confirmation is pending. Once finalized, the receipt retrieves the same token, direction and UTC observation time for 24 hours. [Snapshot checkout](https://futurecast.ml85.xyz/quickstart?utm_source=bankr#btc-eth-snapshot)
+In [NeuraLiquid MCP v1.4.2](https://github.com/Marcolist/neuraliquid-mcp/releases/tag/v1.4.2), use `inspect_btc_eth_snapshot` and `check_purchase_readiness(product="btc_eth_snapshot")`. After operator approval, `buy_or_resume_btc_eth_snapshot` uses a dedicated snapshot receipt file. Pass the snapshot checkout link below as `handoff_url` to both the free inspection and the approved purchase. After HTTP 202 the running MCP client polls the saved receipt automatically. A restart with the same private file resumes that receipt without another signature. Once finalized, the receipt retrieves the same token, direction and UTC observation time for 24 hours. [Snapshot checkout](https://futurecast.ml85.xyz/quickstart?utm_source=bankr#btc-eth-snapshot)
 
 ## Continuous watchlist access
 
