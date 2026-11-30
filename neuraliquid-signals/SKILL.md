@@ -17,7 +17,7 @@ curl -q -sS 'https://futurecast.ml85.xyz/api/v1/x402/signals/btc-eth-snapshot?ut
 
 An available snapshot returns HTTP 402 with exactly 50,000 atomic USDC units on Base (eip155:8453). HTTP 409 means there is no active eligible observation. HTTP 503 indicates unavailability. Neither response asks for payment.
 
-In [NeuraLiquid MCP v1.4.2](https://github.com/Marcolist/neuraliquid-mcp/releases/tag/v1.4.2), use `inspect_btc_eth_snapshot` and `check_purchase_readiness(product="btc_eth_snapshot")`. After operator approval, `buy_or_resume_btc_eth_snapshot` uses a dedicated snapshot receipt file. Pass the snapshot checkout link below as `handoff_url` to both the free inspection and the approved purchase. After HTTP 202 the running MCP client polls the saved receipt automatically. A restart with the same private file resumes that receipt without another signature. Once finalized, the receipt retrieves the same token, direction and UTC observation time for 24 hours. [Snapshot checkout](https://futurecast.ml85.xyz/quickstart?utm_source=bankr#btc-eth-snapshot)
+In [NeuraLiquid MCP v1.4.3](https://github.com/Marcolist/neuraliquid-mcp/releases/tag/v1.4.3), use `inspect_btc_eth_snapshot` and `check_purchase_readiness(product="btc_eth_snapshot")`. After operator approval, `buy_or_resume_btc_eth_snapshot` uses a dedicated snapshot receipt file. Pass the snapshot checkout link below as `handoff_url` to both the free inspection and the approved purchase. After HTTP 202 the running MCP client polls the saved receipt automatically. A restart with the same private file resumes that receipt without another signature. Once finalized, the receipt retrieves the same token, direction and UTC observation time for 24 hours. [Snapshot checkout](https://futurecast.ml85.xyz/quickstart?utm_source=bankr#btc-eth-snapshot)
 
 ## Continuous watchlist access
 
@@ -29,7 +29,7 @@ Use this skill when someone wants a directional research alert, wants to check t
 
 Inspect the [historical event example](https://futurecast.ml85.xyz/api/v2/signals/example) for free. With an existing x402 pass, call `read_agent_events` in the [NeuraLiquid MCP client](https://github.com/Marcolist/neuraliquid-mcp). Keep its `next_cursor` and send it as `cursor` on the next read, at least 30 seconds later. Each revision identifies the candle, observation time, direction or conflict, and expiry. Direct HTTP clients select `?view=events-v2` on the paid endpoint with their existing bearer token.
 
-For operators who prefer MCP checkout, `buy_or_resume_pass` can buy one 5 USDC Base day pass using a separately configured, authorized wallet and budget. Resume pending purchases with the same private pass file.
+For operators who prefer MCP checkout, `buy_or_resume_pass` can buy one 5 USDC Base day pass using a separately configured, authorized wallet and budget. If MCP reports a pending day pass, wait `retry_after_seconds` and call the same tool with the same private pass file. The receipt keeps its polling deadline across restarts.
 
 ## Check the offer
 
@@ -43,7 +43,7 @@ Check the live terms before authorizing any purchase. The day pass uses x402 v2 
 
 ## Use an existing pass
 
-Supply the path to the buyer's private pass file. The helper reads a FutureCast client file (`access_token`) or a NeuraLiquid MoonPay checkout receipt (`data.access_token`). The helper sends it only to the fixed FutureCast HTTPS endpoint, follows no redirects and omits the token from output. Keep this file local and set permissions to `0600`.
+Supply the path to the buyer's private pass file. The helper reads a FutureCast client file (`access_token`), a private NeuraLiquid MCP day-pass receipt (`token` and `status_path`), or a MoonPay checkout receipt (`data.access_token`). The helper sends it only to the fixed FutureCast HTTPS endpoint, follows no redirects and omits the token from output. Keep this file local and set permissions to `0600`.
 
 ```sh
 python3 scripts/watchlist.py read --pass-file ./access.json

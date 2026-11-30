@@ -52,6 +52,10 @@ def saved_token(path):
             if target.scheme != 'https' or target.netloc.lower() not in (HOST, HOST + ':443'):
                 raise ValueError('This pass identifies a different service.')
     token = saved.get('access_token') or details.get('access_token')
+    if token is None and saved.get('resource', PATH) == PATH:
+        status_path = saved.get('status_path')
+        if isinstance(status_path, str) and re.fullmatch(r'/api/v1/x402/payments/[a-zA-Z0-9_-]{1,128}', status_path):
+            token = saved.get('token')
     if not isinstance(token, str) or not re.fullmatch(r'[0-9a-f]{64}', token):
         raise ValueError('No valid bearer token in the pass file. Resume any pending purchase with its original client.')
     return token
