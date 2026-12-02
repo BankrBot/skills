@@ -132,6 +132,33 @@ Content-Type: application/json
 
 ---
 
+## Connect Lite — locks on public repos without the App (v5.4)
+
+For a **public** repo owned by the login, a lock may verify through
+Connect Lite instead of the App: the repo is connected once
+(`POST /api/lite/connect/start` → commit the two generated files →
+`POST /api/lite/connect/verify`, done by the user on the website),
+then:
+
+```http
+POST {API}/api/lite/verify
+Content-Type: application/json
+
+{ "githubLogin": "their-login", "repo": "owner/repo", "wallet": "0x…", "chain": "base" }
+```
+
+returns a `verificationToken` marked `via: "lite", purpose: "lock"` —
+present it to `/api/agent/lock` and confirm-lock exactly like an App
+token. Refusals: `LITE_NOT_CONNECTED`, `LITE_CONNECTION_MISMATCH`,
+`LAUNCH_WALLET_NOT_LINKED`. **Locks only:** a lite token at
+prepare-launch/onboard returns 403 `LAUNCH_TOKEN_LITE_NOT_FOR_LAUNCH`
+and lite grants carry no `launchVerified` stamp. Status:
+`GET /api/lite/status?repo=owner/repo`. Lock bodies also accept
+`countMode: "releases"` (count semver release tags instead of
+pushes; pass it on both prepare and confirm).
+
+---
+
 ## POST /api/agent/lock
 
 Prepare lock transactions + Bankr execution instructions (one-shot).

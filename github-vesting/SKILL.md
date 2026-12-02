@@ -2,7 +2,7 @@
 name: github-vesting
 description: GitHub-gated token vesting on proofofdev.xyz — lock ANY ERC-20 on Base or Robinhood Chain (4663) via api.proofofdev.xyz, link GitHub, repo claims. Use for github vesting, lock tokens, vesting progress, link github, proofofdev, robinhood, RHAGENT. NEVER use github-vesting.vercel.app for API.
 tags: [github, vesting, bankr, base, robinhood, defi, proofofdev]
-version: 5.3
+version: 5.4
 ---
 
 # GitHub Vesting — Bankr agent skill
@@ -171,6 +171,24 @@ You **can** lock **any ERC-20 on Base or Robinhood Chain (4663)** from terminal 
    | `LAUNCH_NOT_OWNER_OR_ADMIN` | Verify with the login that owns/admins the repo. |
    | `LAUNCH_WALLET_NOT_LINKED` | `POST /api/agent/link-github` with `{ "wallet": "0x…", "githubLogin": "their-login" }` → send the user the returned `linkUrl` to open once → re-verify. |
    | `LAUNCH_TOKEN_EXPIRED` / `LAUNCH_TOKEN_UNKNOWN_NONCE` (on steps 1/5) | Re-run this step for a fresh token and continue; do not re-do steps that already landed. |
+
+   **Connect Lite alternative (locks on PUBLIC repos only).** If the
+   repo is public and owned by the user's login and the user does not
+   want to install the GitHub App, a lock can verify through Connect
+   Lite instead: the repo is connected once via
+   `POST /api/lite/connect/start` + committing the two generated
+   files + `POST /api/lite/connect/verify` (the user does this on the
+   website, signed in), then **`POST /api/lite/verify`** with the same
+   body as this step returns a `verificationToken` marked
+   `via: "lite"` — use it in steps 1 and 5 exactly like the App
+   token. Lite refusals: `LITE_NOT_CONNECTED` (connect the repo
+   first), `LITE_CONNECTION_MISMATCH` (the connection is bound to a
+   different login/wallet), `LAUNCH_WALLET_NOT_LINKED` (link first,
+   same fix as above). **Lite is locks-only**: never present a lite
+   token to prepare-launch or onboard — it is refused with
+   `LAUNCH_TOKEN_LITE_NOT_FOR_LAUNCH`, and lite grants get no
+   `launchVerified` stamp. Private repos and launches always use the
+   App verification above.
    A verified launcher is auto-enrolled for ShipRewards at
    registration. Enrolment is an eligibility record, not a payout:
    the per-merge ShipRewards payment that exists today pays the **PR
@@ -207,6 +225,7 @@ You **can** lock **any ERC-20 on Base or Robinhood Chain (4663)** from terminal 
    - `token` = symbol from **wallet holdings on that chain**, fee-recipient name, or **`0x` contract address**
    - `amount` = human units (`855000000`, `855M`, `3.49M`)
    - **Milestone field is exactly `pushesPerMilestone`** (`1` = release after each push). There is **no** `releasesPerMilestone` request field — that name exists only in the on-chain `Locked` event, and sending it is silently ignored, leaving a single end-of-schedule release. After preparing, confirm the response's `pushesPerMilestone` matches the user's cadence before signing.
+   - **Counting mode `countMode`**: `"pushes"` (default) counts production-branch pushes; `"releases"` counts semver release tags instead (branch pushes are then ignored, and `totalPushes`/`pushesPerMilestone` describe releases). Pass `countMode` on BOTH step 1 and step 5 when the user wants release-based vesting; an absent field always means pushes, and existing grants never change mode.
 
    **Multiple locks per repo (GitEscrowV3, the current escrow).**
    A repo may carry several concurrent locks — different tokens,
