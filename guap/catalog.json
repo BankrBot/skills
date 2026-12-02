@@ -13,7 +13,8 @@
     "Install the guap skill (command below)",
     "In guap (getguap.xyz), open Settings, Bankr, Connect Bankr, and say the code to your agent",
     "Confirm on guap, then save the bank account you want naira in",
-    "Say: cash out $20 to my bank, and send the one line your agent gives you"
+    "Say: cash out $20 to my bank, and send the one line your agent gives you",
+    "Or say: buy $20 of USDC, check the account in guap Activity, and pay the exact naira it shows"
   ],
   "install": {
     "type": "bankr",
