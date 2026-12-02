@@ -227,11 +227,15 @@ What the other things you might send get — none of them `transact: true`:
 | the implementation behind the proxy | `INSUFFICIENT_EVIDENCE`, `candidate_is_the_implementation_not_the_proxy` |
 | another address — the entity's contract for a different role, or its address on another chain | `INSUFFICIENT_EVIDENCE`, `candidate_does_not_match_the_target_published_for_this_role` |
 | a target whose role cannot be read from the entity's own source on that call | `INSUFFICIENT_EVIDENCE`, `contract_purpose_unverified` |
+| the published target, when the chain's explorer answers about that exact address and reports no contract there | `INSUFFICIENT_EVIDENCE`, `no_contract_at_this_address_on_this_chain` |
 | a published file and the on-chain registry that disagree | `CONFLICT`, no address |
 
 The first four rows were measured across the eight cases in run
-44908148728, with zero wrong `transact: true`. The last two are exercised by the
-repository's tests on recorded fixtures, not live.
+44908148728, with zero wrong `transact: true`. The last three are exercised by the
+repository's tests on recorded fixtures, not live. The explorer row was added on
+2026-12-02: before that an explorer reporting no contract left a note and the
+answer was still `transact: true`; an explorer that cannot be reached still does
+not block a pass, and the answer says it rests on the entity's publication alone.
 
 Versions 1.0.0 and 1.0.1 of this file showed a Lido emergency-multisig
 address as their passing example. That example is withdrawn: for
