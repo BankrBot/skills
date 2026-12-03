@@ -81,9 +81,14 @@ The coin appears on https://memebank.bot under the Launches tab.
 ## Pairing
 
 `quote` defaults to `WETH`. A meme can instead be born priced in a
-tokenized stock: `ANTc`, `NVDAc`, `AAPLc`, `GOOGLc`, `METAc`, `AMZNc`,
-`SPCXc`, or `MUc`. Use a stock only when the user asks for one. The live
-list is at `GET https://memebank.bot/api/stocks`.
+tokenized stock (Base B20, 40 of them): `AAPLc`, `AMDc`, `AMZNc`,
+`ANTc`, `ASTSc`, `AVGOc`, `BEc`, `CRCLc`, `DJTc`, `DUOLc`, `GMEc`,
+`GOOGLc`, `HIMSc`, `HOODc`, `HTZc`, `INTCc`, `LLYc`, `METAc`, `MRNAc`,
+`MRVLc`, `MSFTc`, `MSTRc`, `MUc`, `NFLXc`, `NVDAc`, `ORCLc`, `PFEc`,
+`PLTRc`, `PMc`, `PYPLc`, `QUBTc`, `RBLXc`, `RDDTc`, `SKHYc`, `SNDKc`,
+`SOUNc`, `SPCXc`, `TSLAc`, `TTWOc`, or `WENc`. Use a stock only when
+the user asks for one. The live list is at
+`GET https://memebank.bot/api/stocks`.
 
 ## Errors
 
