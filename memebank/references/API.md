@@ -46,6 +46,7 @@ Errors are JSON with an `error` message:
 | 400 | `{"error": "…"}` | Validation failed; the message names the field |
 | 409 | `{"error": "$SCAT is on cooldown until …", "freesAt": "<ISO time>", "lastLaunchAt": "<ISO time>", "token": "0x…"}` | Ticker launched within the last 24 hours |
 | 413 | `{"error": "Body too large."}` | Request over 10 MB |
+| 429 | `{"error": "…"}` | Rate limited — a per-visitor hourly limit or the launchpad's daily cap; the error message says which. Only successful launches count toward either limit |
 | 503 | `{"error": "Launch signer is not configured on this server."}` | Pad signer unavailable |
 
 Image sourcing: exactly one of `imageDataUrl` or `imageUrl` carries the
