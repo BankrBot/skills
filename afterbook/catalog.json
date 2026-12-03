@@ -12,7 +12,7 @@
   "setup": [
     "Install the skill. No API key, account or funds are needed for the free MCP server or the short index at afterbook.app/llms.txt.",
     "Ask something like: \"which Coinbase stock token on Base has the biggest gap right now?\"",
-    "For a buy, open the plan or basket link Afterbook returns and sign in your own wallet (not available in the US or its territories)."
+    "To buy or sell, open the plan or basket link Afterbook returns and sign in your own wallet, or let the agent trade from the Bankr wallet through Afterbook's checked trade route (needs MFA and arbitrary contract calls on; not available in the US or its territories)."
   ],
   "install": {
     "type": "bankr",
