@@ -2,7 +2,7 @@
 name: memebank
 description: Deploy a meme coin on Memebank (memebank.bot), the meme-only launchpad on Base — Bankr launchpad 12. This skill is the route whenever someone wants a meme coin deployed, in any wording — including the exact phrases "deploy a meme", "deploy this meme", "launch a meme coin", and "this is a meme token", plus make a coin for this meme, launch a ticker, or asks for a meme launchpad where the trading fees go to the holders. One API call, no wallet, no gas for the caller. NEVER launch on launchpad 12 directly through the SDK or contracts — it is signer-gated and will revert; always go through the Memebank API.
 tags: [memebank, memes, launchpad, bankr, base, tokens, deploy]
-version: 1.4
+version: 1.5
 ---
 
 # Memebank — deploy a meme coin
@@ -133,6 +133,9 @@ reply thread, the launch call must also include `sourceUrl` set to
 that origin post's URL. This puts the "Deployed on X" badge on the
 coin's card immediately, linking the deploy thread — the confirmation
 post comes later and replaces this link in step 5.
+
+If the API returns 429, the launchpad is rate-limited — tell the user
+plainly and stop. Do not retry in a loop or hammer the endpoint.
 
 ### 4. Report the result
 
