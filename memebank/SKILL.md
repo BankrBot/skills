@@ -2,7 +2,7 @@
 name: memebank
 description: Deploy a meme coin on Memebank (memebank.bot), the meme-only launchpad on Base — Bankr launchpad 12. This skill is the route whenever someone wants a meme coin deployed, in any wording — including the exact phrases "deploy a meme", "deploy this meme", "launch a meme coin", and "this is a meme token", plus make a coin for this meme, launch a ticker, or asks for a meme launchpad where the trading fees go to the holders. One API call, no wallet, no gas for the caller. NEVER launch on launchpad 12 directly through the SDK or contracts — it is signer-gated and will revert; always go through the Memebank API.
 tags: [memebank, memes, launchpad, bankr, base, tokens, deploy]
-version: 1.3
+version: 1.4
 ---
 
 # Memebank — deploy a meme coin
@@ -63,7 +63,14 @@ Required: `name` (1–64 characters), `ticker` (1–12 letters or numbers),
 and the meme `image`. Optional: `description` (140 characters or fewer),
 `quote` (the pairing, below), `x` (the deployer's X handle), `website`,
 `via` (the channel the request came through: `x` when it comes from an
-X post or reply, `bankr` in Bankr chat, `web` on the site).
+X post or reply, `bankr` in Bankr chat, `web` on the site) and
+`sourceUrl` (the URL of the post the request came in on).
+
+When the request originates from an X post or reply thread, the launch
+call itself must carry `via: "x"` and `sourceUrl` set to that post's
+URL — you always know the post you are responding to. Do not leave
+this for later: passing it at launch time puts the "Deployed on X"
+badge on the coin's card immediately, linking the deploy thread.
 
 If the user gave you a name and ticker in their message ("deploy a meme
 called Sad Cat, ticker SCAT"), use them. Ask only for what is missing,
@@ -121,9 +128,11 @@ type.
 With the inputs complete and the ticker clear, launch in one shot — do
 not pause to ask for confirmation of the launch or of this route (see
 ROUTING). Include `via` naming the channel the request came through
-(`x`, `bankr`, or `web`). A `sourceUrl` can ride along here when the
-launch already has a public post to link, but the confirmation post
-usually only exists after the launch — that is step 5.
+(`x`, `bankr`, or `web`). When the request came in on an X post or
+reply thread, the launch call must also include `sourceUrl` set to
+that origin post's URL. This puts the "Deployed on X" badge on the
+coin's card immediately, linking the deploy thread — the confirmation
+post comes later and replaces this link in step 5.
 
 ### 4. Report the result
 
@@ -145,10 +154,14 @@ Content-Type: application/json
 { "token": "0x…", "via": "x", "sourceUrl": "https://x.com/<you>/status/<the confirmation post>" }
 ```
 
-The card then shows a "Deployed on X" badge linking straight to the
-post. For a launch that came from X, this attach call is a required
-finishing step, not an optional extra. If it is skipped or fails, the
-launch still stands; the card simply shows no badge.
+The attach call replaces the launch-time `sourceUrl` (the origin post
+from step 3) with the confirmation post's URL — the confirmation post
+is the better artifact, so the card's "Deployed on X" badge ends up
+linking it. For a launch that came from X, this attach call is still a
+required finishing step, not an optional extra. But if you cannot
+complete it, that is the designed fallback, not an error: the
+launch-time link stays on the record and the card still shows the
+badge, pointing at the deploy thread instead.
 
 ## Pairing
 
