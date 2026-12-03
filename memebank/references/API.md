@@ -21,6 +21,8 @@ Request body (JSON):
 | `quote` | no | The pairing. Defaults to `WETH` when unspecified — omit `quote` rather than guess a pairing. A stock symbol from GET /api/stocks only when the user named that stock |
 | `x` | no | X handle, with or without `@` |
 | `website` | no | Project website |
+| `via` | no | The channel the request came through: `x`, `bankr`, or `web` (a short token; stored on the record and returned by GET /api/launches) |
+| `sourceUrl` | no | http(s) link, 512 characters or fewer, to the public post behind the launch. An invalid value is ignored — it never fails the launch |
 
 Success (200):
 
@@ -62,6 +64,34 @@ Fixed launch parameters (set by the backend, not the caller):
 `buybackBps 0`, `vesting {bps: 0}`, no creator fee recipient. The pad's
 own payee (1% of the post-Bankr remainder of each fee) is configured on
 the launchpad itself.
+
+## POST /api/launches/source
+
+Attaches (or updates) the deploy source on a launch that already
+happened. This is how an agent links its public confirmation post,
+which only exists after the launch:
+
+```bash
+curl -s -X POST https://memebank.bot/api/launches/source \
+  -H 'Content-Type: application/json' \
+  -d '{ "token": "0x…", "via": "x", "sourceUrl": "https://x.com/bankrbot/status/…" }'
+```
+
+| Field | Required | Rules |
+|---|---|---|
+| `token` | yes | The launched token's address; must match a stored launch record (case-insensitive) |
+| `sourceUrl` | yes | http(s) link, 512 characters or fewer |
+| `via` | no | Channel token (`x`, `bankr`, `web`); stored when sent |
+
+Success (200) returns the updated launch record as stored, including
+its new `via` and `sourceUrl`. When the `sourceUrl` points at x.com or
+twitter.com, the coin's card on https://memebank.bot shows a "Deployed
+on X" badge linking to the post.
+
+Errors: `404 {"error": "No launch record for that token."}` when the
+token matches no stored record; `400` when `sourceUrl` is not a valid
+http(s) link within the length limit, or when `token` is not an
+address.
 
 ## GET /api/ticker/:ticker
 
@@ -138,8 +168,10 @@ Current list (Base, all 8 decimals, 40 stocks): AAPLc
 
 Every launch on pad 12, newest first, merged from Bankr's index and
 Memebank's own records: `{ "launches": [ { token, txHash, name, symbol,
-description, image, metadataUri, quoteSymbol, quoteAddress, launchedAt } ] }`.
-This feeds the Launches tab at https://memebank.bot.
+description, image, metadataUri, quoteSymbol, quoteAddress, launchedAt,
+via, sourceUrl } ] }`. `via` and `sourceUrl` are the deploy source (see
+POST /api/launches/source) and are `null` when the launch carries
+neither. This feeds the Launches tab at https://memebank.bot.
 
 ## Worked example
 
