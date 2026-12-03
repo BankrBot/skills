@@ -18,7 +18,7 @@ Request body (JSON):
 | `imageDataUrl` | one of the two | `data:image/png;base64,...` — png, jpeg, gif, or webp; 100 bytes to 4 MB decoded |
 | `imageUrl` | one of the two | Direct http(s) link to the image file; the server fetches it (up to 3 redirects) and applies the same type and size rules. If both are sent, `imageDataUrl` wins |
 | `description` | no | 140 characters or fewer |
-| `quote` | no | `WETH` (default) or a stock symbol from GET /api/stocks |
+| `quote` | no | The pairing. Defaults to `WETH` when unspecified — omit `quote` rather than guess a pairing. A stock symbol from GET /api/stocks only when the user named that stock |
 | `x` | no | X handle, with or without `@` |
 | `website` | no | Project website |
 
