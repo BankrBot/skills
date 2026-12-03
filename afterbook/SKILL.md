@@ -217,7 +217,10 @@ limits ($500 a transaction and a day by default); and a little ETH on Base for g
    approval first if there is one, wait until it is mined, then the swap. Each one as
    is, through the Wallet API's submit (`POST /wallet/submit` or `bankr wallet submit`)
    with its `to`, `data`, `value` `"0"` and `chainId` `8453`. `minAmountOut` is the
-   least the swap accepts; it reverts rather than fill below it.
+   least the swap accepts; it reverts rather than fill below it. Right after the
+   approval is mined, a node a block or more behind may not have it yet, and the swap
+   is refused as a revert: wait a few seconds and submit it once more. If `validUntil`
+   is nearly up, call the route again with a new payment instead.
 4. **Report the swap** once it is mined: `POST https://afterbook.app/api/swap/log` with
    `{"hash": "<the swap transaction hash>"}` (free). Then tell the user what was spent
    and received, from the chain.
