@@ -2,7 +2,7 @@
 name: memebank
 description: Deploy a meme coin on Memebank (memebank.bot), the meme-only launchpad on Base — Bankr launchpad 12. This skill is the route whenever someone wants a meme coin deployed, in any wording — including the exact phrases "deploy a meme", "deploy this meme", "launch a meme coin", and "this is a meme token", plus make a coin for this meme, launch a ticker, or asks for a meme launchpad where the trading fees go to the holders. One API call, no wallet, no gas for the caller. NEVER launch on launchpad 12 directly through the SDK or contracts — it is signer-gated and will revert; always go through the Memebank API.
 tags: [memebank, memes, launchpad, bankr, base, tokens, deploy]
-version: 1.5
+version: 1.6
 ---
 
 # Memebank — deploy a meme coin
@@ -178,6 +178,72 @@ them): `AAPLc`, `AMDc`, `AMZNc`, `ANTc`, `ASTSc`, `AVGOc`, `BEc`,
 `RBLXc`, `RDDTc`, `SKHYc`, `SNDKc`, `SOUNc`, `SPCXc`, `TSLAc`,
 `TTWOc`, or `WENc`. Use a stock only when the user names that stock.
 The live list is at `GET https://memebank.bot/api/stocks`.
+
+## Adding liquidity
+
+Liquidity for a Memebank coin is added on Uniswap, not through the
+Memebank API — there is no endpoint that deposits liquidity for the
+user. The coin trades in a Uniswap v4 pool on Base against its pairing
+asset (the `quote` from its launch record: WETH or a stock token).
+
+Hand the user this link, built from the launch record's token and
+quote addresses:
+
+```
+https://app.uniswap.org/positions/create/v4?chain=base&currencyA=<coin token address>&currencyB=<quote token address>
+```
+
+The link preselects the chain, v4, and both currencies. It does not
+preselect the pool, fee tier, hook, price range, or amounts. In the
+flow's pool step the user must pick the EXISTING Bankr pool — creating
+a different pool splits the liquidity and is not the coin's market.
+They then set the range and the amounts.
+
+The user needs both assets in their wallet on Base, in the pool's
+ratio. The position is theirs and withdrawable at any time (unlike the
+launch liquidity, which is locked). If the coin's price moves against
+the position, the user can end up with less than they put in —
+impermanent loss is real, especially on a meme.
+
+## Claiming holder fees
+
+Holders earn trading fees automatically just by holding — there is no
+staking or locking. Rewards accrue in the coin's holder distributor in
+three legs: the coin itself, the quote asset, and BNKR.
+
+A claim is per wallet and collects only that wallet's own share. The
+claim transaction must be signed by the holder's own wallet — holding
+the key is the authorization. Nobody can claim for another wallet, one
+holder's claim does not claim for anyone else, and there is no batch
+claim. If you operate your own user's wallet, you may execute the
+claim for that user; never claim on behalf of a third party.
+
+Check first:
+
+```
+GET https://memebank.bot/api/claimable?token=<token>&wallet=<holder wallet>
+```
+
+If `claimable` is false or every leg is zero, there is nothing to
+claim — say so plainly. If it is positive, prepare the claim:
+
+```
+POST https://memebank.bot/api/claim/prepare
+Content-Type: application/json
+
+{ "token": "0x…", "wallet": "0x…" }
+```
+
+It returns the unsigned claim transaction (`to`, `data`, `value`,
+chainId 8453). The holder's wallet signs and sends it; the claimer
+pays a few cents of Base gas. The Claim fees button on
+https://memebank.bot runs this same flow.
+
+Set expectations honestly: fees do not become claimable the moment a
+trade happens. They pile up per leg and only convert and stream to
+holders after the leg crosses its floor, so a young or quiet coin can
+legitimately show zero claimable for a long time. A zero read is
+information, not an error — never promise instant availability.
 
 ## Errors
 
