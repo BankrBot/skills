@@ -176,6 +176,64 @@ via, sourceUrl } ] }`. `via` and `sourceUrl` are the deploy source (see
 POST /api/launches/source) and are `null` when the launch carries
 neither. This feeds the Launches tab at https://memebank.bot.
 
+## GET /api/claimable
+
+What a holder wallet can claim for a coin right now:
+
+```
+GET https://memebank.bot/api/claimable?token=<token>&wallet=<wallet>
+```
+
+```json
+{
+  "token": "0x…",
+  "wallet": "0x…",
+  "claimable": true,
+  "legs": [
+    { "asset": "0x…", "symbol": "BNKR", "decimals": 18, "amount": "1230000000000000000", "formatted": "1.23" }
+  ]
+}
+```
+
+`legs` lists each reward stream (the coin itself, the quote asset,
+BNKR) with the raw `amount` (smallest unit, as a string) and its
+`formatted` value. `claimable` is true when at least one leg is
+positive. A wallet that never held the coin, or a coin whose fee piles
+have not crossed their conversion floor yet, reads all zeros — that is
+a normal state, not an error.
+
+## POST /api/claim/prepare
+
+Builds the unsigned claim transaction for a holder wallet:
+
+```bash
+curl -s -X POST https://memebank.bot/api/claim/prepare \
+  -H 'Content-Type: application/json' \
+  -d '{ "token": "0x…", "wallet": "0x…" }'
+```
+
+When nothing is claimable it returns the zero state:
+`{ "claimable": false, "token": "0x…", "wallet": "0x…" }`. When fees
+are claimable it returns:
+
+```json
+{
+  "claimable": true,
+  "tx": {
+    "to": "0x…",
+    "data": "0x…",
+    "value": "0",
+    "gas": "…",
+    "from": "0x…",
+    "chainId": 8453
+  }
+}
+```
+
+The server never signs a claim: the holder's own wallet signs and
+sends `tx`, paying its own gas. A claim collects only that wallet's
+share.
+
 ## Worked example
 
 ```bash
