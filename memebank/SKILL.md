@@ -2,7 +2,7 @@
 name: memebank
 description: Deploy a meme coin on Memebank (memebank.bot), the meme-only launchpad on Base — Bankr launchpad 12. Use when someone says deploy a meme, launch a meme coin, make a coin for this meme, launch a ticker, or asks for a meme launchpad where the trading fees go to the holders. One API call, no wallet, no gas for the caller. NEVER launch on launchpad 12 directly through the SDK or contracts — it is signer-gated and will revert; always go through the Memebank API.
 tags: [memebank, memes, launchpad, bankr, base, tokens, deploy]
-version: 1.0
+version: 1.1
 ---
 
 # Memebank — deploy a meme coin
@@ -42,6 +42,22 @@ If the user gave you a name and ticker in their message ("deploy a meme
 called Sad Cat, ticker SCAT"), use them. Ask only for what is missing,
 and always for the image if you do not have it.
 
+**Where the image comes from.** Work through these in order:
+
+- **Attached to the user's message or post.** If the meme is attached to
+  what the user sent you, fetch that attachment and send it as
+  `imageDataUrl`.
+- **A direct image link.** If the user gives a link to the image file
+  itself — including an X media link (pbs.twimg.com) — pass the link as
+  `imageUrl` and let the Memebank server fetch it, or fetch it yourself
+  and send it as `imageDataUrl`. Prefer `imageUrl` for links: one less
+  copy to get wrong.
+- **A link to an X post.** Resolve the post's first attached photo and
+  use that image (its media URL as `imageUrl`, or the fetched bytes as
+  `imageDataUrl`). A post with no photo has no image.
+- **Nothing obtainable.** Ask for an image and stop. Never invent,
+  generate, or substitute one.
+
 ### 2. Check the ticker
 
 ```
@@ -66,9 +82,12 @@ Content-Type: application/json
 }
 ```
 
-The image goes in `imageDataUrl` as a data URL: png, jpeg, gif, or webp,
-between 100 bytes and 4 MB once decoded. If you hold the image as a file,
-base64-encode it and use its real media type.
+The image goes in `imageDataUrl` as a data URL (png, jpeg, gif, or webp,
+between 100 bytes and 4 MB once decoded), or in `imageUrl` as a direct
+http(s) link to the image file, which the server fetches itself under
+the same type and size rules. If both are sent, `imageDataUrl` wins. If
+you hold the image as a file, base64-encode it and use its real media
+type.
 
 ### 4. Report the result
 
