@@ -21,8 +21,8 @@ Request body (JSON):
 | `quote` | no | The pairing. Defaults to `WETH` when unspecified — omit `quote` rather than guess a pairing. A stock symbol from GET /api/stocks only when the user named that stock |
 | `x` | no | X handle, with or without `@` |
 | `website` | no | Project website |
-| `via` | no | The channel the request came through: `x`, `bankr`, or `web` (a short token; stored on the record and returned by GET /api/launches) |
-| `sourceUrl` | no | http(s) link, 512 characters or fewer, to the public post behind the launch. An invalid value is ignored — it never fails the launch |
+| `via` | no | The channel the request came through: `x`, `bankr`, or `web` (a short token; stored on the record and returned by GET /api/launches). When the request originates from an X post or reply thread, send `via: "x"` in the launch call itself, together with `sourceUrl` |
+| `sourceUrl` | no | http(s) link, 512 characters or fewer. At launch time this is the ORIGIN post — the post the deploy request came in on (send it with `via: "x"` whenever the request originates from an X post or reply thread, so the coin's card shows its "Deployed on X" badge immediately). POST /api/launches/source later updates it to the confirmation post. An invalid value is ignored — it never fails the launch |
 
 Success (200):
 
@@ -68,8 +68,10 @@ the launchpad itself.
 ## POST /api/launches/source
 
 Attaches (or updates) the deploy source on a launch that already
-happened. This is how an agent links its public confirmation post,
-which only exists after the launch:
+happened. This is how an agent swaps the launch-time `sourceUrl` (the
+origin post, sent with the launch call) for its public confirmation
+post, which only exists after the launch. If the attach never happens,
+the launch-time origin link stays and the card keeps its badge:
 
 ```bash
 curl -s -X POST https://memebank.bot/api/launches/source \
