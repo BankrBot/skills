@@ -1,6 +1,6 @@
 ---
 name: toolvouch
-description: Verified paid APIs for agents. Use when the user or agent needs live data from a paid x402 API (web search, news, weather, a web page as markdown, token or stock prices, company data), wants to know which x402 API actually works for a task, or is about to buy, swap into or recommend a token on Base and needs to know whether it can be sold (honeypot, hidden buy/sell tax, mint/blacklist/pause powers, thin liquidity). Pays in USDC on Base via x402, only on success.
+description: Verified paid APIs for agents. Use when the user or agent needs live data from a paid x402 API (web search, news, weather, a web page as markdown, token or stock prices, company data), wants to know which x402 API actually works for a task, or is about to buy, swap into or recommend a token on Base and needs to know whether it can be sold (honeypot, hidden buy/sell tax, mint/blacklist/pause powers, thin liquidity). Pays in USDC on Base via x402, directly to the API that answers.
 metadata:
   {
     "clawdbot":
@@ -38,10 +38,11 @@ npx -y toolvouch route "web search" "x402 adoption 2026"
 npx -y toolvouch route "weather forecast" "Chicago"
 ```
 
-ToolVouch picks the cheapest tool that is nearly as reliable as the best, pays it, checks the
-answer, and retries the next tool if the answer is empty or broken. It costs the provider's
-price + 30%, and you are **only charged when a good answer comes back**. The output includes
-`provider.service`, `charged_usd` and `data`.
+ToolVouch picks the cheapest tool that is nearly as reliable as the best, for a $0.001 plan fee.
+Your wallet then pays that tool directly (ToolVouch never holds your funds), the answer is checked,
+and the next tool is tried if it is empty or broken. The client refuses to pay more than the
+planned price or to a different wallet. The output includes `provider.service`, `charged_usd`
+(everything paid by the call) and `data`.
 
 ## Check a Base token before trading (paid, $0.005)
 
