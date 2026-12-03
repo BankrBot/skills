@@ -57,7 +57,7 @@ check("repaying a different amount is refused", refused(edit(repayAll(), 1, (t) 
 if (process.argv.includes("--live")) {
   const run = async (path, body) => {
     const r = await fetch(BASE_URL + path, body ? { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) } : {});
-    return { status: r.status, body: await r.json() };
+    return { status: r.status, body: await r.json().catch(() => ({})) };
   };
   const pos = await run(`/api/agent/position/${HOLDER}`);
   check(`live: position answers (${BASE_URL})`, pos.status === 200 && pos.body.ok && pos.body.say);
