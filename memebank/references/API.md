@@ -15,7 +15,8 @@ Request body (JSON):
 |---|---|---|
 | `name` | yes | 1–64 characters |
 | `ticker` | yes | 1–12 characters, letters and numbers only; uppercased server-side |
-| `imageDataUrl` | yes | `data:image/png;base64,...` — png, jpeg, gif, or webp; 100 bytes to 4 MB decoded |
+| `imageDataUrl` | one of the two | `data:image/png;base64,...` — png, jpeg, gif, or webp; 100 bytes to 4 MB decoded |
+| `imageUrl` | one of the two | Direct http(s) link to the image file; the server fetches it (up to 3 redirects) and applies the same type and size rules. If both are sent, `imageDataUrl` wins |
 | `description` | no | 140 characters or fewer |
 | `quote` | no | `WETH` (default) or a stock symbol from GET /api/stocks |
 | `x` | no | X handle, with or without `@` |
@@ -44,6 +45,17 @@ Errors are JSON with an `error` message:
 | 409 | `{"error": "$SCAT is on cooldown until …", "freesAt": "<ISO time>", "lastLaunchAt": "<ISO time>", "token": "0x…"}` | Ticker launched within the last 24 hours |
 | 413 | `{"error": "Body too large."}` | Request over 10 MB |
 | 503 | `{"error": "Launch signer is not configured on this server."}` | Pad signer unavailable |
+
+Image sourcing: exactly one of `imageDataUrl` or `imageUrl` carries the
+image. With `imageUrl`, the server fetches the link itself (http/https
+only, up to 3 redirects, 10-second timeout) and validates what comes
+back — the declared content type or the sniffed file signature must be
+png, jpeg, gif, or webp, and the body must be 100 bytes to 4 MB. A link
+that cannot be fetched or does not return an image fails with a 400
+naming the problem, and consumes nothing: no ticker is burned and no
+media is stored. An X media link (pbs.twimg.com) works as an `imageUrl`
+directly; for a link to an X post, resolve the post's first attached
+photo and pass its media URL.
 
 Fixed launch parameters (set by the backend, not the caller):
 `launchpadId 12`, `holderShareBps 10000`, `autoLpBps 0`,
@@ -145,6 +157,10 @@ curl -s -X POST https://memebank.bot/api/launch \
     "quote": "WETH"
   }'
 # {"ok":true,"token":"0x…","txHash":"0x…","tokenExplorer":"https://basescan.org/token/0x…", …}
+
+# Or pass a direct image link instead of imageDataUrl and let the
+# server fetch it — same rules, and imageDataUrl wins if both are sent:
+#   "imageUrl": "https://pbs.twimg.com/media/<the image>"
 ```
 
 The placeholder image above is illustrative; a real launch needs a real
