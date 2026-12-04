@@ -55,8 +55,8 @@ Optional hardening flags: `--allowed-ips <ips>` (IP/CIDR allowlist) and `--allow
 
 ### Other ways in
 
-- **Existing key:** `bankr login --api-key bk_...`. Add `--llm-key <key>` if the user has a separate gateway key. To mint a key in the browser, `bankr login --url` prints the [bankr.bot/api-keys](https://bankr.bot/api-keys) link.
-- **Sign-In with Ethereum:** `bankr login siwe --private-key 0x...`. These keys start **read-only**; pass `--read-write` to allow transactions.
+- **Existing key:** set `BANKR_API_KEY=bk_...` (plus `BANKR_LLM_KEY` for a separate gateway key) and skip login, or paste it at the `bankr login` prompt. `--api-key` / `--llm-key` still work but put the key in the process arguments, where other users on the machine can read it, so the CLI warns (0.3.51+). To mint a key in the browser, `bankr login --url` prints the [bankr.bot/api-keys](https://bankr.bot/api-keys) link.
+- **Sign-In with Ethereum:** `bankr login siwe`, with the wallet key in `BANKR_PRIVATE_KEY` or typed at the masked prompt (0.3.51+). `--private-key` still works but warns, for the same reason. These keys start **read-only**; pass `--read-write` to allow transactions.
 - Confirm the login with `bankr whoami`.
 
 ## Bankr CLI
@@ -73,11 +73,11 @@ Behavior that `--help` doesn't spell out:
 - **Progress.** While a prompt runs, the CLI prints the agent's status lines to stderr (0.3.43+), so piped stdout carries only the response. `bankr agent status <jobId> --wait` (0.3.43+) follows an existing job.
 - **Max Mode.** `-m`/`--model <id>` runs the prompt on a model from the Max Mode lineup, billed from LLM credits. An ID outside the lineup is rejected with the accepted list (see [LLM gateway](#llm-gateway)).
 - **Non-interactive mode** (`--ni`, or `BANKR_NOT_INTERACTIVE=1`) implies `--yes` and fails fast instead of prompting. Commands that normally prompt then need their inputs as flags:
-  - `login`: `--api-key`, `email … --code`, or `siwe --private-key`;
+  - `login`: none needed with `BANKR_API_KEY` set; otherwise `email … --code`, or `siwe` with `BANKR_PRIVATE_KEY`;
   - `launch`: `--name`;
-  - `fees claim-wallet`: `--all`, plus `--private-key` or `BANKR_PRIVATE_KEY`;
+  - `fees claim-wallet`: `--all`, plus `BANKR_PRIVATE_KEY`;
   - `agent`: the prompt as an argument or on stdin.
-- **Config** lives in `~/.bankr/config.json`; override the path with `--config <path>` or `BANKR_CONFIG`. Environment variables win over the file: `BANKR_API_KEY`, `BANKR_API_URL`, `BANKR_LLM_KEY` (falls back to the API key) and `BANKR_LLM_URL`. Read and write values with `bankr config get|set apiKey|apiUrl|llmKey|llmUrl`.
+- **Config** lives in `~/.bankr/config.json`; override the path with `--config <path>` or `BANKR_CONFIG`. Environment variables win over the file: `BANKR_API_KEY`, `BANKR_API_URL`, `BANKR_LLM_KEY` (falls back to the API key) and `BANKR_LLM_URL`. Read and write values with `bankr config get|set apiKey|apiUrl|llmKey|llmUrl`; leave the value off `config set apiKey|llmKey` to be prompted for it, or pipe it in (0.3.51+).
 - **Deprecated aliases** still work but print a warning: `prompt`, `status`, `cancel`, `balances`, `sign`, `submit`, and `profile` / `agent profile` (now `bankr project`, 0.3.43+). On older versions `bankr project …` isn't a command, so the prompt fallthrough sends it to the agent as text; use `bankr agent profile` there.
 
 ## REST API
