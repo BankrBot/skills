@@ -216,22 +216,19 @@ limits ($500 a transaction and a day by default); and a little ETH on Base for g
      user asked for.
 
    If anything differs, do not send it, and tell the user.
-3. **Send in order, soon** (`validUntil` is one minute; the route goes stale): the
-   approval first if there is one, wait until it is mined and then a few seconds more
-   (a block or two, so the node the swap goes through has seen it), then the swap.
-   Each one as is, through the Wallet API's submit (`POST /wallet/submit` or `bankr wallet submit`)
-   with its `to`, `data`, `value` `"0"` and `chainId` `8453`. `minAmountOut` is the
-   least the swap accepts; it reverts rather than fill below it. If the swap still
-   reverts because the node had not seen the approval yet, wait a few seconds and
-   submit it once more. `validUntil` is
-   advice: nothing onchain enforces it. `minAmountOut` still protects the price if the
-   swap is sent a little late, but not against a revert (for example if the approval
-   is not yet visible, or the wallet's balance changed). The Wallet API's submit
-   broadcasts first: a revert is already onchain and costs gas (400, status
-   `"reverted"`, with a `transactionHash`). If `validUntil` has passed, or the swap
-   already reverted for a reason other than a node that hasn't seen the approval, call
-   the route again with a new payment rather than sending or retrying blindly. Right
-   after the approval, one wait-and-resubmit (as above) is still right.
+3. **Send in order, before `validUntil`**, treating it as a hard limit: a swap mined
+   after it reverts and still costs gas. Right before each submit, check `validUntil`;
+   if less than about 30 seconds are left, do not submit: call the route again with a
+   new payment. Submit each transaction as is, through the Wallet API's submit
+   (`POST /wallet/submit` or `bankr wallet submit`) with its `to`, `data`, `value` `"0"`
+   and `chainId` `8453`: the approval first if there is one, wait until it is mined,
+   then wait about 5 seconds more (so the node the swap goes through has seen it), then
+   the swap. `minAmountOut` is the least the swap accepts; it reverts rather than fill
+   below it. Submit broadcasts without checking first, so read its answer:
+   - **No transaction hash** (the submit failed before anything was sent): retry once
+     after about 5 seconds, only if `validUntil` still has about 30 seconds left.
+   - **A hash with status `"reverted"`** (400): it was mined and the gas is spent. Never
+     resubmit it; call the route again with a new payment for a fresh quote.
 4. **Report the swap** once it is mined: `POST https://afterbook.app/api/swap/log` with
    `{"hash": "<the swap transaction hash>"}` (free). Then tell the user what was spent
    and received, from the chain.
