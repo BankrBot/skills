@@ -229,6 +229,10 @@ limits ($500 a transaction and a day by default); and a little ETH on Base for g
      after about 5 seconds, only if `validUntil` still has about 30 seconds left.
    - **A hash with status `"reverted"`** (400): it was mined and the gas is spent. Never
      resubmit it; call the route again with a new payment for a fresh quote.
+
+   After a fresh quote, send only what the new answer lists, checked again as in step
+   2: an approval already mined stays, and the new answer leaves it out if it covers
+   the new amount.
 4. **Report the swap** once it is mined: `POST https://afterbook.app/api/swap/log` with
    `{"hash": "<the swap transaction hash>"}` (free). Then tell the user what was spent
    and received, from the chain.
