@@ -188,14 +188,17 @@ limits ($500 a transaction and a day by default); and a little ETH on Base for g
 (Bankr does not sponsor gas for arbitrary calls).
 
 1. **Call it, paying from the Bankr wallet** (the trade is built for the payer):
-   - buy: `?symbol=NVDAc&side=buy&usdcIn=100&notUsPerson=true` ($10 to $25,000). The
-     wallet needs the amount plus the $0.02 fee in USDC. A buy passes the same checks
-     as `make_plan` first and may be sized down; read `plan` and tell the user.
+   - buy: `?symbol=NVDAc&side=buy&usdcIn=100&notUsPerson=true` ($1 to $25,000, sized
+     to the cent: this route's own $1 minimum, not the plan's $10). The wallet needs the
+     amount plus the $0.02 fee in USDC. A buy passes the same checks as `make_plan`
+     first and may be sized down; read `plan` and tell the user.
    - sell: `?symbol=NVDAc&side=sell&tokensIn=0.5&notUsPerson=true` (stock tokens, up to
-     8 decimals; worth $10 to $25,000 and at most 10% of the pool). The wallet needs
+     8 decimals; worth $1 to $25,000 and at most 10% of the pool). The wallet needs
      $0.02 of USDC for the fee.
    - optional: `maxCostBp` (both sides, default 30), `slippageBps` (10 to 100, default
-     50), and for a buy `maxPremiumBp` and `earningsDays`.
+     50), and for a buy `maxPremiumBp` and `earningsDays`. `maxCostBp` counts price
+     impact and the pool's fee, not the $0.02 fee for the call or the gas, which add up
+     on a small trade (the fee alone is 2% of a $1 trade).
 
    Any refusal is free (HTTP 400 or above, `charged: false`): say why and stop. Do not
    retry in a loop.
@@ -220,10 +223,14 @@ limits ($500 a transaction and a day by default); and a little ETH on Base for g
    least the swap accepts; it reverts rather than fill below it. Right after the
    approval is mined, a node a block or more behind may not have it yet, and the swap
    is refused as a revert: wait a few seconds and submit it once more. `validUntil` is
-   advice: nothing onchain enforces it. If the swap has been checked (step 2) and a
-   simulation of the pair passes, sending a little late is safe, since `minAmountOut`
-   protects the price; rebuild with a new payment only if the simulation fails or more
-   than about a minute has passed.
+   advice: nothing onchain enforces it. `minAmountOut` still protects the price if the
+   swap is sent a little late, but not against a revert (for example if the approval
+   is not yet visible, or the wallet's balance changed). The Wallet API's submit
+   broadcasts first: a revert is already onchain and costs gas (400, status
+   `"reverted"`, with a `transactionHash`). If `validUntil` has passed, or the swap
+   already reverted for a reason other than a node that hasn't seen the approval, call
+   the route again with a new payment rather than sending or retrying blindly. Right
+   after the approval, one wait-and-resubmit (as above) is still right.
 4. **Report the swap** once it is mined: `POST https://afterbook.app/api/swap/log` with
    `{"hash": "<the swap transaction hash>"}` (free). Then tell the user what was spent
    and received, from the chain.
