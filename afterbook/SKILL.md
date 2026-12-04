@@ -217,12 +217,13 @@ limits ($500 a transaction and a day by default); and a little ETH on Base for g
 
    If anything differs, do not send it, and tell the user.
 3. **Send in order, soon** (`validUntil` is one minute; the route goes stale): the
-   approval first if there is one, wait until it is mined, then the swap. Each one as
-   is, through the Wallet API's submit (`POST /wallet/submit` or `bankr wallet submit`)
+   approval first if there is one, wait until it is mined and then a few seconds more
+   (a block or two, so the node the swap goes through has seen it), then the swap.
+   Each one as is, through the Wallet API's submit (`POST /wallet/submit` or `bankr wallet submit`)
    with its `to`, `data`, `value` `"0"` and `chainId` `8453`. `minAmountOut` is the
-   least the swap accepts; it reverts rather than fill below it. Right after the
-   approval is mined, a node a block or more behind may not have it yet, and the swap
-   is refused as a revert: wait a few seconds and submit it once more. `validUntil` is
+   least the swap accepts; it reverts rather than fill below it. If the swap still
+   reverts because the node had not seen the approval yet, wait a few seconds and
+   submit it once more. `validUntil` is
    advice: nothing onchain enforces it. `minAmountOut` still protects the price if the
    swap is sent a little late, but not against a revert (for example if the approval
    is not yet visible, or the wallet's balance changed). The Wallet API's submit
