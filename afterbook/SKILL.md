@@ -220,7 +220,8 @@ limits ($500 a transaction and a day by default); and a little ETH on Base for g
    after it reverts and still costs gas. Right before each submit, check `validUntil`;
    if less than about 30 seconds are left, do not submit: call the route again with a
    new payment. Submit each transaction as is, through the Wallet API's submit
-   (`POST /wallet/submit` or `bankr wallet submit`) with its `to`, `data`, `value` `"0"`
+   (`POST /wallet/submit`, or from the CLI `bankr wallet submit json '{…}'`: the
+   `tx` form has no gas flag, so it would drop the limit) with its `to`, `data`, `value` `"0"`
    and `chainId` `8453`, and its `gas` as `transaction.gas` when the answer gives one
    (a limit from Afterbook's own dry run, with room; never a fixed limit: a route
    through two pools can use over 500k gas, and too little fails as a generic revert
