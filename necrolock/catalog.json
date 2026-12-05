@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "slug": "necrolock",
+  "provider": "Necrolock",
+  "providerUrl": "https://necrolock.fun",
+  "logo": "logo.svg",
+  "demo": {
+    "title": "necrolock-launch.ts",
+    "language": "typescript",
+    "code": "import { createLaunchClient } from '@bankr/launch-sdk';\nimport { createPublicClient, http } from 'viem';\nimport { base } from 'viem/chains';\n\n// No private key: Necrolock builds the transaction for the user's own Bankr wallet.\nconst publicClient = createPublicClient({ chain: base, transport: http(process.env.BASE_RPC_URL) });\nconst client = createLaunchClient({ chain: 'base', publicClient, builderCodes: ['necrolock'] }); // BNB Chain: 'bnb', pad 1n\n\n// Launchpad #4: locked liquidity, address ends in dead, $10k start\nconst plan = await client.plan({\n  name: 'Grave Digger',\n  symbol: 'DIG',\n  launcher: userBankrWallet,\n  launchpadId: 4n,\n  metadataUri: 'ipfs://<cid>',\n});\nconsole.log(plan.predictedToken); // 0x…dead\n\nconst tx = client.buildLaunchTx(plan);\n// → \"Submit this transaction on Base: {to, data, value, chainId}\" from the user's Bankr wallet"
+  },
+  "setup": [
+    "Install: `install the necrolock skill from https://necrolock.fun/skills/necrolock`",
+    "Or download https://necrolock.fun/skills/necrolock.zip and unzip it into your agent's skills folder",
+    "Install dependencies: `npm install @bankr/launch-sdk viem` (Node 22+ or Bun)",
+    "No private key: pass the user's Bankr wallet as `ACCOUNT`; scripts print transactions for Bankr to submit",
+    "Base (launchpad #4) by default; `CHAIN=bnb` (or `chain=bnb` on the HTTP builder) for BNB Chain (launchpad #1), `CHAIN=robinhood` for Robinhood Chain (launchpad #4), `CHAIN=arbitrum` for Arbitrum (launchpad #1)",
+    "Something hangs or fails? Run `scripts/doctor.ts`; every error names a code, the fix and a line for the user",
+    "Source: https://necrolock.fun/skills/necrolock/SKILL.md"
+  ],
+  "install": {
+    "type": "external",
+    "provider": "Necrolock",
+    "command": "install the necrolock skill from https://necrolock.fun/skills/necrolock",
+    "reference": "https://necrolock.fun/skill"
+  }
+}
