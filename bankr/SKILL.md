@@ -56,7 +56,7 @@ Optional hardening flags: `--allowed-ips <ips>` (IP/CIDR allowlist) and `--allow
 ### Other ways in
 
 - **Existing key:** set `BANKR_API_KEY` (and `BANKR_LLM_KEY` for a separate gateway key); every command reads it, so no login is needed. Interactively, `bankr login` offers to paste one at a prompt. To mint a key in the browser, `bankr login --url` prints the [bankr.bot/api-keys](https://bankr.bot/api-keys) link.
-- **Sign-In with Ethereum:** `bankr login siwe` with the wallet key in `BANKR_PRIVATE_KEY` (with it unset, 0.3.51+ asks at a masked prompt). These keys start **read-only**; pass `--read-write` to allow transactions.
+- **Sign-In with Ethereum:** `bankr login siwe` with the wallet key in `BANKR_PRIVATE_KEY`, or at a masked prompt when it's unset (both 0.3.51+; older versions need `--private-key`). These keys start **read-only**; pass `--read-write` to allow transactions.
 - `--api-key`, `--llm-key` and `--private-key` still work, but from 0.3.51 they print a warning: other users on the machine can read command arguments.
 - Confirm the login with `bankr whoami`.
 
@@ -74,7 +74,7 @@ Behavior that `--help` doesn't spell out:
 - **Progress.** While a prompt runs, the CLI prints the agent's status lines to stderr (0.3.43+), so piped stdout carries only the response. `bankr agent status <jobId> --wait` (0.3.43+) follows an existing job.
 - **Max Mode.** `-m`/`--model <id>` runs the prompt on a model from the Max Mode lineup, billed from LLM credits. An ID outside the lineup is rejected with the accepted list (see [LLM gateway](#llm-gateway)).
 - **Non-interactive mode** (`--ni`, or `BANKR_NOT_INTERACTIVE=1`) implies `--yes` and fails fast instead of prompting. Commands that normally prompt then need their inputs as flags:
-  - `login`: none with `BANKR_API_KEY` set, otherwise `email … --code`, or `siwe` with `BANKR_PRIVATE_KEY`;
+  - `login`: none with `BANKR_API_KEY` set, otherwise `email … --code`, or `siwe` with `BANKR_PRIVATE_KEY` (0.3.51+);
   - `launch`: `--name`;
   - `fees claim-wallet`: `--all`, plus `BANKR_PRIVATE_KEY`;
   - `agent`: the prompt as an argument or on stdin.

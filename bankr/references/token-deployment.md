@@ -156,7 +156,7 @@ Both providers share these; the gates run on every launch path (API, web, agent 
 | Rule | Value |
 |---|---|
 | Launch quota | **3 counted launches per wallet per rolling 24 h** — Standard, Bankr Club, partner-organization and provisioned wallets alike |
-| Rate | One deploy per minute per account, a 10-second cooldown, one in flight at a time |
+| Rate | One deploy per minute per account, one in flight at a time |
 | Simulations | 10 a minute, apart from the launch rate, and 20 per wallet per 24 h. They never consume a launch slot, but are refused once the wallet's 3 launches are used |
 | Same token name | 3 per account per hour; 10 across all accounts per hour |
 | Fee-recipient address | 20 launches per 24 h across all accounts |
@@ -188,7 +188,7 @@ Retail launch gas is sponsored on **Base only**; on Robinhood Chain, Arbitrum an
 
 ## After launch
 
-- **Claim fees:** "Claim fees for my token MTK", `bankr fees` / `bankr fees claim <tokenAddress>`, or `POST /token-launches/{tokenAddress}/fees/claim` (auto-detects Doppler, Clanker, Launch v3 or the Bankr Hook). "Claim legacy Clanker fees" covers older tokens. On a Bankr Hook coin the agent also claims holder rewards, an extension payee's fees and every Hook coin's fees on a chain at once, and moves its fee recipient. `GET /token-launches/{tokenAddress}/fees` reads a Hook coin's claimable fees too (`source: "bankr_v4"`, no history).
+- **Claim fees:** "Claim fees for my token MTK", `bankr fees` / `bankr fees claim <tokenAddress>`, or `POST /token-launches/{tokenAddress}/fees/claim` (auto-detects Doppler, Clanker, Launch v3 or the Bankr Hook). "Claim legacy Clanker fees" covers older tokens. On a Bankr Hook coin the agent also claims holder rewards, an extension payee's fees and every Hook coin's fees on a chain at once, and moves one fee recipient's share to a new wallet. `GET /token-launches/{tokenAddress}/fees` reads a Hook coin's claimable fees too (`source: "bankr_v4"`, no history).
 - **Transfer fee rights (Doppler):** see [Transferring fees](https://docs.bankr.bot/token-launching/transferring-fees). Fees not yet claimed go to whoever is the beneficiary at claim time, so claim first; the vesting allocation stays with the original recipient.
 - **Name and logo:** the fee recipient can set a Bankr-only display name and logo (Discover, the token page) from Bankr Console's token drawer or `PATCH /token-launches/{tokenAddress}/metadata` with `name` and/or `imageUri` (`null` clears). The on-chain name, symbol and launch metadata are immutable. Legacy Clanker tokens can still have their image and metadata updated through the agent.
 - **Taking profit (Glidepath):** builders exit gradually with a **Glidepath** — a capped, AI-paced sell set up from the token page at [bankr.bot](https://bankr.bot) for Base and Robinhood Chain launches; a web feature, not a CLI/API action ([Glidepath docs](https://docs.bankr.bot/token-launching/glidepath)). On Base, Bankr may refuse to sell a token you earn fees on through its swap and order tools and point you to Glidepath instead; buying and transferring are never affected.
