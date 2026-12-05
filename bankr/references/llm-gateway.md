@@ -12,7 +12,7 @@ The Bankr LLM Gateway is one OpenAI- and Anthropic-compatible API for Claude, GP
 
 Any `bk_...` key works once LLM Gateway is enabled on it: pass `--llm` when logging in (see [SKILL.md → Get an API key](../SKILL.md#get-an-api-key)) or switch it on at bankr.bot/api-keys. A key without it gets `403`.
 
-The CLI resolves the gateway key as `BANKR_LLM_KEY`, then `llmKey` in `~/.bankr/config.json`, then the regular API key. To use a separate gateway key, run `bankr login --api-key bk_... --llm-key bk_...` or `bankr config set llmKey bk_...`, and check it with `bankr config get llmKey`. Key capability flags are covered in [safety.md](safety.md).
+The CLI resolves the gateway key as `BANKR_LLM_KEY`, then `llmKey` in `~/.bankr/config.json`, then the regular API key. To use a separate gateway key, set `BANKR_LLM_KEY` or run `bankr config set llmKey` (it asks for the key on 0.3.51+), and check it with `bankr config get llmKey`. Key capability flags are covered in [safety.md](safety.md).
 
 ## Models
 
