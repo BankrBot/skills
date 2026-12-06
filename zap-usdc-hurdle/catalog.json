@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "slug": "zap-usdc-hurdle",
+  "provider": "Zap Capital",
+  "providerUrl": "https://zap.capital",
+  "logo": "logo.svg",
+  "demo": {
+    "title": "Free Decision sample, then a paid call",
+    "language": "bash",
+    "code": "# Free 3-pool Decision sample (no payment)\ncurl -sS \"https://zap-usdc-hurdle.fly.dev/v1/usdc-hurdle/decision/sample?role=lp_usdc\"\n\n# Paid Decision, $0.03 USDC on Base — only after the user agrees\nbankr x402 call \"https://zap-usdc-hurdle.fly.dev/v1/usdc-hurdle/decision?role=lp_usdc\" --max-payment 0.03\n\n# Data only, not financial advice."
+  },
+  "setup": [
+    "Install the skill",
+    "Try a free sample first, for example https://zap-usdc-hurdle.fly.dev/v1/usdc-hurdle/decision/sample?role=lp_usdc",
+    "For a paid call, keep a few cents of USDC on Base in your Bankr wallet",
+    "Ask for a USDC Hurdle comparison, a Decision (lp_usdc or allocator_aero), or a Park Check for a stated USDC size",
+    "Read answers as market-wide data only, not financial advice"
+  ],
+  "install": {
+    "type": "bankr",
+    "repoPath": "zap-usdc-hurdle",
+    "command": "install the zap-usdc-hurdle skill from https://github.com/BankrBot/skills/tree/main/zap-usdc-hurdle"
+  }
+}
