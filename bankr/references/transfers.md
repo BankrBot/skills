@@ -19,6 +19,8 @@ Send tokens to addresses, ENS names or social handles. The agent accepts every r
 - On X, Farcaster or Telegram, a bare `@handle` means a handle on that platform. Name another platform ("@bob on farcaster") to send there.
 - ENS doesn't apply to Solana sends; use a Solana address or a handle.
 
+**Saved contacts** (agent): "save 0x1234… as Sam", then "send 20 USDC to Sam". A contact names an address, ENS name, X/Farcaster/Telegram handle or phone number, and covers token and NFT sends; ask to rename, remove or list them. Only a value the user typed is saved. Contacts work only in one-to-one chats (Bankr Console, the Agent API, private Telegram, Farcaster direct casts, texts), never on X or in group chats.
+
 ## Agent
 
 ```bash
