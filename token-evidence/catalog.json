@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "slug": "token-evidence",
+  "provider": "RustInference.org",
+  "providerUrl": "https://rustinference.org/",
+  "logo": "logo.svg",
+  "demo": {
+    "title": "RustInference — Token Evidence: free Base USDC demo",
+    "language": "bash",
+    "code": "curl -q -fsS --max-time 15 --proto '=https' 'https://rustinference.org/sample.json'\n\n# An unsigned request returns the live HTTP 402 quote without paying.\ncurl -q -sS --max-time 15 --proto '=https' -D - -o /dev/null 'https://x402.bankr.bot/0xbd6d3fe2b3a786b3a9daf5e0184a9ef626e12b31/base-token-supply?token=0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913&fromBlock=66096733&toBlock=66097084'"
+  },
+  "setup": [
+    "Install the skill with the catalog command and allow HTTPS access to rustinference.org and x402.bankr.bot.",
+    "Ask for the free USDC supply-change evidence for Base blocks 66096733 to 66097084. Samples and unsigned quotes require no key, wallet or balance.",
+    "For an authorized purchase, use a Bankr-compatible x402 client and the buyer's own wallet with native USDC on Base. Check the current quote and the buyer's spending cap before signing."
+  ],
+  "install": {
+    "type": "bankr",
+    "repoPath": "token-evidence",
+    "command": "install the token-evidence skill from https://github.com/BankrBot/skills/tree/main/token-evidence"
+  }
+}
