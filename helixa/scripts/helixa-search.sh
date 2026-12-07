@@ -7,5 +7,5 @@ if [ "$#" -ne 1 ]; then
   exit 1
 fi
 
-query=$(python3 -c "import urllib.parse; print(urllib.parse.quote('$1'))" 2>/dev/null || echo "$1")
+query=$(python3 -c 'import sys, urllib.parse; print(urllib.parse.quote(sys.argv[1], safe=""))' "$1")
 "$(dirname "$0")/helixa-get.sh" "/api/v2/agents" "search=$query"
