@@ -7,7 +7,7 @@
   "demo": {
     "title": "blockchain-iq-trade-gate.sh",
     "language": "bash",
-    "code": "# Blockchain IQ Trade Gate: GO, CAUTION or HOLD before a trade. $0.01 in USDC on Base over x402.\n# Unpaid, this returns HTTP 402 with the payment terms\ncurl -s \"https://x402.bankr.bot/0xd9a04eba22b8b6ba00c8ba191fdb20b719d5258d/biq-trade-gate?symbol=ETH&side=buy\"\n\n# Paid call with the Bankr CLI\nbankr x402 call \"https://x402.bankr.bot/0xd9a04eba22b8b6ba00c8ba191fdb20b719d5258d/biq-trade-gate?symbol=ETH&side=buy\""
+    "code": "# Blockchain IQ Trade Gate: GO, CAUTION or HOLD before a trade. $0.01 in USDC on Base over x402.\n# Unpaid, this returns HTTP 402 with the payment terms\ncurl -s \"https://x402.bankr.bot/0xd9a04eba22b8b6ba00c8ba191fdb20b719d5258d/biq-trade-gate?symbol=ETH&side=buy\"\n\n# Paid call with the Bankr CLI, capped at one cent\nbankr x402 call \"https://x402.bankr.bot/0xd9a04eba22b8b6ba00c8ba191fdb20b719d5258d/biq-trade-gate?symbol=ETH&side=buy\" --max-payment 0.01"
   },
   "setup": [
     "No signup or API key. You need an x402-capable agent or wallet with USDC on Base.",
