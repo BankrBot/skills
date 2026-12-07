@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "slug": "navigator",
+  "provider": "NAVigator",
+  "providerUrl": "https://navigator-stocks.up.railway.app/agents",
+  "demo": {
+    "title": "is-nvdac-cheap.sh",
+    "language": "bash",
+    "code": "curl -s https://navigator-stocks.up.railway.app/api/fair/NVDAc | jq '{symbol, fair, poolPrice, gapBps, verdict, swapUrl}'"
+  },
+  "setup": [
+    "No API key needed for the free hook and MCP",
+    "Ask: is NVDAc cheap vs 24/7 fair value after costs?",
+    "Optional paid x402: pre-trade check $0.005, snapshot $0.01, after-hours $0.005, fair $0.001 (USDC on Base)",
+    "Not available to US persons (HTTP 451)"
+  ],
+  "install": {
+    "type": "bankr",
+    "repoPath": "navigator",
+    "command": "install the navigator skill from https://github.com/BankrBot/skills/tree/main/navigator"
+  }
+}
