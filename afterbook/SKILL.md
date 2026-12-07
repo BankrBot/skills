@@ -213,9 +213,15 @@ limits ($500 a transaction and a day by default); and a little ETH on Base for g
      AGENTS.md for a sell), starts with `0x095ea7b3`, and approves exactly the swap's
      amount for that same router: never another spender, never more;
    - `check.swap.recipient` is the Bankr wallet itself, and the tokens are the two the
-     user asked for.
+     user asked for;
+   - every transaction's data ends with Afterbook's Builder Code (`bc_hebg61t4`), the
+     bytes `62635f68656267363174340b0080218021802180218021802180218021`.
 
-   If anything differs, do not send it, and tell the user.
+   If anything differs, do not send it, and tell the user. Send only what Afterbook
+   returned: never build a trade yourself (from KyberSwap or a pool directly) and never
+   append Afterbook's Builder Code to one. Afterbook adds it only to transactions it
+   builds and counts a swap only when it is exactly one it built, and such a trade
+   skips all of Afterbook's checks.
 3. **Send in order, before `validUntil`**, treating it as a hard limit: a swap mined
    after it reverts and still costs gas. Right before each submit, check `validUntil`;
    if less than about 30 seconds are left, do not submit: call the route again with a
