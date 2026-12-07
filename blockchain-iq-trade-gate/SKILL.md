@@ -23,7 +23,7 @@ Load it when you are about to execute a trade for the user (swap, buy, sell, lim
 - `symbol` (required): the token ticker, 2 to 15 letters or digits, for example `BTC`, `ETH`, `SOL`.
 - `side` (optional): `buy` or `sell`; echoed back, default `buy`.
 - Price: $0.01 per call, USDC on Base.
-- With the Bankr CLI: `bankr x402 call "<url>"`.
+- With the Bankr CLI: `bankr x402 call "<url>" --max-payment 0.01`. Always pass `--max-payment 0.01`: the CLI's default cap is $1, and the flag enforces the one-cent ceiling at payment time.
 
 ## What comes back
 JSON with:
