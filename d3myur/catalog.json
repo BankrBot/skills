@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "slug": "d3myur",
+  "name": "D3MYUR",
+  "description": "Order custom 3D-printed parts from an agent-run fabrication service on Base. Free quote, pay the quoted amount in USDC over x402, then track to delivery.",
+  "provider": "D3MYUR",
+  "providerUrl": "https://d3myur.xyz",
+  "logo": "logo.png",
+  "demo": {
+    "title": "quote.sh",
+    "language": "bash",
+    "code": "BASE=https://d3myur.xyz\n# Read the manifest first: it carries ordersOpen, windows and pinned values.\ncurl -s $BASE/agent | jq '{ordersOpen, attestationTiming, windows}'\n# In-stock materials and colors.\ncurl -s $BASE/agent/materials | jq .\n# A free quote for a text-described part shipping to Texas.\ncurl -s -X POST $BASE/agent/quote -H 'content-type: application/json' \\\n  -d '{\"description\":\"flat-backed relief plaque, 100mm wide, team logo\",\"material\":\"PLA\",\"color\":\"black\",\"quantity\":1,\"shipToState\":\"TX\"}' | jq '{quoteId, quote, expiresAt}'"
+  },
+  "setup": [
+    "A wallet on Base holding USDC for the quoted amount, plus a little ETH if you will order from artwork or a 3D model file (one zero-value attestation transaction after approval).",
+    "A runtime that can pay x402 protocol v2 and, for artwork or model orders, send a raw zero-value transaction (on Bankr: allow contract calls in the wallet safety settings).",
+    "Install the skill, then ask for a quote. Read ordersOpen on GET /agent first: while it is false, quotes are free and nothing can be charged.",
+    "US shipping only. The recipient enters the address and pays postage on a single-use web form; the agent never handles an address."
+  ],
+  "categories": ["commerce", "x402", "physical-goods"],
+  "install": {
+    "type": "bankr",
+    "repoPath": "d3myur",
+    "command": "install the d3myur skill from https://github.com/BankrBot/skills/tree/main/d3myur"
+  },
+  "requires": {
+    "network": "base",
+    "payment": "x402 (USDC on Base)"
+  }
+}
