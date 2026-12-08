@@ -12,7 +12,7 @@ The Bankr LLM Gateway is one OpenAI- and Anthropic-compatible API for Claude, GP
 
 Any `bk_...` key works once LLM Gateway is enabled on it: pass `--llm` when logging in (see [SKILL.md → Get an API key](../SKILL.md#get-an-api-key)) or switch it on at bankr.bot/api-keys. A key without it gets `403`.
 
-The CLI resolves the gateway key as `BANKR_LLM_KEY`, then `llmKey` in `~/.bankr/config.json`, then the regular API key. To use a separate gateway key, run `bankr login --api-key bk_... --llm-key bk_...` or `bankr config set llmKey bk_...`, and check it with `bankr config get llmKey`. Key capability flags are covered in [safety.md](safety.md).
+The CLI resolves the gateway key as `BANKR_LLM_KEY`, then `llmKey` in `~/.bankr/config.json`, then the regular API key. To use a separate gateway key, set `BANKR_LLM_KEY` or run `bankr config set llmKey` (it asks for the key on 0.3.51+), and check it with `bankr config get llmKey`. Key capability flags are covered in [safety.md](safety.md).
 
 ## Models
 
@@ -20,19 +20,20 @@ Use bare, dotted IDs (`claude-opus-5.5`) in API calls and `bankr/<id>` in OpenCl
 
 | Provider | Examples |
 |----------|----------|
-| Anthropic | `claude-fable-5.1`, `claude-opus-5.5`, `claude-sonnet-5`, `claude-haiku-4.5` |
-| Google | `gemini-3.8-flash` (the Bankr agent's default model), `gemini-4-argon`, `gemini-3.1-pro`, `gemma-4-31b-it` |
-| Meta | `muse-wonder` |
-| OpenAI | `gpt-6-astra`, `gpt-5.6-sol`, `gpt-5.6-terra`, `gpt-5.6-luna` |
+| Anthropic | `claude-fable-5.2`, `claude-opus-5.5`, `claude-sonnet-5.5`, `claude-haiku-5.5` |
+| Google | `gemini-3.8-flash` (the Bankr agent's default model), `gemini-4-carbon`, `gemini-4-argon`, `gemini-4-hydrogen`, `gemini-4-neon`, `gemma-4-31b-it` |
+| Meta | `muse-wonder`, `muse-ember` |
+| OpenAI | `gpt-6.2-sol`, `gpt-6.2-astra`, `gpt-6.1-terra`, `gpt-6-luna` |
 | xAI | `grok-4.7`, `grok-4.20` |
 | DeepSeek | `deepseek-v4-pro-0813`, `deepseek-v4.1-flash` |
-| Alibaba | `qwen3.8-max`, `qwen3.8-flash`, `qwen3-coder` |
-| Moonshot AI | `kimi-k3`, `kimi-k2.7-code` |
-| MiniMax | `minimax-m3`, `minimax-m2.7-highspeed` |
+| Alibaba | `qwen4-max`, `qwen3.8-flash`, `qwen3-coder` |
+| Moonshot AI | `kimi-k3.1-pro`, `kimi-k2.7-code` |
+| MiniMax | `minimax-m3.1-flash`, `minimax-m3` |
 | Z.ai | `glm-5.3`, `glm-5.3-flash`, `glm-5.3-flashx` (a faster, pricier sibling of Flash, not its successor) |
 
 - Anthropic-style IDs work too: `claude-opus-4-8` and date-suffixed IDs map to the dotted form, and Claude Code's `[1m]` suffix is stripped.
 - An unknown ID returns `400 unsupported_model`. Deprecated IDs leave the listing but keep working until removed (see [Model deprecation](#model-deprecation)).
+- Decision models (`gemini-decision-1`, `sage-2`, `jev-1.13`) answer typed questions with probabilities, on `/v1/systemone` only: chat endpoints refuse them with `400`. See [Decision models](https://docs.bankr.bot/llm-gateway/decision-models).
 - **Per-model discounts** (some for everyone, some for Bankr Club or partner wallets) are time-limited and applied automatically at billing. `GET /v1/models` shows a discount when one applies to you.
 
 ## Privacy Tiers
@@ -77,9 +78,9 @@ Max Mode runs the Bankr agent itself on a gateway model instead of its default (
 
 - **Only frontier, flagship and balanced lines are offered.** Light models such as `claude-haiku-4.5`, `gpt-5.6-luna` or `glm-5.3-flash` stay available on the gateway API, but the Agent API answers `400` if you ask for one in Max Mode.
 - **Per request:** `bankr agent "analyze my portfolio" --model claude-opus-5.5` (or `-m`), or `maxMode: { "enabled": true, "model": "<id>" }` on `POST /agent/prompt`. The CLI accepts only the two newest releases of each offered line and rejects other IDs before sending. The API also accepts an older release of an offered line while the gateway still serves it.
-- **Wallet-wide:** choosing **Max** in Bankr Console's composer mode menu, and a model in its picker, saves the choice on the wallet; on X, Telegram, Farcaster or text, asking Bankr to switch to a named model (or back to Fast) does the same. It then applies everywhere: web, X, Farcaster, Telegram, automations, and CLI or API prompts sent without `--model`. If the gateway later removes the saved model, the saved choice moves to its replacement or the newest model in the same line; if Max Mode stops offering it, Max Mode is switched off. A removed model named explicitly in a request gets the `410` instead.
-- **Credits are enforced per LLM call.** Your effective balance (spendable credit minus usage metered but not yet deducted) must be positive to start, and it becomes the run's budget, re-checked before every model call. When it runs out, the turn stops with its progress saved. The daily spend budget stops runs the same way.
-- **Out of credits at the start:** the agent asks you to top up rather than answer. On X it quietly uses the default model instead of posting a public top-up reply.
+- **Wallet-wide:** choosing **Max** in Bankr Console's composer mode menu, and a model in its picker, saves the choice on the wallet; in Bankr Console, on X, Telegram, Farcaster or text, asking Bankr to switch to a named model (or back to Fast) does the same. It then applies everywhere: web, X, Farcaster, Telegram, automations, and CLI or API prompts sent without `--model`. If the gateway later removes the saved model, the saved choice moves to its replacement or the newest model in the same line; if Max Mode stops offering it, Max Mode is switched off. A removed model named explicitly in a request gets the `410` instead.
+- **Credits are enforced per LLM call.** Your effective balance (spendable credit minus usage metered but not yet deducted) must be positive to start, and it becomes the run's budget, re-checked before every model call. When it runs out, the turn stops and what it did so far stays in the thread. The daily spend budget stops runs the same way.
+- **Out of credits at the start:** in chat (Bankr Console, text, X), a saved (wallet-wide) choice answers on Fast with a one-line notice (silently on X) and resumes Max after a top-up. Agent API and CLI prompts never fall back: the job fails with a top-up message (without Bankr Club the API answers `403 subscription_required` first). Webhook runs and platforms where Fast needs Bankr Club are refused too, with a top-up message only where Bankr can reply directly (a DM, Telegram), and automations skip the run, pausing after three misses.
 - **Deduction is all-or-nothing.** A batch the balance can't fully cover leaves the balance untouched and the usage owed, and a later top-up settles it.
 - On the Agent API, a wallet without Bankr Club needs Max Mode and credits to prompt, and is capped at 100 requests a day.
 
@@ -211,7 +212,7 @@ curl -X POST https://llm.bankr.bot/v1/images/generations \
 
 - **Soft-deprecated:** the request is served by the replacement model, and the response carries `X-Model-Deprecated: true` and `X-Model-Replacement: <id>`. The old ID no longer appears in the model listing.
 - **Removed** (past its removal date): `410` with `type: model_deprecated` and `code: model_removed`. The error message names the replacement.
-- Currently redirected: `gemini-2.5-pro` to `gemini-3.1-pro` and `gemini-2.5-flash` to `gemini-3.8-flash` until both are removed on 2026-10-20, and the Flash Lite IDs (`gemini-3.5-flash-lite`, `gemini-3.1-flash-lite`) to `gemini-3.8-flash`.
+- Currently redirected: the Flash Lite IDs (`gemini-3.5-flash-lite`, `gemini-3.1-flash-lite`) to `gemini-3.8-flash`. `gemini-2.5-pro` and `gemini-2.5-flash` were removed on 2026-10-20 and answer `410`.
 
 ## Troubleshooting
 

@@ -19,15 +19,15 @@ curl -X POST "https://api.bankr.bot/wallet/sign" \
   -d '{"signatureType": "personal_sign", "message": "Sign in to MyApp\nNonce: abc123"}'
 ```
 
-A success returns `{ "success": true, "signature", "signer", "signatureType" }`. A key with a recipient allowlist can only use `personal_sign`. The other two types answer `403 Restricted API key`, because recipients can't be verified from calldata or typed data. A 32-byte `personal_sign` message (`0x` + 64 hex), which some order protocols accept as an order signature, and an order that buys a stock-bearing index need a wallet that passed the location check at bankr.bot (`403` `INDEX_REGION_VERIFY` or `INDEX_REGION_BLOCKED`).
+A success returns `{ "success": true, "signature", "signer", "signatureType" }`. A key with a recipient allowlist gets `403 Restricted API key` for `eth_signTransaction`, `eth_signTypedData_v4` and a `personal_sign` message of exactly 32 bytes (or `0x` + 64 hex), which some order protocols accept as an order signature, because none of them shows who it pays; other messages, such as logins, still sign. A 32-byte message and an order that buys a stock-bearing index are refused from sanctioned regions (`403` `INDEX_REGION_BLOCKED`); a stock auction fill still needs the location check at bankr.bot (`INDEX_REGION_VERIFY` or `INDEX_REGION_BLOCKED`).
 
 ### Wallet security settings apply
 
 Signing is checked against the wallet's security settings (see [safety.md](safety.md)) before anything is signed, and the agent's `sign_data` follows the same rules:
 
 - A **paused** wallet refuses every signature with `403 Wallet paused`.
-- While **"Enable arbitrary contract calls"** is off, `eth_signTypedData_v4`, `eth_signTransaction` and a 32-byte `personal_sign` message answer `403 Arbitrary contract calls disabled`. Other messages, such as sign-ins, still sign.
-- While **permitted recipients** is on, `eth_signTransaction` and a 32-byte message are refused, since neither shows who it pays. So is a token permit or transfer authorization (ERC-2612 or DAI-style `Permit`, Permit2, EIP-3009 `TransferWithAuthorization` / `ReceiveWithAuthorization`) whose spender or recipient isn't on the list, and a CoW or 1inch `Order` whose `receiver` isn't (the zero address means the wallet). These answer `403` with `errorCode` `RECIPIENT_NOT_PERMITTED` or `RECIPIENT_COOLDOWN`. Other typed data isn't checked against the list.
+- While **"Enable arbitrary contract calls"** is off, `eth_signTypedData_v4`, `eth_signTransaction` and a 32-byte `personal_sign` message answer `403 Arbitrary contract calls disabled`, or `403 MFA required` (`code: "MFA_REQUIRED"`) on an account without MFA, where the switch can't be on. Other messages, such as sign-ins, still sign.
+- While **permitted recipients** is on, typed data signs only as a standard token permit or transfer authorization (ERC-2612, DAI-style or ERC-4494 `Permit`, Permit2 approvals and transfers but not witness transfers, EIP-3009) whose spender or recipient is the wallet or on the list. `eth_signTransaction`, a 32-byte message, exchange and NFT orders whatever their `receiver`, and all other typed data are refused because they don't show who they pay; plain messages still sign. These answer `403` with `errorCode` `RECIPIENT_NOT_PERMITTED` or `RECIPIENT_COOLDOWN`. Turn the list off to sign them ([docs](https://docs.bankr.bot/wallet-api/sign)).
 
 As on submit, the pause and arbitrary-calls refusals carry no `errorCode`.
 
@@ -64,8 +64,8 @@ curl -X POST "https://api.bankr.bot/wallet/submit" \
 Raw submissions are checked against the wallet's security settings (see [safety.md](safety.md)), and a blocked one is rejected **before** anything is broadcast:
 
 - The native `value` is priced in USD and checked against the **per-transaction** and **daily** limits, and a submitted transaction counts toward the rolling daily total.
-- The wallet's **permitted-recipients** list is enforced on `to`, but only when `value > 0`. Calldata with no native value counts as **$0** and isn't recipient-checked, because the recipient can't be read out of arbitrary calldata.
-- **"Enable arbitrary contract calls" must be on.** While it's off, `/wallet/submit` is blocked outright.
+- While the wallet's **permitted-recipients** list is on, every raw submission is refused (`RECIPIENT_NOT_PERMITTED`), because calldata can't show who it pays. Send tokens through `/wallet/transfer`, which checks the recipient, or turn the list off. Calldata with no native value counts as **$0** toward the limits.
+- **"Enable arbitrary contract calls" must be on.** While it's off, `/wallet/submit` is blocked outright, and an account without MFA can't turn it on.
 
 **A `403` comes back in one of two shapes, so handle both.** Key checks and the pause and arbitrary-calls switches run at the route, before the safety guard, and answer with a plain `error` and **no `errorCode`**:
 
@@ -74,6 +74,7 @@ Raw submissions are checked against the wallet's security settings (see [safety.
 | `Read-only API key` | The key can't submit transactions |
 | `Restricted API key` | The **key** has `allowedRecipients` set, which blocks every raw submission. Use `/agent/prompt`, which enforces the key's allowlist |
 | `Wallet paused` | All wallet transactions are paused in Security settings |
+| `MFA required` | The account has no MFA, so contract calls stay off (the body also carries `code: "MFA_REQUIRED"`) |
 | `Arbitrary contract calls disabled` | The arbitrary-contract-calls switch is off |
 
 Everything the safety guard rejects carries a machine-readable `errorCode` alongside the user-facing `error`:
@@ -82,8 +83,7 @@ Everything the safety guard rejects carries a machine-readable `errorCode` along
 |-------------|---------|
 | `PER_TX_LIMIT_EXCEEDED` | The transaction's USD value is above the per-transaction limit |
 | `DAILY_LIMIT_EXCEEDED` | It would push rolling-24h outflow past the daily limit |
-| `RECIPIENT_NOT_PERMITTED` | `to` isn't on the permitted-recipients list |
-| `RECIPIENT_COOLDOWN` | `to` was added recently and is still in its cooldown |
+| `RECIPIENT_NOT_PERMITTED` | The permitted-recipients list is on, which refuses every raw submission |
 | `PRICING_UNAVAILABLE` | USD pricing failed while a limit was enabled, so it failed closed |
 
 Branch on `errorCode` where there is one, and don't read its absence as "not a security rejection": a paused wallet is a `403` with no code. Never branch on the message text.
