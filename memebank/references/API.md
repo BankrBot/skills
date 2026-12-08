@@ -2,8 +2,10 @@
 
 Base URL: `https://memebank.bot`. All endpoints are public; the caller
 needs no wallet, API key, or gas. Launches are built by the Memebank
-backend with `@bankr/launch-sdk` on Bankr launchpad 12 (Base) and signed
-by the pad's signer wallet.
+backend with `@bankr/launch-sdk` on Bankr launchpad 12 (Base) or
+launchpad 5 (Robinhood Chain) and signed by the pads' signer wallet.
+Most endpoints take a `chain` parameter, `base` (the default) or
+`robinhood`.
 
 ## POST /api/launch
 
@@ -18,7 +20,8 @@ Request body (JSON):
 | `imageDataUrl` | one of the two | `data:image/png;base64,...` — png, jpeg, gif, or webp; 100 bytes to 4 MB decoded |
 | `imageUrl` | one of the two | Direct http(s) link to the image file; the server fetches it (up to 3 redirects) and applies the same type and size rules. If both are sent, `imageDataUrl` wins |
 | `description` | no | 140 characters or fewer |
-| `quote` | no | The pairing. Defaults to `WETH` when unspecified — omit `quote` rather than guess a pairing. A stock symbol from GET /api/stocks only when the user named that stock |
+| `chain` | no | `base` (default) or `robinhood`. Send `robinhood` when the user named Robinhood Chain; omit or send `base` otherwise. An unknown value fails with a 400 |
+| `quote` | no | The pairing. Defaults to `WETH` when unspecified — omit `quote` rather than guess a pairing. A stock symbol from GET /api/stocks (for the launch's chain) only when the user named that stock |
 | `x` | no | X handle, with or without `@` |
 | `website` | no | Project website |
 | `via` | no | The channel the request came through: `x`, `bankr`, or `web` (a short token; stored on the record and returned by GET /api/launches). When the request originates from an X post or reply thread, send `via: "x"` in the launch call itself, together with `sourceUrl` |
@@ -29,6 +32,8 @@ Success (200):
 ```json
 {
   "ok": true,
+  "chain": "base",
+  "chainId": 8453,
   "token": "0x…",
   "txHash": "0x…",
   "poolId": "0x…",
@@ -38,6 +43,10 @@ Success (200):
   "metadataUri": "https://memebank.bot/media/<id>/metadata.json"
 }
 ```
+
+On Robinhood Chain the same shape returns `chain: "robinhood"`,
+`chainId: 4663`, and Blockscout explorer links
+(`https://robinhoodchain.blockscout.com/…`).
 
 Errors are JSON with an `error` message:
 
@@ -61,10 +70,11 @@ directly; for a link to an X post, resolve the post's first attached
 photo and pass its media URL.
 
 Fixed launch parameters (set by the backend, not the caller):
-`launchpadId 12`, `holderShareBps 10000`, `autoLpBps 0`,
-`buybackBps 0`, `vesting {bps: 0}`, no creator fee recipient. The pad's
-own payee (1% of the post-Bankr remainder of each fee) is configured on
-the launchpad itself.
+`launchpadId 12` on Base, `launchpadId 5` on Robinhood Chain,
+`holderShareBps 10000`, `autoLpBps 0`, `buybackBps 0`,
+`vesting {bps: 0}`, no creator fee recipient. The pad's own payee (1%
+of the post-Bankr remainder of each fee) is configured on each
+launchpad itself.
 
 ## POST /api/launches/source
 
@@ -85,6 +95,7 @@ curl -s -X POST https://memebank.bot/api/launches/source \
 | `token` | yes | The launched token's address; must match a stored launch record (case-insensitive) |
 | `sourceUrl` | yes | http(s) link, 512 characters or fewer |
 | `via` | no | Channel token (`x`, `bankr`, `web`); stored when sent |
+| `chain` | no | `base` or `robinhood`; pins the record to that chain when sent |
 
 Success (200) returns the updated launch record as stored, including
 its new `via` and `sourceUrl`. When the `sourceUrl` points at x.com or
@@ -98,14 +109,18 @@ address.
 
 ## GET /api/ticker/:ticker
 
+Takes `?chain=base` (default) or `?chain=robinhood`:
+
 ```json
-{ "available": true }
+{ "ticker": "SCAT", "chain": "base", "available": true }
 ```
 
 or, while on cooldown:
 
 ```json
 {
+  "ticker": "SCAT",
+  "chain": "base",
   "available": false,
   "freesAt": "2026-12-04T04:21:04.741Z",
   "lastLaunchAt": "2026-12-03T04:21:04.741Z",
@@ -113,15 +128,18 @@ or, while on cooldown:
 }
 ```
 
-The cooldown is 24 hours from a successful launch, pad-wide,
-case-insensitive. Failed launches do not consume a ticker.
+The cooldown is 24 hours from a successful launch, per chain and
+pad-wide on that chain, case-insensitive. A ticker locked on one chain
+stays available on the other. Failed launches do not consume a ticker.
 
 ## GET /api/stocks
 
-The tokenized stocks a launch can pair against:
+The tokenized stocks a launch can pair against, per chain. Takes
+`?chain=base` (default) or `?chain=robinhood`; the response carries
+the `chain` it answered for:
 
 ```json
-{ "stocks": [ { "symbol": "ANTc", "name": "…", "address": "0x…" } ] }
+{ "chain": "base", "stocks": [ { "symbol": "ANTc", "name": "…", "address": "0x…" } ] }
 ```
 
 Current list (Base, all 8 decimals, 40 stocks): AAPLc
@@ -167,25 +185,80 @@ Current list (Base, all 8 decimals, 40 stocks): AAPLc
 `0xB20000000000000000000044E3CD7a0E1028E57a`. WETH is
 `0x4200000000000000000000000000000000000006`.
 
+Current list (Robinhood Chain, all 18 decimals, 49 stocks, plus USDG): USDG `0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168`, AAPL
+`0xaF3D76f1834A1d425780943C99Ea8A608f8a93f9`, AMC
+`0x05a3d1Cd21d0C88145E82600E62e7E496e0F222B`, AMD
+`0x86923f96303D656E4aa86D9d42D1e57ad2023fdC`, AMZN
+`0x12f190a9F9d7D37a250758b26824B97CE941bF54`, ANT
+`0xbbB6c29bCc3a1028A2B54310DF73F4F7A3bcB373`, AVGO
+`0x156E175DD063a8cE274C50654eF40e0032b3fbcF`, BABA
+`0xad25Ac6C84D497db898fa1E8387bf6Af3532a1c4`, BB
+`0x48E39E56aCdbA37b09020C0b734A613C9a2f100A`, BE
+`0x822CC93fFD030293E9842c30BBD678F530701867`, BMNR
+`0x9a7842EDed60b0FE1e03eEc342C82A397c821eD0`, COIN
+`0x6330D8C3178a418788dF01a47479c0ce7CCF450b`, COST
+`0x4EA005168D7F09a7A0Ba9D1DEf21a479950E44C2`, CRCL
+`0xdF0992E440dD0be65BD8439b609d6D4366bf1CB5`, CRWV
+`0x5f10A1C971B69e47e059e1dC91901B59b3fB49C3`, DELL
+`0x941AE714EC6D8130c7B75d67160Ca08f1e7d11Dd`, DJT
+`0x1D11f0496982706C5e14A514D4E79F2e6BdE4516`, GLD
+`0xC9a981FEE1F9DEc688bb123ccDeCc63D0deBFC4e`, GLXY
+`0x2D427692E928fa156ec22acfaBaFA0447C5805B7`, GME
+`0x1b0E319c6A659F002271B69dB8A7df2F911c153E`, GOOGL
+`0x2e0847E8910a9732eB3fb1bb4b70a580ADAD4FE3`, HIMS
+`0xCceE82fE024c36fA15E1005edE3E9e4787e23D09`, IBM
+`0x980dcf6766FA79f5Cf0c4AAdb3ab477ff15a9619`, INTC
+`0xc72b96e0E48ecd4DC75E1e45396e26300BC39681`, LLY
+`0x8005d266423c7ea827372c9c864491e5786600ea`, LULU
+`0x4e62068525Ab11FE768e29dfD00ef909B9803016`, META
+`0xc0D6457C16Cc70d6790Dd43521C899C87ce02f35`, MRNA
+`0x43B07D15cE533bEc5476d70C22a78a1B2B662155`, MSFT
+`0xe93237C50D904957Cf27E7B1133b510C669c2e74`, MSTR
+`0xec262a75e413fAfD0dF80480274532C79D42da09`, MU
+`0xfF080c8ce2E5feadaCa0Da81314Ae59D232d4afD`, NBIS
+`0x9D9c6684F596F66a64C030B93A886D51Fd4D7931`, NFLX
+`0xE0444EF8BF4eD74f74FD73686e2ddF4C1c5591E8`, NVDA
+`0xd0601CE157Db5bdC3162BbaC2a2C8aF5320D9EEC`, ORCL
+`0xb0992820E760d836549ba69BC7598b4af75dEE03`, PLTR
+`0x894E1EC2D74FFE5AEF8Dc8A9e84686acCB964F2A`, QQQ
+`0xD5f3879160bc7c32ebb4dC785F8a4F505888de68`, RBLX
+`0xF0C4BF4C582cb3836e98394b1d4e7B7281101bE8`, RDDT
+`0x05b37Fb53A299a1b874A619e1c4C404D52C36F4C`, RIVN
+`0xB1BF26c1D20ff267A4f93550d1E0d06ac40a114B`, SGOV
+`0x92FD66527192E3e61d4DDd13322Aa222DE86F9B5`, SKHY
+`0x84CAb63bc87912E71ad199ff14A0bA45de68FeF8`, SLV
+`0x411eFb0E7f985935DAec3D4C3ebaEa0d0AD7D89f`, SNDK
+`0xB90A19fF0Af67f7779afF50A882A9CfF42446400`, SPCX
+`0x4a0E65A3EcceC6dBe60AE065F2e7bb85Fae35eEa`, SPY
+`0x117cc2133c37B721F49dE2A7a74833232B3B4C0C`, TSLA
+`0x322F0929c4625eD5bAd873c95208D54E1c003b2d`, TSM
+`0x58FfE4a942d3885bAa22D7520691F611EF09e7AA`, TTWO
+`0x5e81213613b6B86EaB4c6c50d718d34359459786`, USO
+`0xa30FA36Db767ad9eD3f7a60fC79526fB4d56D344`. WETH on Robinhood Chain is `0x0Bd7D308f8E1639FAb988df18A8011f41EAcAD73`. These are Robinhood Tokens, a different family from the Base B20 stocks: the same company trades under a different symbol and address on each chain (ANT here, ANTc on Base).
+
 ## GET /api/launches
 
-Every launch on pad 12, newest first, merged from Bankr's index and
-Memebank's own records: `{ "launches": [ { token, txHash, name, symbol,
-description, image, metadataUri, quoteSymbol, quoteAddress, launchedAt,
-via, sourceUrl } ] }`. `via` and `sourceUrl` are the deploy source (see
-POST /api/launches/source) and are `null` when the launch carries
-neither. This feeds the Launches tab at https://memebank.bot.
+Every launch on both pads, newest first, merged from Bankr's per-chain
+indexes and Memebank's own records: `{ "launches": [ { chain, token,
+txHash, name, symbol, description, image, metadataUri, quoteSymbol,
+quoteAddress, launchedAt, via, sourceUrl } ] }`. `chain` is `base` or
+`robinhood` and records are keyed by chain plus token. `via` and
+`sourceUrl` are the deploy source (see POST /api/launches/source) and
+are `null` when the launch carries neither. This feeds the Launches
+tab at https://memebank.bot.
 
 ## GET /api/claimable
 
-What a holder wallet can claim for a coin right now:
+What a holder wallet can claim for a coin right now, on the coin's
+chain:
 
 ```
-GET https://memebank.bot/api/claimable?token=<token>&wallet=<wallet>
+GET https://memebank.bot/api/claimable?chain=<base|robinhood>&token=<token>&wallet=<wallet>
 ```
 
 ```json
 {
+  "chain": "base",
   "token": "0x…",
   "wallet": "0x…",
   "claimable": true,
@@ -209,16 +282,18 @@ Builds the unsigned claim transaction for a holder wallet:
 ```bash
 curl -s -X POST https://memebank.bot/api/claim/prepare \
   -H 'Content-Type: application/json' \
-  -d '{ "token": "0x…", "wallet": "0x…" }'
+  -d '{ "chain": "base", "token": "0x…", "wallet": "0x…" }'
 ```
 
-When nothing is claimable it returns the zero state:
-`{ "claimable": false, "token": "0x…", "wallet": "0x…" }`. When fees
-are claimable it returns:
+`chain` selects the coin's chain (`base` default, `robinhood` for
+Robinhood Chain coins). When nothing is claimable it returns the zero
+state: `{ "claimable": false, "chain": "base", "token": "0x…",
+"wallet": "0x…" }`. When fees are claimable it returns:
 
 ```json
 {
   "claimable": true,
+  "chain": "base",
   "tx": {
     "to": "0x…",
     "data": "0x…",
@@ -230,8 +305,9 @@ are claimable it returns:
 }
 ```
 
-The server never signs a claim: the holder's own wallet signs and
-sends `tx`, paying its own gas. A claim collects only that wallet's
+`chainId` is 8453 on Base and 4663 on Robinhood Chain. The server
+never signs a claim: the holder's own wallet signs and sends `tx` on
+that chain, paying its own gas. A claim collects only that wallet's
 share.
 
 ## Worked example
