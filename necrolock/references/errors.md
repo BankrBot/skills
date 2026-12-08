@@ -27,7 +27,7 @@ What to do: show `tellUser`, then follow `fix`. If `retry` is true, try **once**
 | `BAD_ACCOUNT` / `NO_WALLET` | No valid wallet address | Use the user's Bankr wallet address; never ask for a key |
 | `BAD_TOKEN` | Not a token address | Look it up with `coins` / `find.ts` |
 | `BAD_TX` | `register` got something that isn't a transaction hash | Send the launch's tx hash (0x + 64 hex) and `chain=` |
-| `BAD_CHAIN` | Network isn't base or bnb | Use `chain=base` or `chain=bnb` |
+| `BAD_CHAIN` | Network isn't base, bnb, robinhood, arbitrum or elysium | Use one of those in `chain=` (or leave it out) |
 | `BAD_NAME` / `BAD_TICKER` | Name > 100 chars or with line breaks; ticker empty, > 20 chars or with spaces | Ask for a fixed name/ticker (CJK and emoji are fine) |
 | `BAD_IMAGE` | Logo link isn't https:// or ipfs://, doesn't open, is a web page, isn't PNG/JPG/GIF/WebP, or is over 5 MB | Ask for a direct public image link; attachments don't work |
 | `BAD_AMOUNT` / `BAD_SIDE` / `BAD_SLIPPAGE` | Amount not a plain positive number (or % over 100), side not buy/sell | Fix the value (use `0.005`, not `0,005` or `$5`) |

@@ -22,6 +22,23 @@
 
 **Pairs on Arbitrum:** **ETH (WETH, default)**, **USDC** `0xaf88d065e77c8cC2239327C5EDb3A432268e5831` (6 decimals). No curated pairs.
 
+## Elysium (chain 99901, gas HYPE)
+
+Necrolock's own copy of the Bankr Launch v4 contracts (not Bankr's; not on bankr.bot or in `@bankr/launch-sdk`). Use the HTTP builder with `chain=elysium`; the SDK and scripts don't cover it.
+
+| Item | Address |
+| --- | --- |
+| Launchpad id | `1` (vanity `dead`) |
+| Factory | `0xDBD23296d2ACc7E74cf0e607986E4cb5435306d4` |
+| Pool hook | `0x0cBcEaa2ED2dad7aD23a05C65E1127190647f8cc` |
+| Universal Router | `0xa13f7611115752deb2b13813bdde16a5073e4b45` (its swap params add `minHopPriceX36` before `hookData`) |
+| v4 Quoter | `0x379f556c5a748bd7cc9baf0f7a344094ac1814f5` |
+| Permit2 | `0x000000000022D473030F116dDEE9F6B43aC78BA3` |
+| Pairs | **HYPE** (WHYPE `0xbA876237B0F021A6c6D852d6c26E107997cC5E81`, default), **USDC** `0xb47c4C8F73F009CC0C0d3f92B388d13E293F0B65` (6 decimals) |
+| Explorer | elysium.kinetiq.xyz/explorer |
+
+Coin list with prices: `GET https://necrolock.fun/api/elysium/coins` (`?token=0x…` for one coin and its trades). Launch prices are signed, so a launch is valid 15 minutes.
+
 Bankr's live list: `GET https://api.bankr.bot/bankr-v4/quotes?chain=base` (BNB / Robinhood Chain / Arbitrum: `client.contracts().settings.quotes()`). Skip a pair whose `disabled` is true.
 
 **Only these pairs are allowed on Necrolock.** Refuse any other token as a pair, even if the user insists: arbitrary pair tokens are a scam and tax-token risk. For a curated pair pass `quote: <address>`, `startFdv` worth ~$10,000 at the token's live price (in its base units) and `autoLpBps: 0`; Bankr won't price the coin in USD and holder rewards are paid in that token.

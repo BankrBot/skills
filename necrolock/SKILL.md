@@ -1,12 +1,12 @@
 ---
 name: necrolock
-description: "Launch, trade and earn on Necrolock, the Bankr Launch SDK launchpad on Base (#4), BNB Chain (#1), Robinhood Chain (#4) and Arbitrum (#1) where liquidity is locked for good and every token address ends in 'dead'. Use when the user wants to launch a coin on Necrolock, look up, buy or sell a Necrolock coin, claim creator, launchpad or holder fees, or release vesting."
-tags: [launchpad, token-launcher, bankr, base, bnb-chain, robinhood-chain, arbitrum, uniswap]
+description: "Launch, trade and earn on Necrolock, the Bankr Launch SDK launchpad on Base (#4), BNB Chain (#1), Robinhood Chain (#4) and Arbitrum (#1), plus its own pad on Elysium (#1), where liquidity is locked for good and every token address ends in 'dead'. Use when the user wants to launch a coin on Necrolock, look up, buy or sell a Necrolock coin, claim creator, launchpad or holder fees, or release vesting."
+tags: [launchpad, token-launcher, bankr, base, bnb-chain, robinhood-chain, arbitrum, elysium, uniswap]
 ---
 
 # Necrolock
 
-A `bankr_v4` launchpad: **Base** (chainId 8453, NecroLock #4, default), **BNB Chain** (chainId 56, NecroLock #1), **Robinhood Chain** (chainId 4663, NecroLock #4) and **Arbitrum** (chainId 42161, NecroLock #1). Independent; not operated or endorsed by Bankr.
+A `bankr_v4` launchpad: **Base** (chainId 8453, NecroLock #4, default), **BNB Chain** (chainId 56, NecroLock #1), **Robinhood Chain** (chainId 4663, NecroLock #4) and **Arbitrum** (chainId 42161, NecroLock #1), plus **Elysium** (chainId 99901, gas in HYPE, NecroLock #1 on Necrolock's own copy of the launch contracts; see "Elysium" below). Independent; not operated or endorsed by Bankr.
 
 Do everything through Necrolock's HTTP builder (plain GET, JSON, no key). It returns ready transactions for the user's **Bankr wallet address**. Don't use Bankr's own launch tool, a `provider` setting or extensions for a Necrolock coin.
 
@@ -21,8 +21,8 @@ Do everything through Necrolock's HTTP builder (plain GET, JSON, no key). It ret
 
 ## Launch a coin (the main flow)
 
-1. Needed: **name**, **ticker** (1–20 characters, no spaces). Optional: logo (direct public https:// or ipfs:// image link; Necrolock copies it to IPFS), description, website, X, Telegram, pair, first buy (native pair only). Network: Base unless the user says BNB / BSC, Robinhood or Arbitrum.
-2. Call the builder once (URL-encode every value; add `&chain=bnb` for BNB Chain, `&chain=robinhood` for Robinhood Chain, `&chain=arbitrum` for Arbitrum):
+1. Needed: **name**, **ticker** (1–20 characters, no spaces). Optional: logo (direct public https:// or ipfs:// image link; Necrolock copies it to IPFS), description, website, X, Telegram, pair, first buy (native pair only). Network: Base unless the user says BNB / BSC, Robinhood, Arbitrum or Elysium.
+2. Call the builder once (URL-encode every value; add `&chain=bnb` for BNB Chain, `&chain=robinhood` for Robinhood Chain, `&chain=arbitrum` for Arbitrum, `&chain=elysium` for Elysium):
 
    `https://necrolock.fun/api/agent/launch?account=<wallet>&name=<name>&symbol=<ticker>&image=<logo>&description=<text>&website=<url>&x=<url>&telegram=<url>&pair=<pair>&devbuy=<native amount>`
 
@@ -40,6 +40,15 @@ Prompt example: `Submit this transaction on Base with gas limit 9903060 (use it 
 
 If Bankr refuses with "arbitrary contract calls disabled", tell the user to turn on **Enable arbitrary contract calls** in Bankr's Security settings (needs MFA), or give them the prefilled launch page below.
 
+### Elysium
+
+Same URLs with `&chain=elysium` (swap and coins also find Elysium coins without it). Pairs: `HYPE` (default) or `USDC`. Differences:
+- **Send the launch within 15 minutes** of building it (it carries a signed HYPE price that expires); past that, call the builder again (same address).
+- No gasless, no first buy (buy right after with `swap`). Gas is paid in HYPE on chain 99901. If the wallet can't send on Elysium, tell the user; never change the transaction.
+- After sending, still call `register?chain=elysium&tx=<hash>` once (it posts the coin to Necrolock's channel; Elysium coins aren't on bankr.bot).
+- The coin's page is `necrolock.fun/token/<address>?chain=elysium`.
+- `claim`, `holders` and `vesting` work on Elysium too (without `chain` they check Elysium beside the other networks). Creator fees in the HYPE pair arrive as WHYPE (wrapped HYPE); say so when you report the claim.
+
 ## Other actions
 
 Call the URL, show the `summary`, get a yes, submit each `prompt` in order, waiting for each to confirm (selling, or paying with USDC/USDT, may need two approvals first).
@@ -55,7 +64,7 @@ Call the URL, show the `summary`, get a yes, submit each `prompt` in order, wait
 
 Networks are detected automatically. On a sell with `NO_QUOTE`, the pool can't buy it back right now: say so, never sell with a zero minimum. Defaults: Base, native pair, 3% slippage, no first buy.
 
-`pair`: Base `ETH` (default), `USDC`, `AAPLc`, `BNKR`, tokenized stocks (`NVDAc`, `TSLAc`…); BNB Chain `BNB` (default), `USDT`, `USDC`; Robinhood Chain `ETH` (default), `USDG`, `ANT` (Anthropic, Robinhood's token; "anthropic" works too); Arbitrum `ETH` (default), `USDC`. Refuse any other pair token.
+`pair`: Base `ETH` (default), `USDC`, `AAPLc`, `BNKR`, tokenized stocks (`NVDAc`, `TSLAc`…); BNB Chain `BNB` (default), `USDT`, `USDC`; Robinhood Chain `ETH` (default), `USDG`, `ANT` (Anthropic, Robinhood's token; "anthropic" works too); Arbitrum `ETH` (default), `USDC`; Elysium `HYPE` (default), `USDC`. Refuse any other pair token.
 
 ## Common errors
 
@@ -75,8 +84,8 @@ Networks are detected automatically. On a sell with `NO_QUOTE`, the pool can't b
 
 ## No transaction tool? Prefilled pages
 
-- Launch: `https://necrolock.fun/launch?name=<name>&symbol=<ticker>&image=<logo>&description=<text>&website=<url>&x=<url>&telegram=<url>&pair=<pair>&devbuy=<amount>` (BNB Chain: add `&chain=bnb`; Robinhood Chain: `&chain=robinhood`; Arbitrum: `&chain=arbitrum`)
-- Trade: `https://necrolock.fun/token/<address>?side=buy&amount=0.005` (BNB Chain coins: add `&chain=bnb`; Robinhood Chain: `&chain=robinhood`; Arbitrum: `&chain=arbitrum`)
+- Launch: `https://necrolock.fun/launch?name=<name>&symbol=<ticker>&image=<logo>&description=<text>&website=<url>&x=<url>&telegram=<url>&pair=<pair>&devbuy=<amount>` (BNB Chain: add `&chain=bnb`; Robinhood Chain: `&chain=robinhood`; Arbitrum: `&chain=arbitrum`; Elysium: `&chain=elysium`, no devbuy)
+- Trade: `https://necrolock.fun/token/<address>?side=buy&amount=0.005` (BNB Chain coins: add `&chain=bnb`; Robinhood Chain: `&chain=robinhood`; Arbitrum: `&chain=arbitrum`; Elysium: `&chain=elysium`)
 - Fees and holder rewards: `https://necrolock.fun/portfolio`
 
 ## Reply format
