@@ -7,7 +7,7 @@
   "demo": {
     "title": "guap.txt",
     "language": "text",
-    "code": "You: connect guap K7QM-4XTD\nAgent: (signs with your wallet) Open guap and tap Confirm. Check it shows 0xee47...D6B2.\nYou: cash out $20 to my bank\nAgent: ₦27,300 to GTBank ••••4821. You send 20.04 USDC on Base. Go ahead?\nYou: yes\nAgent: To send it, reply with: send 20.039136 USDC on base to 0x18A1...56BD\nYou: send 20.039136 USDC on base to 0x18A1...56BD\nAgent: Sent. The naira has been paid into GTBank ••••4821."
+    "code": "You: connect guap K7QM-4XTD\nAgent: Open guap and tap Confirm. Check it shows 0xee47...D6B2.\nYou: cash out $20 to my GTBank\nAgent: ₦29,480 to GTBank ••••4821. To send it, reply with:\nsend 20 USDC on base to 0x18A1...56BD\nYou: send 20 USDC on base to 0x18A1...56BD\nAgent: ₦29,480 is in your GTBank ••••4821."
   },
   "setup": [
     "Install the guap skill (command below)",
