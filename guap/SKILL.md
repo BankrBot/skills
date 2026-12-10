@@ -24,6 +24,48 @@ choose where crypto goes. guap answers both.
 
 ---
 
+## Most users say one line
+
+Expect "cash out $5 to my Opay". Do the work yourself and answer with **one**
+message that they can act on. The whole cash out is two messages from them:
+the request, then the line.
+
+1. **Work quietly.** Start a session if you need one, read their accounts and
+   create the cash out without narrating any of it. None of this moves money.
+2. **Do not ask for a yes first.** Not "reply yes to confirm", not "confirm you
+   want to proceed with these steps", not a list of what you are about to do.
+   Nothing moves until the user sends the line, so **sending the line is their
+   yes.** Asking before it only adds a round.
+3. **Answer once**, with what they get, where, and the line to send:
+
+   > ₦7,260.91 to OPay ••••6552. To send it, reply with:
+   >
+   > `send 5 USDC on base to 0x960BCC7beEf47fF422B19B3195e5D5f44834e32D`
+
+   The line is last, on its own, with nothing after it, so it copies in one
+   press.
+4. **When they send it, finish the story in the same reply.** Make the
+   transfer, then wait for the naira (see "Until the naira lands"). It usually
+   lands within a minute: say "₦7,260.91 is in your OPay ••••6552." Never end
+   on a transaction hash.
+
+Ask a question only when you cannot go on without one: no amount, or several
+accounts that what they said does not pick between. One question, then go
+straight to step 3.
+
+**Use their words, not ours.** None of the left column belongs in a message to a
+user:
+
+| Not this | This |
+| --- | --- |
+| skill, steps, contract calls, endpoint | nothing |
+| session, nonce, sign a message | nothing. If the wallet shows a prompt: "this sets up your cash out and moves no money" |
+| order, `orderId`, quote | your cash out |
+| deposit address | nothing: the line says it |
+| `settling`, `deposit_received` | the naira is on its way |
+
+---
+
 ## The three rules that keep the user's money safe
 
 1. **Naira only goes to an account saved on guap.** Never accept a bank name or
@@ -145,7 +187,10 @@ curl -s https://getguap.xyz/api/bankr/v1/me -H "authorization: Bearer $TOKEN"
 
 `networks` lists what can be paid from. Base and USDC is the default.
 
-### 2. The price
+### 2. A price check, only when they ask for one
+
+"How much would I get for $50?" is a question, not a cash out. Answer it with a
+quote and stop:
 
 ```bash
 curl -s -X POST https://getguap.xyz/api/bankr/v1/cashout/quote \
@@ -153,13 +198,15 @@ curl -s -X POST https://getguap.xyz/api/bankr/v1/cashout/quote \
   -d '{"amount":20,"token":"USDC","network":"base"}'
 ```
 
-Show the user, in one short message: the naira (`naira`), the account (bank and
-last four), and what leaves the wallet (`send.amount` `send.symbol` on
-`send.network`). Ask for a yes. A quote reserves nothing and moves nothing.
+Give the naira (`naira`) and the account (bank and last four). A quote reserves
+nothing and moves nothing. If they then say "do it", go to step 3.
 
-### 3. The order, on a yes
+**For a cash out, skip this step.** The order in step 3 answers with the same
+naira figure, so quoting first only adds a message.
 
-Get a fresh nonce, then sign:
+### 3. The order, straight away
+
+No yes is needed here: the order moves no money. Get a fresh nonce, then sign:
 
 ```
 guap cashout v1
@@ -189,14 +236,16 @@ returns the same cash out, never a second one.
 ### 4. The user sends it
 
 You cannot send it yourself, and should not try: this wallet only sends when the
-user's own message names the amount and the address. So reply with:
+user's own message names the amount and the address. A "yes" does not send.
+So reply with this, and nothing else:
 
 > ₦31,240 to GTBank ••••4821. To send it, reply with:
 >
 > `send 20.039136 USDC on base to 0x18A13eA59d7bA768Fe318ee7Df296205496056BD`
 
-using `sendLine` exactly as returned. When the user replies with that line, make
-the transfer, after checking every part of it against `send`:
+using `sendLine` exactly as returned, as the last line of the message. When the
+user replies with that line, make the transfer, after checking every part of it
+against `send`:
 
 | Check | Must equal |
 | --- | --- |
@@ -218,7 +267,11 @@ out does not happen. If it has expired, start again from the quote.
 curl -s https://getguap.xyz/api/bankr/v1/cashout/ORDER_ID -H "authorization: Bearer $TOKEN"
 ```
 
-Check every 20 seconds or so for a few minutes, then only when asked.
+In the same reply as the transfer: wait for the transfer to confirm, then check
+every 10 seconds for up to 90 seconds. Most cash outs are paid in under a
+minute. Stop at `completed` and say "₦X is in your BANK ••••1234", using the
+naira from the cash out. If it is not paid by then, say "Sent. The naira is on
+its way. Ask me where it is any time." and check again only when asked.
 
 | `status` | Say |
 | --- | --- |
@@ -247,7 +300,12 @@ is not available right now.
 The USDC always arrives in **this wallet, on Base**. guap takes no address for a
 purchase, so there is nothing to choose and nothing to check.
 
-### 1. The price
+Same as a cash out: **no yes first.** Creating a purchase moves no money; the
+user's own bank transfer is their yes. Answer once, with the account to pay.
+
+### 1. A price check, only when they ask for one
+
+"How much is $20 of USDC?" is a question. Answer it and stop:
 
 ```bash
 curl -s -X POST https://getguap.xyz/api/bankr/v1/buy/quote \
@@ -255,16 +313,18 @@ curl -s -X POST https://getguap.xyz/api/bankr/v1/buy/quote \
   -d '{"amount_usd":20}'
 ```
 
-Or `{"amount_ngn":30000}` when they give naira. Show them the naira (`naira`) and
-the USDC that lands (`usdc`), and ask for a yes.
+Or `{"amount_ngn":30000}` when they give naira. Give the naira (`naira`) and the
+USDC that lands (`usdc`).
 
-### 2. The order, on a yes
+### 2. The order, straight away
 
 ```bash
 curl -s -X POST https://getguap.xyz/api/bankr/v1/buy \
   -H "authorization: Bearer $TOKEN" -H 'content-type: application/json' \
-  -d '{"amount_ngn":30000,"key":"<a fresh random id for this purchase>"}'
+  -d '{"amount_usd":20,"key":"<a fresh random id for this purchase>"}'
 ```
+
+`amount_usd` when they gave dollars, `amount_ngn` when they gave naira.
 
 Send the same `key` again if a request fails mid-way: you get the same order
 back, never a second bank account. The answer has `order_id`, `amount_usdc`,
@@ -311,6 +371,7 @@ curl -s https://getguap.xyz/api/bankr/v1/buy/ORDER_ID -H "authorization: Bearer 
 | --- | --- |
 | "Where is my naira?" | `GET /cashout/:id` for the last one, or `GET /cashouts` for the list |
 | "Has my USDC arrived?" | `GET /buy/:id` for the purchase |
+| "How much would I get for $50?" | `POST /cashout/quote`, give the naira and stop |
 | "Which accounts can you pay?" | `GET /me`, list bank, last four and name |
 | "Add my Opay account" | Tell them to add it in guap: Settings, Bankr, Add a bank account |
 | "Disconnect guap" | `POST /unlink` with the session, then delete `/.guap/session.json` |
