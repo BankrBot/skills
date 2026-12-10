@@ -42,12 +42,23 @@ array and cannot be decoded as a fixed record.
 
 ## ERC-6551 account, one per receipt
 
+| | |
+| --- | --- |
+| implementation | `0x41c8f39463A868d3A88af00cd0fe7102F30E44eC` |
+
+The implementation is the third argument of the receipt's constructor, and it is one of the five inputs the
+account address is derived from: implementation, salt, chain id, the receipt contract and the token id. It
+is pinned here rather than treated as a setting, because a swap after the first mint would not move an
+account that already exists, it would only send the next one somewhere else. That makes the choice final in
+practice, and worth reading before the first deposit rather than after it.
+
 ```solidity
 function execute(address to, uint256 value, bytes calldata data, uint8 operation) external; // 0x51945447
 ```
 
 The account authorises by the receipt's current owner, so it never needs an approval and it cannot be
-driven by anyone else. This is where every position call goes.
+driven by anyone else. This is where every position call goes: on chain the exit calls land on the account,
+never on the receipt.
 
 ## Renderer, `0x1Fa4f2320C463bfAFB3f698C504FA41F36BbC874`
 
@@ -73,6 +84,6 @@ anything wrong with it upstream.
 `tokenURI(address,uint256)` = `e9dc6375` is published in the renderer's own manifest. The rest are keccak
 of the signature string, truncated to four bytes, computed and cross checked against the calls that the
 project's own page builds, so they are not guesses: `deposit(uint256)`, `claimFor(uint256)`,
-`close(uint256)`, `cardOf(uint256)`, `positionView(uint256)`, `accountOf(uint256)`, `accountFor(uint256)`,
+`close(uint256)`, `cardOf(uint256)` , `positionView(uint256)`, `accountOf(uint256)`, `accountFor(uint256)`,
 `lastTokenId()`, `ownerOf(uint256)`, `tokenURI(uint256)`, `descriptor()`, `setDescriptor(address)`,
 `contractURI()`, `execute(address,uint256,bytes,uint8)`.
