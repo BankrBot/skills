@@ -2,12 +2,12 @@
   "schemaVersion": 1,
   "slug": "keldrin",
   "provider": "keldrin",
-  "providerUrl": "https://keldrin.vercel.app",
+  "providerUrl": "https://usekeldrin.co",
   "logo": "logo.svg",
   "demo": {
     "title": "keldrin.sh",
     "language": "bash",
-    "code": "# Free: market session, live Chainlink NAV + freshness, DEX price and gap\ncurl \"https://keldrin.vercel.app/v1/assets/0xb20000000000000000000078ee7ce2fE4908108C/market-context\"\n\n# Free: Chainlink NAV history with the round id behind every point\ncurl \"https://keldrin.vercel.app/v1/assets/0xb20000000000000000000078ee7ce2fE4908108C/nav/history?interval=daily&from=2026-11-01\"\n\n# Paid, x402 ($0.05 USDC on Base): every verified stock in one call\ncurl -i \"https://keldrin.vercel.app/api/snapshot\"   # 402 with the payment terms"
+    "code": "# Free: market session, live Chainlink NAV + freshness, DEX price and gap\ncurl \"https://usekeldrin.co/v1/assets/0xb20000000000000000000078ee7ce2fE4908108C/market-context\"\n\n# Free: Chainlink NAV history with the round id behind every point\ncurl \"https://usekeldrin.co/v1/assets/0xb20000000000000000000078ee7ce2fE4908108C/nav/history?interval=daily&from=2026-11-01\"\n\n# Paid, x402 ($0.05 USDC on Base): every verified stock in one call\ncurl -i \"https://usekeldrin.co/api/snapshot\"   # 402 with the payment terms"
   },
   "setup": [
     "No key needed: the REST API, MCP and CLI are free (300 requests per minute per IP)",
