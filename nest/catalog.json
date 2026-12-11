@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "slug": "nest",
+  "provider": "Nest",
+  "providerUrl": "https://nest.timidan.xyz",
+  "logo": "logo.svg",
+  "demo": {
+    "title": "nest-session.txt",
+    "language": "text",
+    "code": "You:   install the nest skill from https://github.com/BankrBot/skills/tree/main/nest and connect it to my Nest 0xea42…4a2c\nBankr: Connected to Nest 0xea42…4a2c: it invests 25% of each payment into NVIDIA 50%, Anthropic 50%, up to $20 a week.\n       Invest your Bankr pay the same way, rebalance your stocks to this mix, or send pay to your Nest?\nYou:   invest my pay the same way\nBankr: You were paid $400 USDC since yesterday. Invest $100: buy $50 of NVIDIA and $50 of Anthropic? 3 transactions. yes/no\nYou:   yes\nBankr: Done. Bankr wallet now NVIDIA 50%, Anthropic 50%. Want me to do this for every new payment, up to $20 a week?"
+  },
+  "setup": [
+    "In the Nest app, copy your Bankr line (it carries your Nest address)",
+    "Paste it to your Bankr agent: it installs the skill and connects to your Nest",
+    "Fund your Bankr wallet with USDC on Base, and a little ETH for gas",
+    "Say \"invest my pay like my Nest\" or \"rebalance to my Nest\""
+  ],
+  "install": {
+    "type": "bankr",
+    "repoPath": "nest",
+    "command": "install the nest skill from https://github.com/BankrBot/skills/tree/main/nest"
+  }
+}
