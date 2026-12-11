@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "slug": "pegang",
+  "provider": "Pegang",
+  "providerUrl": "https://pegang.sasateguh.com",
+  "logo": "logo.svg",
+  "demo": {
+    "title": "pegang-multiplier.txt",
+    "language": "text",
+    "code": "User: What is the NVDAc multiplier now, and is a change scheduled?\n\nGET https://pegang.sasateguh.com/v1/multiplier/NVDAc\n\nAgent: The NVDAc multiplier is <multiplier>, read at block <readBlock>. No change is scheduled (pending is null). Every recorded change is listed with its block on https://pegang.sasateguh.com/t/NVDAc"
+  },
+  "setup": [
+    "Install: `install the pegang skill from https://github.com/BankrBot/skills/tree/main/pegang`",
+    "No key, account or wallet signature: every route is a public GET on https://pegang.sasateguh.com, limited to 60 requests per minute per IP",
+    "Ask about a token such as NVDAc, AAPLc or TSLAc, or about a wallet address the user gives",
+    "Source: https://github.com/BankrBot/skills/tree/main/pegang"
+  ],
+  "install": {
+    "type": "bankr",
+    "repoPath": "pegang",
+    "command": "install the pegang skill from https://github.com/BankrBot/skills/tree/main/pegang"
+  }
+}
