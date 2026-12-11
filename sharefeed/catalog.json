@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "slug": "sharefeed",
+  "provider": "Sharefeed",
+  "providerUrl": "https://sharefeed.sasateguh.com",
+  "logo": "logo.svg",
+  "demo": {
+    "title": "sharefeed-share-price.txt",
+    "language": "text",
+    "code": "User: What does one SNDK share cost on Base right now?\n\neth_call 0x388b0dC46C0Fb05A74BeE0994fa5b02c6Fcca2eA latestRoundData()  -> answer, updatedAt\neth_call 0xb200000000000000000000397293cb8cda9a10c5 uiMultiplier()    -> 8000000000000000000\n\nAgent: One SNDKc token is priced at <answer ÷ 1e8> (feed updated <updatedAt>). The multiplier is 8, so one share-equivalent costs <token price ÷ 8>. No multiplier change is scheduled. Check it on https://basescan.org/token/0xb200000000000000000000397293cb8cda9a10c5"
+  },
+  "setup": [
+    "Install: `install the sharefeed skill from https://github.com/BankrBot/skills/tree/main/sharefeed`",
+    "No key, account or wallet signature: the skill only makes eth_call reads on the public Base RPC, at most one request every 400 ms",
+    "Ask about a token such as SNDKc or NVDAc: its share-equivalent price, its multiplier, or whether a change is scheduled",
+    "Source: https://github.com/BankrBot/skills/tree/main/sharefeed"
+  ],
+  "install": {
+    "type": "bankr",
+    "repoPath": "sharefeed",
+    "command": "install the sharefeed skill from https://github.com/BankrBot/skills/tree/main/sharefeed"
+  }
+}
