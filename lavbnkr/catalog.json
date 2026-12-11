@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "slug": "lavbnkr",
+  "provider": "lavFACTORY",
+  "providerUrl": "https://lavfactory.xyz",
+  "logo": "logo.svg",
+  "demo": {
+    "title": "position.txt",
+    "language": "text",
+    "code": "You: what is my lavBNKR position?\nAgent: (reads cardOf and ownerOf, reports stake, boost, stream earned and the cooldown state)\nYou: claim the stream\nAgent: (explains that claimFor is permissionless, waits for your explicit yes, sends it, and says the rewards land in the receipt's account)"
+  },
+  "setup": [
+    "Install the lavbnkr skill (command below)",
+    "Ask: what is my lavBNKR position?",
+    "Deposit, claim, collect, cooldown and close by conversation; the holder pays the gas on every write"
+  ],
+  "install": {
+    "type": "bankr",
+    "repoPath": "lavbnkr",
+    "command": "install the lavbnkr skill from https://github.com/BankrBot/skills/tree/main/lavbnkr"
+  }
+}
