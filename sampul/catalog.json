@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "slug": "sampul",
+  "provider": "Sampul",
+  "providerUrl": "https://sampul.sasateguh.com",
+  "logo": "logo.svg",
+  "demo": {
+    "title": "sampul-packet.txt",
+    "language": "text",
+    "code": "User: Is Sampul packet 1 sealed, and how many people opened it?\n\nGET https://sampul.sasateguh.com/api/packet/1\n\nAnswer: Packet 1 holds <amountPerSlotDisplay> test <share.ticker> for each of <slots> people. It is not sealed (sealedUntil is 0) and <opened> people opened it. It is a demo packet from a project wallet, on Base Sepolia (testnet). https://sampul.sasateguh.com/p/1"
+  },
+  "setup": [
+    "Install: `install the sampul skill from https://github.com/BankrBot/skills/tree/main/sampul`",
+    "No key, account or wallet signature: every route is a public GET on https://sampul.sasateguh.com",
+    "Ask about a packet number, a wallet address the user gives, or overall use",
+    "Source: https://github.com/BankrBot/skills/tree/main/sampul"
+  ],
+  "install": {
+    "type": "bankr",
+    "repoPath": "sampul",
+    "command": "install the sampul skill from https://github.com/BankrBot/skills/tree/main/sampul"
+  }
+}
