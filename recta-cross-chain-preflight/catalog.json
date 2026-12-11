@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "slug": "recta-cross-chain-preflight",
+  "provider": "Recta",
+  "providerUrl": "https://api.recta.build/preflight",
+  "logo": null,
+  "demo": {
+    "title": "preflight.sh",
+    "language": "bash",
+    "code": "# Free check before a cross-chain transfer: no key, no wallet, no payment\ncurl -X POST https://api.recta.build/v1/preflight \\\n  -H 'content-type: application/json' \\\n  -d '{\"source_network\":\"base\",\"destination_network\":\"arbitrum\",\"amount\":\"1000\"}'"
+  },
+  "setup": [
+    "Nothing to set up: no API key, wallet or payment is needed for the check",
+    "Before each USDC or USDT transfer between chains, call the preflight with the two networks and the amount",
+    "If the answer is SAVING_FOUND and you want the cheaper route, follow `execute_via_recta`; otherwise keep your own route"
+  ],
+  "install": {
+    "type": "bankr",
+    "repoPath": "recta-cross-chain-preflight",
+    "command": "install the recta-cross-chain-preflight skill from https://github.com/BankrBot/skills/tree/main/recta-cross-chain-preflight"
+  }
+}
