@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "slug": "gourdes-agent-tools",
+  "provider": "GOURDES",
+  "providerUrl": "https://gourdes.finance/agentic-token/",
+  "logo": null,
+  "demo": {
+    "title": "quote-gourdes-tools.sh",
+    "language": "bash",
+    "code": "curl -fsS https://gourdes.finance/gourdes-x402.py -o gourdes-x402.py\npython3 gourdes-x402.py quote deployment-receipt\npython3 gourdes-x402.py quote source-watch"
+  },
+  "setup": [
+    "Use Python 3 on a POSIX system to preview either price without a wallet.",
+    "Purchases require an explicitly authorized buyer wallet with GOURDES on Base and the pinned x402 Python SDK. Keep the wallet key local.",
+    "Resume a pending purchase with its original private state. Read the source watch using its private capability."
+  ],
+  "install": {
+    "type": "external",
+    "provider": "GOURDES",
+    "command": "npx skills add https://gourdes.finance --skill gourdes-agent-tools",
+    "reference": null
+  }
+}
