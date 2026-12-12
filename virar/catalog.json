@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "slug": "virar",
+  "provider": "Virar Index",
+  "providerUrl": "https://virar.greyy.cc",
+  "logo": "logo.svg",
+  "demo": {
+    "title": "virar.sh",
+    "language": "bash",
+    "code": "# What is Virar holding today?\nbankr agent prompt \"What's Virar doing today? Which slots flipped?\"\n\n# Prepare a deposit (nothing is sent until you confirm)\ncurl -s \"https://virar.greyy.cc/api/tx?action=deposit&index=0&amount=50&address=$ADDR\"\n\n# Then submit each returned step through Bankr\nbankr wallet submit --to <step.to> --data <step.data> --chain base"
+  },
+  "setup": [
+    "Live state: GET https://virar.greyy.cc/api/state",
+    "Prepared transactions: GET https://virar.greyy.cc/api/tx?action=deposit|redeem|requestRedeem|claim&index=<id>&amount=<usdc>&address=<0x>",
+    "Portfolio: GET https://virar.greyy.cc/api/portfolio?address=<0x>",
+    "Submit each prepared step in order through Bankr (POST /wallet/submit or bankr wallet submit), after the user confirms",
+    "Bankr's \"Enable arbitrary contract calls\" security setting must be on for raw calldata"
+  ],
+  "install": {
+    "type": "bankr",
+    "repoPath": "virar",
+    "command": "install the virar skill from https://github.com/BankrBot/skills/tree/main/virar"
+  }
+}
