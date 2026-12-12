@@ -1,6 +1,6 @@
 ---
 name: navigator
-description: Check whether a Coinbase tokenized stock on Base (NVDAc, GOOGLc, AAPLc, TSLAc and 26 more) is cheap or expensive right now versus its 24/7 fair value (Hyperliquid HIP-3 perp x Coinbase share multiplier), get the full fair-value record with sources, and get a one-click NAVigator Fair Swap link on Aerodrome. Use before buying or selling a tokenized stock, when the user asks "is NVDAc cheap now?", "which stock token trades below fair?", or wants a fair price outside US market hours. Read-only, no API key.
+description: Swap guard for Coinbase tokenized stocks on Base: before a swap (or a basket of up to 10), get ok / warn / block with reasons, the executable Aerodrome price at that size vs 24/7 fair value, a suggested limit and Proof of Stock's issuer / look-alike check. Also check whether a Coinbase tokenized stock on Base (NVDAc, GOOGLc, AAPLc, TSLAc and 26 more) is cheap or expensive right now versus its 24/7 fair value (Hyperliquid HIP-3 perp x Coinbase share multiplier), get the full fair-value record with sources, and get a one-click NAVigator Fair Swap link on Aerodrome. Use before swapping, when an agent needs a pre-trade ok / warn / block, before buying or selling a tokenized stock, when the user asks "is NVDAc cheap now?", "which stock token trades below fair?", or wants a fair price outside US market hours. Read-only, no API key.
 metadata:
   {
     "clawdbot":
@@ -45,6 +45,14 @@ costs and PnL, win rate) and `edges.rows[]`, the net edge of every stock right n
 
 Every stock at once, to find the cheapest: `curl -s https://navigator-stocks.up.railway.app/api/fair` and sort
 `stocks[]` by `gapBps` ascending.
+
+## Swap guard: one call before a swap
+
+`GET /api/guard?token=NVDAc&side=buy&sizeUsd=1000` (free, 10/min per IP; paid twin `GET /api/x402/guard`, $0.002 USDC; MCP tool `check_swap`) answers `verdict` ok / warn / block with `reasons[]` ({code, level, text}), `fairValue`, `executable` (avgPx and `costVsFairBps` at that size, + = worse than fair), `pool`, `session` and `suggestedLimitPrice`. Defaults: ok when the executable price is at most 50 bps worse than fair, warn up to 150, block above that or when the pool cannot fill; thin pools, US market closed (fair from the 24/7 perp, official NAV held), perp feed issues, pending dividends and fair-value-only tokens add warn reasons. Override with `okBps`, `warnBps`; pass `expectedPrice` and/or `maxSlippageBps` to check against your own price. `proofOfStock` carries Proof of Stock's issuer-list / look-alike answer: `listed`, `not_listed` (worded "Not covered by Proof of Stock's issuer lists (Coinbase, Dinari, Robinhood, Ondo)"; tokens from other issuers land there too), `look_alike` or `unknown`; for buys it also carries Proof of Stock's pre-buy allow / deny / unknown at that size. Report unknown as unknown, never as verified. It is a price-quality check: report the verdict and reasons, never as a recommendation to trade.
+
+Batch: `GET /api/guard/batch?tokens=NVDAc,AAPLc:sell,TSLAc:buy:2500&sizeUsd=1000` (free, 2/min per IP; paid twin `GET /api/x402/guard/batch`, $0.01 USDC; MCP tool `check_swaps`) checks up to 10 swaps (items `TOKEN[:buy|sell][:usd]`) in one call and returns `counts` {ok, warn, block, error} plus one guard result per item. Proof of Stock's issuer check is included per item; its per-swap pre-buy check is not (use the single guard for that).
+
+Embeds for humans: `GET /badge/{symbol}.svg` (live badge) and `GET /embed/{symbol}` (card for an iframe), options `side=sell`, `size=100`.
 
 ## Before you recommend a trade
 
@@ -109,20 +117,22 @@ So:
 ## MCP (alternative to curl)
 
 Remote MCP server, Streamable HTTP, no key: `https://navigator-stocks.up.railway.app/mcp`.
-Tools: `get_gap` (one symbol, or every stock sorted cheapest first), `get_fair_value`, `get_net_quote` (exact quote + net
+Tools: `check_swap` (swap guard, one swap: ok / warn / block) and `check_swaps` (batch swap guard, up to 10), `get_gap` (one symbol, or every stock sorted cheapest first), `get_fair_value`, `get_net_quote` (exact quote + net
 edge for a size), `get_trade_checks` (issuer list, look-alike, keldrin; `block` = Fair Swap refuses), `get_market_session`,
 `get_after_hours`, `get_proof` (shareable proof card for a real fill), `get_swap_link`, `list_stocks`
 (see `GET /api/mcp/tools` for the live list).
 
 ## Limits and payment
 
-MCP and the free HTTP hooks stay free: `/api/fair` (10 calls/min/IP, then 402), `/api/check/{symbol}` (2/min, then 402;
+MCP and the free HTTP hooks stay free: `/api/guard` (swap guard, 10/min, then 402), `/api/guard/batch` (2/min, then 402), `/api/fair` (10 calls/min/IP, then 402), `/api/check/{symbol}` (2/min, then 402;
 go / caution / no-go / block after costs), `/api/afterhours` (weekend board with a confidence flag).
 
 Paid x402 twins (USDC on Base, always HTTP 402 until paid, exact scheme, CDP facilitator). A Bankr agent can pay with
 its x402 support and retry with the `PAYMENT-SIGNATURE` header:
 
 - `GET /api/x402/fair/{symbol}` — $0.001 — fair value for one stock (or `/api/x402/fair` for the list)
+- `GET /api/x402/guard?token=NVDAc&side=buy&sizeUsd=1000` — $0.002 — swap guard: ok / warn / block with reasons
+- `GET /api/x402/guard/batch?tokens=NVDAc,AAPLc:sell` — $0.01 — batch swap guard, up to 10 swaps
 - `GET /api/x402/check/{symbol}?side=buy&amount=1000` — $0.005 — pre-trade go / caution / no-go / block after fee, impact and gas
 - `GET /api/x402/snapshot` — $0.01 — all ~30 names, net edge at $1,000, a default-buy decision
 - `GET /api/x402/afterhours?days=7` — $0.005 — after-hours board plus confidence and staleness

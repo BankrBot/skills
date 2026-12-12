@@ -11,7 +11,8 @@
   "setup": [
     "No API key needed for the free hook and MCP",
     "Ask: is NVDAc cheap vs 24/7 fair value after costs?",
-    "Optional paid x402: pre-trade check $0.005, snapshot $0.01, after-hours $0.005, fair $0.001 (USDC on Base)",
+    "Before a swap, ask: run the NAVigator swap guard on a $1,000 NVDAc buy (or a basket of up to 10 swaps)",
+    "Optional paid x402: swap guard $0.002, batch swap guard $0.01, pre-trade check $0.005, snapshot $0.01, after-hours $0.005, fair $0.001 (USDC on Base)",
     "Not available to US persons (HTTP 451)"
   ],
   "install": {

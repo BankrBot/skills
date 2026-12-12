@@ -6,8 +6,13 @@ Base URL `https://navigator-stocks.up.railway.app`. JSON, CORS open, no key. `/a
 |---|---|
 | `GET /api/fair` | Every supported stock: `symbol, fair, poolPrice, gapBps, fairSource, swapUrl` |
 | `GET /api/fair/{symbol}` | One stock, full record (below). `symbol` = `NVDAc`, `NVDA` or the token address |
+| `GET /api/guard` | Swap guard (free, 10/min then 402). Query: `token`, `side`, `sizeUsd`, `okBps`, `warnBps`, `expectedPrice`, `maxSlippageBps`. Returns `verdict` ok / warn / block, `reasons[]`, `executable`, `suggestedLimitPrice`, `proofOfStock` |
+| `GET /api/guard/batch` | Batch swap guard, up to 10 items `TOKEN[:buy\|sell][:usd]` in `tokens` (free, 2/min then 402). Returns `counts` and one guard result per item |
+| `GET /badge/{symbol}.svg`, `GET /embed/{symbol}` | Embeddable live badge (SVG) and card (iframe): executable price at $1k (or `size=100`, `side=sell`) vs fair value |
 | `GET /api/check/{symbol}` | Pre-trade go / caution / no-go / block after costs (free, 2/min then 402). Query: `side`, `amount` |
 | `GET /api/x402/fair/{symbol}`, `GET /api/x402/fair` | Same data as `/api/fair`, paid: $0.001 USDC on Base per call over x402 (always 402 until paid) |
+| `GET /api/x402/guard` | Paid swap guard, $0.002 |
+| `GET /api/x402/guard/batch` | Paid batch swap guard, up to 10 swaps, $0.01 |
 | `GET /api/x402/check/{symbol}` | Paid pre-trade check, $0.005 |
 | `GET /api/x402/snapshot` | Paid batch of all ~30 names with net edge and a default-buy decision, $0.01 |
 | `GET /api/x402/afterhours` | Paid after-hours board + confidence, $0.005 |
