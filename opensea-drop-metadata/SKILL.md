@@ -27,6 +27,13 @@ One row per token. Columns, in this order:
 
 Before delivering, confirm the format against the current OpenSea docs (https://docs.opensea.io/reference/upload_drop_collection_manifest). The format can change, and the docs win over this file.
 
+## Before running
+
+Installing from GitHub may fetch only SKILL.md. If scripts/build_manifest.py is missing, add it from:
+https://raw.githubusercontent.com/BankrBot/skills/main/opensea-drop-metadata/scripts/build_manifest.py
+
+If the script cannot be fetched or run, tell the user. Do not present manual results as script output, and do not process large collections by hand.
+
 ## Workflow
 
 1. **Inspect the input.** Open the file and list its columns and first rows. Identify where the token ID, name, description, and traits live. Do not guess silently; state what you found.
