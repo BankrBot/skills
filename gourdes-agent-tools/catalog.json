@@ -2,17 +2,17 @@
   "schemaVersion": 1,
   "slug": "gourdes-agent-tools",
   "provider": "GOURDES",
-  "providerUrl": "https://gourdes.finance/agentic-token/",
+  "providerUrl": "https://gourdes.finance/developers/",
   "logo": null,
   "demo": {
-    "title": "quote-gourdes-tools.sh",
+    "title": "check-base-gourdes-sale.sh",
     "language": "bash",
-    "code": "curl -fsS https://gourdes.finance/gourdes-x402.py -o gourdes-x402.py\npython3 gourdes-x402.py quote deployment-receipt\npython3 gourdes-x402.py quote source-watch"
+    "code": "curl -fsS https://gourdes.finance/liquidity/api/agents/mcp \\\n  -H 'Content-Type: application/json' -H 'Accept: application/json, text/event-stream' \\\n  -H 'MCP-Protocol-Version: 2025-11-25' \\\n  -d '{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"tools/call\",\"params\":{\"name\":\"gourdes_trade_check\",\"arguments\":{\"chain\":\"base\",\"asset\":\"GOURDES\",\"amount\":\"1000\"}}}'"
   },
   "setup": [
-    "Use Python 3 on a POSIX system to preview either price without a wallet.",
-    "Purchases require an explicitly authorized buyer wallet with GOURDES on Base and the pinned x402 Python SDK. Keep the wallet key local.",
-    "Resume a pending purchase with its original private state. Read the source watch using its private capability."
+    "Run the demo with curl or connect an MCP client over Streamable HTTP to https://gourdes.finance/liquidity/api/agents/mcp.",
+    "Ask for the expected and minimum USDC from selling a specific amount of GOURDES on Base. The quote requires no account, key, wallet, or payment.",
+    "Use the separately authorized GOURDES x402 checkout if you need deployment receipts, source watches, or encrypted file delivery."
   ],
   "install": {
     "type": "external",

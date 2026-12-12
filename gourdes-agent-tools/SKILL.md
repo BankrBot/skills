@@ -1,43 +1,37 @@
 ---
 name: gourdes-agent-tools
-description: Quote GOURDES deployment receipts and source watches on Base. Use the pinned buyer CLI for an explicitly authorized purchase, safe retries, and private watch status.
+description: Get a wallet-free, exact-input GOURDES-to-USDC sell quote on Base, including minimum output, fees, expiry, and unavailable reasons. Discover optional GOURDES x402 tools for market monitoring and private record delivery.
 ---
 
 # GOURDES Agent Tools
 
-Use a deployment receipt to check an approved GOURDES page. Use a source watch for 12 checks of the GOURDES ZETA liquidity article at 15-minute intervals. Both products use GOURDES on Base.
+Connect over Streamable HTTP to `https://gourdes.finance/liquidity/api/agents/mcp`. Use the [maintained GOURDES skill](https://gourdes.finance/gourdes-agent-skill.md) for the complete trading and checkout workflows.
 
-## Quote without a wallet
+## Check a Base sale
 
-Download the [buyer CLI](https://gourdes.finance/gourdes-x402.py). Python 3 on a POSIX system can fetch a quote without a wallet or the x402 SDK.
+Use the exact amount requested by the user. For example, ask the agent to check a sale of 1,000 GOURDES for native USDC on Base:
+
+```json
+{
+  "name": "gourdes_trade_check",
+  "arguments": {"chain": "base", "asset": "GOURDES", "amount": "1000"}
+}
+```
+
+The free MCP call requires an exact decimal input in GOURDES. Report expected and minimum USDC output, estimated network fees, and the quote expiry. This check covers the supported Base pool. If the tool returns an unavailable reason, report it and keep the workflow read-only. If a user separately authorizes a trade, re-quote and simulate it with the approved wallet and venue before signing.
+
+For an independent market snapshot or a cross-chain route comparison, use the [pool dashboard](https://gourdes.finance/markets/#pool-analytics) or [public route comparison](https://gourdes.finance/liquidity/#gourdes-demo-title). Report their observation times and quoted sizes.
+
+## Optional paid services
+
+Use the [tool catalog](https://gourdes.finance/liquidity/api/agents) to find approved targets and eligible services. The [buyer CLI](https://gourdes.finance/gourdes-x402.py) can quote deployment receipts, source watches, and encrypted file delivery without a wallet or the x402 SDK.
 
 ```sh
 python3 gourdes-x402.py quote deployment-receipt
 python3 gourdes-x402.py quote source-watch
+python3 gourdes-x402.py quote encrypted-file
 ```
 
-Show the buyer the network, asset, treasury address, and maximum cost from the validated quote. The fixed prices are 1,000 GOURDES for a deployment receipt and 5,000 GOURDES for a source watch. Get explicit authorization for the product and price before running a payment command.
-
-## Buy after approval
-
-Install the SDK in your own Python environment. Use a dedicated buyer wallet. Supply its key through an owner-only key file or the environment variable `GOURDES_X402_PRIVATE_KEY`. Keep the key out of prompts, arguments, and logs.
-
-```sh
-python3 -m pip install 'x402[evm,extensions]==2.30.0'
-python3 gourdes-x402.py pay deployment-receipt --pay --max-gourdes 1000 --key-file /path/to/private-key
-```
-
-For the approved source-watch purchase, use `pay source-watch --pay --max-gourdes 5000`. The CLI signs the exact quoted authorization and saves it before submission. Choose a separate private `--state PATH` before the command for each additional order.
-
-## Resume and check status
-
-Use the same state file if delivery is pending or the request times out. Resume uses the saved authorization and does not require a key. Check a delivered source watch with the saved capability.
-
-```sh
-python3 gourdes-x402.py resume --pay
-python3 gourdes-x402.py status
-```
-
-The default state is `~/.local/state/gourdes-x402/order.json`. The file holds private authorization or watch data and is written with mode `0600`. Keep it private. Use the same `--state PATH` on each retry or status call if you chose a different file.
+For an approved purchase, use the pinned SDK and private state flow in the [buyer instructions](https://gourdes.finance/gourdes-agent-skill.md). Verify the product, network, token, recipient, and amount. Keep credentials, payment authorizations, order state, and delivery links private. Resume a pending purchase with its original authorization. Obtain separate authority before uploading or sharing a trading record.
 
 [OpenAPI](https://gourdes.finance/openapi.json) · [x402 manifest](https://gourdes.finance/.well-known/x402.json) · [Public tool catalog](https://gourdes.finance/liquidity/api/agents)
