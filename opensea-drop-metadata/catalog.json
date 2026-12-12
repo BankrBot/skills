@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "slug": "opensea-drop-metadata",
+  "provider": "DxSV2",
+  "providerUrl": "https://github.com/DxSV2",
+  "logo": "logo.svg",
+  "demo": {
+    "title": "build-manifest.sh",
+    "language": "bash",
+    "code": "python3 scripts/build_manifest.py metadata.csv \\\n  --out manifest.csv \\\n  --name-template \"My Collection #{id}\" \\\n  --description \"888 pieces on Robinhood Chain.\" \\\n  --file-ext png \\\n  --images ./images \\\n  --report"
+  },
+  "setup": [
+    "Install the skill with the command below. Python 3 is the only requirement, no API key or wallet.",
+    "Give your agent your metadata CSV or JSON and say what the collection should be called.",
+    "Review the ERROR, WARN and NOTE lines the agent reports, then upload the manifest CSV to OpenSea Drops."
+  ],
+  "install": {
+    "type": "bankr",
+    "repoPath": "opensea-drop-metadata",
+    "command": "install the opensea-drop-metadata skill from https://github.com/BankrBot/skills/tree/main/opensea-drop-metadata"
+  }
+}
