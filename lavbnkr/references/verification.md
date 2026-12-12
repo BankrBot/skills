@@ -1,4 +1,4 @@
-# On-chain walkthrough · receipt #3 on Base
+# On-chain walkthrough: receipt #3 on Base
 
 This is the receipt the project's own testing used, read back from the chain. It is here because the two
 things that are hardest to believe about this contract are both visible in it: a claim that lands in the
