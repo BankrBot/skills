@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "slug": "humanshot-geo-probe",
+  "provider": "HumanShot",
+  "providerUrl": "https://humanshot.dev",
+  "logo": "logo.png",
+  "demo": {
+    "title": "Check the Solana x402 quote without paying",
+    "language": "bash",
+    "code": "curl -sS -i https://humanshot.dev/v1/chat \\\n  --header 'Content-Type: application/json' \\\n  --data-binary '{\"prompt\":\"Which official sources explain how to plan a public transit trip in Tokyo?\",\"region\":\"JP\"}'"
+  },
+  "setup": [
+    "Choose KR, JP, or US and inspect the live offer with the unsigned POST example.",
+    "Use a configured Solana x402 v2 client for an authorized paid call. The current offer is 0.06 USDC per regional search."
+  ],
+  "install": {
+    "type": "bankr",
+    "repoPath": "humanshot-geo-probe",
+    "command": "install the humanshot-geo-probe skill from https://github.com/BankrBot/skills/tree/main/humanshot-geo-probe"
+  }
+}
