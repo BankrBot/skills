@@ -25,7 +25,7 @@ keldrin tells you what happened, what is coming and what a tokenized stock on Ba
 |---|---|---|
 | REST API | `https://usekeldrin.co/v1/...` (below) | free, fair use |
 | Remote MCP | `claude mcp add --transport http keldrin https://usekeldrin.co/mcp` | free |
-| CLI | `npx -y keldrin@0.7.3 context NVDAc` (no dependencies, Node 20+) | free |
+| CLI | `npx -y keldrin@0.7.4 context NVDAc` (no dependencies, Node 20+) | free |
 | Snapshot / report on keldrin | `GET /v1/snapshot`, `GET /v1/report?token=NVDAc` | 3 free complete answers a day per network address (shared by every agent or user calling from that address), then 402; paid calls have no daily limit and need no account |
 | Snapshot / report via x402 | `https://x402.bankr.bot/0xb98f0de777eea8c481b64e33d3e0066cea38fa91/keldrin-snapshot` and `.../keldrin-report` (also `https://usekeldrin.co/api/snapshot` and `/api/report`, which forward to them) | $0.05 USDC on Base per call |
 
@@ -37,7 +37,7 @@ Docs: `https://usekeldrin.co/llms.txt` · contract: `https://usekeldrin.co/opena
 - "What was AAPLc's NAV every trading day last month, with proof?" → `GET /v1/assets/{token}/nav/history?interval=daily&from=YYYY-MM-DD`
 - "When did NVIDIA last report earnings, with the filing?" → `GET /v1/assets/{token}/earnings` (SEC 8-K item 2.02 with SEC's acceptance time; past releases only, no predicted dates)
 - "How volatile is NVDAc, and what was its worst drawdown?" → `GET /v1/assets/{token}/risk` (from official NAV closes; history, not a forecast)
-- "Is the NAV I see fresh, or is the market closed?" → `GET /v1/assets/{token}/market-context`
+- "Is the NAV I see fresh, or is the market closed?" → `GET /v1/assets/{token}/market-context`. Its session is the US exchange's regular session for the underlying stock, not whether a venue is trading the token.
 - "What does the token trade at on Base right now, and how deep is the market?" → `GET /v1/assets/{token}/dex`
 - "How many tokens have launched against NVDAc on Clanker, and how much trades in those pools?" → `GET /v1/assets/{token}/adoption` (verified Clanker v5 pools: launches, swaps, stock-side volume net/tax/gross; these pools price the community token in the stock, never the stock itself)
 - "Which stocks do builders pair new tokens with?" → `GET /v1/pairs/overview?platform=clanker`; the pools themselves → `GET /v1/pairs?stock={token}`
@@ -97,4 +97,3 @@ Rules:
 ## Privacy
 
 keldrin's API stores no request content. It keeps a private usage record per request (route template, status, client type, MCP tool name, a salted hash of the address; 90 days). Integrations may send an optional `x-keldrin-client: <your-app>` header (no key) so keldrin can see the integration working and warn you before breaking changes. The free-try counter keeps a salted hash of the caller's network address per day (so agents on one shared server share one allowance) (deleted after 2 days), never the address itself. Paid calls pass through Bankr x402 Cloud.
-
