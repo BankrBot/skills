@@ -94,3 +94,34 @@ cast call $RENDERER 'tokenURI(address,uint256)(string)' $RECEIPT $ID --rpc-url $
 
 Decode the base64 JSON, then the base64 SVG inside it. Useful for showing a card without a browser, and for
 proving to a user that the picture comes from the chain rather than from a server.
+
+## 8. Transfer or gift a receipt
+
+The position follows the receipt, so moving it is a plain ERC-721 transfer sent by the current
+owner:
+
+```
+cast send $RECEIPT 'safeTransferFrom(address,address,uint256)' $FROM $TO $ID --rpc-url $RPC <signing flags>
+```
+
+`transferFrom(address,address,uint256)` does the same without the receiver callback. Use the three
+argument form for an ordinary wallet, and the four argument form, with a `bytes data` argument, when
+the recipient is a contract that expects to be told something. Either way it is the holder's call,
+and that matters here: the account answers `execute` for whoever owns the receipt, so the address
+that signs the transfer is the address that controls the position afterwards.
+
+What moves, and what does not:
+
+* the position moves: the ERC-6551 account, the staked body, the points ramp and the stream that has
+  not been claimed
+* the ramp is not reset and the 48 hour cooldown does not start. That is the opposite of the exit,
+  where `requestUnstake` burns the points proportionally, the cooldown runs, and `close` burns the
+  receipt
+* the account balance moves with the receipt as well, because the balance belongs to the account and
+  the account follows the receipt owner. Sweep it first with the withdrawal in section 4 if it is
+  not meant to be part of the gift
+* the receipt cannot be transferred to the receipt contract itself: both transfer functions revert
+  `ReceiptCannotReturn`
+
+Gifting through X or another chat surface changes nothing mechanically: the sender needs the
+recipient's address in full, the sender pays the gas, and nothing here can be undone afterwards.
