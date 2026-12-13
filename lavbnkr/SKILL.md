@@ -10,6 +10,9 @@ account, the receipt is an ERC-721 that carries the position, and the card is dr
 renderer contract. Selling the receipt moves the position with it, so liquidity comes from the market
 instead of from a queue.
 
+A browser desk for the same steps is at https://lavfactory.xyz/lavbnkr. It reads the same chain and
+makes the same calls.
+
 ## Addresses on Base, chain id 8453
 
 | what | address |
