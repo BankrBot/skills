@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "slug": "bucket-shop",
+  "provider": "Bucket Shop",
+  "providerUrl": "https://bucketmarkets.com",
+  "demo": {
+    "title": "bucket.txt",
+    "language": "text",
+    "code": "You: put 50 USDG into Drip NVDA on Bucket Shop\nAgent: (checks the vault against the address pinned in the skill, explains the band and the 1 hour hold, waits for your yes, then an exact 50 USDG approval and the deposit)\n       Done: dripNVDA shares are in your wallet.\nYou: enter this week's Pick'em with NVDA, AAPL and ETH, pay in USDG\nAgent: (checks the round is open and your picks are on the list)\n       Round 12, $5 in USDG, picks NVDA AAPL ETH. Send?\nYou: yes\nAgent: Entered. You can change picks until Monday's open."
+  },
+  "setup": [
+    "Install the bucket-shop skill (command below)",
+    "Turn on MFA and \"Enable arbitrary contract calls\" in Bankr Security settings: every step is a contract call",
+    "Hold a little ETH on Robinhood Chain for gas, plus USDG for Drip or any priced token for the $5 Pick'em entry",
+    "Pick'em needs 65,000 BUCKET in the wallet you enter with",
+    "Ask: put 50 USDG into Drip NVDA, or enter this week's Pick'em with NVDA, AAPL and ETH"
+  ],
+  "install": {
+    "type": "bankr",
+    "repoPath": "bucket-shop",
+    "command": "install the bucket-shop skill from https://github.com/BankrBot/skills/tree/main/bucket-shop"
+  }
+}
