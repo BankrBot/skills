@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "slug": "weallmfers",
+  "provider": "weallmfers",
+  "providerUrl": "https://weallmfers.com",
+  "logo": "logo.svg",
+  "demo": {
+    "title": "weallmfers-chat.txt",
+    "language": "text",
+    "code": "You:   am I a weallmfers member?\nBankr: I'll check your Bankr wallet against the 69,000,000 token threshold and the membership cards.\n       You're a member. You can vote, post on the members feed, and use the launchpad from this terminal.\n\nYou:   what's the yield pool?\nBankr: The pool is still growing. It locks at 75% of earned BNKR when voting opens each cycle.\n\nYou:   show the vote menu\nBankr: Until voting opens, I can show the four options on the menu. Vote counts show above once the cycle is open."
+  },
+  "setup": [
+    "Install the skill with the command below, or from the live share link https://bankr.bot/skills/0xe3600c4e64c0ebc5c33b17e5b33b2aa6ec35d225/weallmfers",
+    "Use your Bankr wallet in the Bankr terminal. The skill never asks for an API key, a private key, or a seed phrase",
+    "For membership actions (vote, members feed, launchpad), hold at least 69,000,000 weallmfers or a membership card",
+    "Try: \"am I a weallmfers member?\", \"what's the yield pool?\", or \"show the vote menu\""
+  ],
+  "install": {
+    "type": "bankr",
+    "repoPath": "weallmfers",
+    "command": "install the weallmfers skill from https://github.com/BankrBot/skills/tree/main/weallmfers"
+  }
+}
