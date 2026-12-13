@@ -1,4 +1,5 @@
 ---
+name: lavbnkr
 description: Transfer, resell or gift a lavBNKR staking receipt on Base without resetting its points ramp and without waiting out the 48h exit cooldown: the position lives in the receipt's own ERC-6551 account, so it travels with the token. Also covers deposit, Claim to Vault, Withdraw to Wallet, closing a receipt, and reading the card (1.0x-2.0x ramp, pending rewards, cooldown state).
 ---
 
