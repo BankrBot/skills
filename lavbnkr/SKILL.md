@@ -1,6 +1,6 @@
 ---
 name: lavbnkr
-description: Read and manage lavBNKR staking receipts on Base. Use when the user asks about a staked BNKR position, a lavBNKR receipt, claiming the stream into the receipt's vault, withdrawing that balance to a wallet, starting the exit cooldown, or closing and burning a receipt. Covers deposit, Claim to Vault, Withdraw to Wallet, the exit cooldown, close, and reading the on-chain card.
+description: Read, manage, transfer, or gift lavBNKR staking receipts on Base (ERC-6551 TBA). Track multiplier growth (1.0x-2.0x), pending rewards, and cooldown status, or trade and gift time-boosted positions on secondary markets and X via BankrBot without resetting points or waiting 48h cooldown.
 ---
 
 # lavBNKR receipts
