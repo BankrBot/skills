@@ -7,12 +7,12 @@
   "demo": {
     "title": "keldrin.sh",
     "language": "bash",
-    "code": "# Free: market session, live Chainlink NAV + freshness, DEX price and gap\ncurl \"https://usekeldrin.co/v1/assets/0xb20000000000000000000078ee7ce2fE4908108C/market-context\"\n\n# Free: Chainlink NAV history with the round id behind every point\ncurl \"https://usekeldrin.co/v1/assets/0xb20000000000000000000078ee7ce2fE4908108C/nav/history?interval=daily&from=2026-11-01\"\n\n# Paid, x402 ($0.05 USDC on Base): every verified stock in one call\ncurl -i \"https://usekeldrin.co/api/snapshot\"   # 402 with the payment terms"
+    "code": "# 1. Free: resolve a ticker to exactly one contract, then read it\nC=$(curl -s https://usekeldrin.co/v1/assets | jq -er '[.data[] | select(.symbol == \"NVDAc\")] | if length == 1 then .[0].contract_address else error(\"not exactly one token\") end')\ncurl -s \"https://usekeldrin.co/v1/assets/$C/market-context\"\n\n# 2. Free try (3 a day): the one-call report\ncurl -s \"https://usekeldrin.co/v1/report?token=$C\"\n# -> 402 {\"error\":{\"code\":\"FREE_TRIES_USED\"}} once today's tries are used: ask the user before paying\n\n# 3. Paid, only with consent and only at the allowlisted Bankr URL: inspect the terms, never follow redirects\nURL=\"https://x402.bankr.bot/0xb98f0de777eea8c481b64e33d3e0066cea38fa91/keldrin-report?token=$C\"\ncurl -s --max-redirs 0 -D - -o /dev/null \"$URL\" | grep -i '^payment-required:' | cut -d' ' -f2 | tr -d '\\r' | base64 -d | jq .\n# check: exact, eip155:8453, USDC, amount <= 50000, payTo 0x8AEE621035D93Deb3C0C1177fac252dC2dd501a0, resource = URL without query\n# then sign ONE EIP-3009 authorization (keep from, nonce, validBefore) and resend with PAYMENT-SIGNATURE, --max-redirs 0"
   },
   "setup": [
-    "No key needed: the REST API, MCP and CLI are free (300 requests per minute per IP)",
-    "One-call snapshot and report: 3 free a day, then $0.05 USDC on Base per call via x402",
-    "Check the payment terms before signing (amount 50000, eip155:8453, payTo 0x8AEE621035D93Deb3C0C1177fac252dC2dd501a0) and sign once"
+    "No key needed: the REST API, MCP and CLI are free (CLI pinned: `npx -y keldrin@0.7.4`)",
+    "Free first: `/v1` routes, then up to 3 free snapshots/reports a day; pay only after `402 FREE_TRIES_USED` and the user's consent",
+    "Pay only `https://x402.bankr.bot/0xb98f0de777eea8c481b64e33d3e0066cea38fa91/keldrin-snapshot` or `/keldrin-report?token=…`: check the terms (exact, eip155:8453, USDC, amount <= 50000, payTo 0x8AEE621035D93Deb3C0C1177fac252dC2dd501a0), sign once, no redirects"
   ],
   "install": {
     "type": "bankr",
