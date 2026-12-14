@@ -1,7 +1,9 @@
 # HEY public REST API — the reads an agent needs
 
 Base URL `https://heyresearch.xyz/api`. Every read is a GET returning JSON, public, read-only and
-for Robinhood Chain (chain id 4663) only. The full reference is
+for Robinhood Chain (chain id 4663) by default. Base (8453), Ethereum (1), BNB Smart Chain (56) and
+Elysium (99901) are opt-in where a read takes `chain` (the scan, the token and contract reads by path,
+`/api/projects?chain=`, `/api/changes?chain=`); every other read is Robinhood Chain's. The full reference is
 https://heyresearch.xyz/docs/public-api and the machine description is the OpenAPI 3.1 document
 at https://heyresearch.xyz/openapi.json — both are the authority; this page is a guide.
 
@@ -27,12 +29,13 @@ at https://heyresearch.xyz/openapi.json — both are the authority; this page is
 | --- | --- |
 | `GET /api/projects?q=<text>&limit=<1-48>` | Search the published catalogue by name, symbol or contract. Also `tab` (`shipping-now`, `most-active`, `new-builders`, `back-from-dormancy`, `still-building`, `under-the-radar`, `building-with-token`, `utility`, `memes`), `status`, `kind`, `narrative`, `launchpad`, `has`, `sort`, `offset` (follow `nextOffset`). |
 | `GET /api/search/suggest?q=<text>` | Type-ahead identity rows (name, ticker, contract, route), at most eight. |
-| `GET /api/token/4663/<address>` | Which published project HEY records for a token contract. `status: "unknown"` is an answer: HEY has no published project for it — not a finding about the token. |
-| `GET /api/v1/scan?chain=4663&token=<address>` | A one-line card for a contract: status in HEY's words, verified builder, 30-day ships and commits, last ship. `found: false` is a normal 200 answer. |
+| `GET /api/token/<chain id>/<address>` | Which published project HEY records for a token contract. `status: "unknown"` is an answer: HEY has no published project for it — not a finding about the token. |
+| `GET /api/v1/scan?chain=<chain id>&token=<address>` | A one-line card for a contract: status in HEY's words, verified builder, 30-day ships and commits, last ship. `found: false` is a normal 200 answer. |
 
 ```sh
 curl -s "https://heyresearch.xyz/api/projects?q=<name or ticker>&limit=5"
 curl -s "https://heyresearch.xyz/api/token/4663/<0x address>"
+curl -s "https://heyresearch.xyz/api/projects?chain=8453&q=<name>&limit=5"
 ```
 
 ## Read one project
@@ -102,7 +105,7 @@ curl -s "https://heyresearch.xyz/api/ships?since=<YYYY-MM-DD>&type=releases&limi
 | Read | What it answers |
 | --- | --- |
 | `GET /api/evidence/<id>` | A receipt for a typed evidence id (`ship:`, `signal:`, `abi:`, `impl:`, `lock:`, `source:`, `claim:`, `state:`, `integrity:`, `narrative:`, `method:`, `sourcechange:`, `security:`, `v4hook:`): what it claims, source URL, when, at what precision, how it is backed. URL-encode the id. A withdrawn record answers `withdrawn: true`. |
-| `GET /api/contracts/4663/<address>` | One contract: creation, deployer, proxy and implementation history, verified source, interface counts, seven-day activity, each section with whether HEY measured it (`MEASURED`, `NOT_READ`, `ERROR`, `NO_SOURCE`). |
+| `GET /api/contracts/<chain id>/<address>` | One contract: creation, deployer, proxy and implementation history, verified source, interface counts, seven-day activity, each section with whether HEY measured it (`MEASURED`, `NOT_READ`, `ERROR`, `NO_SOURCE`). |
 
 ```sh
 curl -s "https://heyresearch.xyz/api/evidence/<url-encoded evidence id>"
