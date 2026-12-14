@@ -30,6 +30,7 @@ What to do: show `tellUser`, then follow `fix`. If `retry` is true, try **once**
 | `BAD_CHAIN` | Network isn't base, bnb, robinhood, arbitrum, arc or elysium | Use one of those in `chain=` (or leave it out) |
 | `BAD_NAME` / `BAD_TICKER` | Name > 100 chars or with line breaks; ticker empty, > 20 chars or with spaces | Ask for a fixed name/ticker (CJK and emoji are fine) |
 | `BAD_IMAGE` | Logo link isn't https:// or ipfs://, doesn't open, is a web page, isn't PNG/JPG/GIF/WebP, or is over 5 MB | Ask for a direct public image link; attachments don't work |
+| `TWEET_NOT_FOUND` | `tweet=` isn't a link to a public X post (deleted, protected, or not an x.com/…/status/… link) | Send the right post link, or the photo as `image=`; never silently launch without the logo |
 | `BAD_AMOUNT` / `BAD_SIDE` / `BAD_SLIPPAGE` | Amount not a plain positive number (or % over 100), side not buy/sell | Fix the value (use `0.005`, not `0,005` or `$5`) |
 | `PAIR_NOT_ALLOWED` / `QUOTE_NOT_ALLOWED` | Pair not allowed on that network | Offer the allowed pairs (ETH on Base, BNB on BNB Chain…) |
 | `DEVBUY_NATIVE_ONLY` / `DEV_BUY_UNAVAILABLE` | First buy on a non-native pair, or not available for this launch | Drop the first buy or use the native pair (Arc and Elysium have none: buy after launch) |
@@ -49,6 +50,7 @@ What to do: show `tellUser`, then follow `fix`. If `retry` is true, try **once**
 | `POOL_ALREADY_INITIALIZED` | That exact coin exists | Find it, or change name/ticker |
 | `SIMULATION_REVERTED` / `INSUFFICIENT_FUNDS` | Would fail on chain, usually balance | Ask the user to top up ETH/BNB for value + gas |
 | `PAUSED`, `LAUNCHPAD_PAUSED`, `LAUNCHPAD_GATED`, `FACTORY_CLOSED` | Launches closed for now | Tell the user; try later |
+| `TWEET_UNAVAILABLE` | X didn't answer when Necrolock read the post's photo | Call the same URL again in a minute; keep `tweet=` |
 | `RPC_UNAVAILABLE`, `INDEX_UNAVAILABLE`, `BANKR_API_UNAVAILABLE`, `API_ERROR`, `NECROLOCK_API_UNAVAILABLE` | A network or API didn't answer | Retry once in a minute |
 | `RATE_LIMITED` | Too many calls | Wait 10 minutes; don't loop |
 | `TIMEOUT` (scripts) | Script ran over 240 s (hung RPC) | Retry once; set `BASE_RPC_URL` / `BSC_RPC_URL` |
