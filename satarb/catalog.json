@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "slug": "satarb",
+  "provider": "SATARB",
+  "providerUrl": "https://github.com/psvcyber/satarb-hummingbot",
+  "demo": {
+    "title": "check-price.sh",
+    "language": "bash",
+    "code": "curl -fsS https://satarb.globalbtc.workers.dev/v1/payment-info"
+  },
+  "setup": [
+    "Check public terms without connecting a wallet.",
+    "For a single report, use a customer-controlled x402 v2 wallet with explicit approval and a 0.02 USDC limit on Base."
+  ],
+  "install": {
+    "type": "bankr",
+    "repoPath": "satarb",
+    "command": "install the satarb skill from https://github.com/BankrBot/skills/tree/main/satarb"
+  }
+}
