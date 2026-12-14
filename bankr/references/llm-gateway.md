@@ -12,7 +12,7 @@ The Bankr LLM Gateway is one OpenAI- and Anthropic-compatible API for Claude, GP
 
 Any `bk_...` key works once LLM Gateway is enabled on it: pass `--llm` when logging in (see [SKILL.md → Get an API key](../SKILL.md#get-an-api-key)) or switch it on at bankr.bot/api-keys. A key without it gets `403`.
 
-The CLI resolves the gateway key as `BANKR_LLM_KEY`, then `llmKey` in `~/.bankr/config.json`, then the regular API key. To use a separate gateway key, run `bankr login --api-key bk_... --llm-key bk_...` or `bankr config set llmKey bk_...`, and check it with `bankr config get llmKey`. Key capability flags are covered in [safety.md](safety.md).
+The CLI resolves the gateway key as `BANKR_LLM_KEY`, then `llmKey` in `~/.bankr/config.json`, then the regular API key. To use a separate gateway key, set `BANKR_LLM_KEY` or run `bankr config set llmKey` (it asks for the key on 0.3.51+), and check it with `bankr config get llmKey`. Key capability flags are covered in [safety.md](safety.md).
 
 ## Models
 
@@ -148,7 +148,7 @@ An optional cap on what the account can spend over a **trailing 24 hours**. Noth
 
 ## Coding Tools
 
-**OpenClaw.** `bankr llm setup openclaw --install` writes a `bankr` provider into `~/.openclaw/openclaw.json`: every chat model, plus `:zdr` and `:private` variants where a model supports them, with Claude models on the Anthropic Messages API. Without `--install` it prints the config. `--images` also routes OpenClaw's image tool through the gateway (`gpt-image-2.5-flare`) by taking over its `openai` provider. Then set the default model and restart (`openclaw gateway restart`):
+**OpenClaw.** `bankr llm setup openclaw --install` writes a `bankr` provider into `~/.openclaw/openclaw.json`: every chat model, plus `:zdr` and `:private` variants where a model supports them, with Claude models on the Anthropic Messages API. Without `--install` it prints the config. `--images` also routes OpenClaw's image tool through the gateway (`gpt-image-2.6-flare`) by taking over its `openai` provider. Then set the default model and restart (`openclaw gateway restart`):
 
 ```json
 { "agents": { "defaults": { "model": { "primary": "bankr/claude-sonnet-5" } } } }
@@ -197,12 +197,12 @@ Request and response formats: [API reference](https://docs.bankr.bot/llm-gateway
 
 ## Image Generation
 
-`POST /v1/images/generations` mirrors OpenAI's Images API, so `images.generate()` in the OpenAI SDK works with only the base URL changed. The current models are `gpt-image-2.5-flare` (speed and volume, the usual choice), `gpt-image-2.5-sunburst` (precision) and the previous `gpt-image-2`, all priced the same.
+`POST /v1/images/generations` mirrors OpenAI's Images API, so `images.generate()` in the OpenAI SDK works with only the base URL changed. The current models are `gpt-image-2.6-flare` (speed and volume, the usual choice) and `gpt-image-2.6-sunburst` (precision), plus the previous 2.5 pair and `gpt-image-2`, all priced the same.
 
 ```bash
 curl -X POST https://llm.bankr.bot/v1/images/generations \
   -H "Authorization: Bearer $BANKR_LLM_KEY" -H "Content-Type: application/json" \
-  -d '{"model": "gpt-image-2.5-flare", "prompt": "a neon city skyline at dusk"}'
+  -d '{"model": "gpt-image-2.6-flare", "prompt": "a neon city skyline at dusk"}'
 ```
 
 - Generation only: there is no `/v1/images/edits`, so Sunburst's editing strengths aren't reachable yet. Streaming isn't supported, and `n` is capped at 4.

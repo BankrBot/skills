@@ -34,10 +34,10 @@ bankr launch --name MOON --simulate            # dry run: predicted address and 
 | `tokenSymbol` / `--symbol` | 1–20 characters; defaults to the first 4 characters of the name, uppercased |
 | `image` / `--image` | A direct raster image URL. An SVG or a web page (e.g. an x.com post link) is not pinned — the token launches without a logo. In chat, the user can attach the image instead (a Console upload or a texted photo); an attached file that isn't PNG, JPEG, GIF or WebP fails the launch |
 | `tweetUrl` / `--tweet`, `websiteUrl` / `--website`, `description` | Optional metadata; the tweet URL must be on x.com or twitter.com |
-| `feeRecipient` / `--fee` + `--fee-type` | `{ "type": "wallet" \| "x" \| "farcaster" \| "ens", "value": "…" }`; the CLI's type defaults to `x`. An X or Farcaster username resolves to that account's Bankr wallet, created if the account has none |
+| `feeRecipient` / `--fee` + `--fee-type` | `{ "type": "wallet" \| "x" \| "farcaster" \| "ens", "value": "…" }`; the CLI's type defaults to `x`. An X or Farcaster username resolves to that account's Bankr wallet, created by the real launch if the account has none (a simulation creates nothing and shows a `null` address). Name lookups are capped at 30 per 10 minutes per launching wallet |
 | `simulateOnly` / `--simulate` | Dry run (see [Limits](#limits-and-eligibility)) |
 | Doppler options | `disableVesting` / `--no-vesting`, `quoteOnlyFees` / `--quote-only-fees`, `degenMode` (no CLI flag), `pairedTokenAddress` / `pairedStockAddress` (`--quote`) |
-| `provider` | Send the value `GET /token-launches/quote-tokens?chain=<chain>` reports: `doppler` on Base, Robinhood Chain and Arbitrum, `bankr_v3` on Arc. An Arbitrum launch that names no provider may be served by `bankr_v3` while v3 rolls out there, so send `"provider": "doppler"` to keep Doppler and read `provider` in the response |
+| `provider` / `--provider` (0.3.51+) | Send the value `GET /token-launches/quote-tokens?chain=<chain>` reports: `doppler` on Base, Robinhood Chain and Arbitrum, `bankr_v3` on Arc. An Arbitrum launch that names no provider may be served by `bankr_v3` while v3 rolls out there, so send `"provider": "doppler"` to keep Doppler and read `provider` in the response |
 | Launch v3 options | `launchV3` (see [Bankr Launch v3](#bankr-launch-v3-arc)) |
 
 With `--ni`, `bankr launch` needs `--name`; everything else falls back to Base, 15% vesting, in-kind fees and WETH.
@@ -157,7 +157,7 @@ Both providers share these; the gates run on every launch path (API, web, agent 
 |---|---|
 | Launch quota | **3 counted launches per wallet per rolling 24 h** — Standard, Bankr Club, partner-organization and provisioned wallets alike |
 | Rate | One deploy per minute per account, one in flight at a time |
-| Simulations | 20 per wallet per 24 h. They never consume a launch slot, but are refused once the wallet's 3 launches are used |
+| Simulations | 10 a minute, apart from the launch rate, and 20 per wallet per 24 h. They never consume a launch slot, but are refused once the wallet's 3 launches are used |
 | Same token name | 3 per account per hour; 10 across all accounts per hour |
 | Fee-recipient address | 20 launches per 24 h across all accounts |
 | Per network (IP) | 10 successful non-partner API or web deploys per client IP per 24 h (`429` "Too many token deployments from this network") — the ceiling a single deploying host hits first, so pace deploys |
@@ -173,7 +173,7 @@ Both providers share these; the gates run on every launch path (API, web, agent 
 
 | Response | Meaning | Do |
 |---|---|---|
-| `429` | A quota, rate, name, fee-recipient, IP, simulation or in-flight limit | Wait for the window; don't retry into it |
+| `429` | A quota, rate, name, fee-recipient, lookup, IP, simulation or in-flight limit, named in `code` (e.g. `launch_quota_exceeded`, `deploy_burst_limit`, `deploy_in_flight_limit`) | Wait for `Retry-After` when it's sent, otherwise the window; don't retry into it |
 | `403 TOKEN_LAUNCH_NOT_AVAILABLE` | Deliberately generic: a region block, or an email-only wallet inside its 72 h wait | Link X, Farcaster or Telegram if the wallet is email-only; otherwise treat as terminal |
 | `403 TOKEN_LAUNCH_MIN_BALANCE_REQUIRED` | Below the chain's minimum native balance | Fund the wallet |
 | `403 TOKEN_LAUNCH_WALLET_TOO_NEW` | The wallet is younger than the 24 h minimum (a runtime switch) | Wait it out, or launch from an older wallet |
@@ -188,7 +188,7 @@ Retail launch gas is sponsored on **Base only**; on Robinhood Chain, Arbitrum an
 
 ## After launch
 
-- **Claim fees:** "Claim fees for my token MTK", `bankr fees` / `bankr fees claim <tokenAddress>`, or `POST /token-launches/{tokenAddress}/fees/claim` (auto-detects Doppler, Clanker or Launch v3). "Claim legacy Clanker fees" covers older tokens.
+- **Claim fees:** "Claim fees for my token MTK", `bankr fees` / `bankr fees claim <tokenAddress>`, or `POST /token-launches/{tokenAddress}/fees/claim` (auto-detects Doppler, Clanker, Launch v3 or the Bankr Hook). "Claim legacy Clanker fees" covers older tokens. On a Bankr Hook coin the agent also claims holder rewards, an extension payee's fees and every Hook coin's fees on a chain at once, and moves one fee recipient's share to a new wallet. `GET /token-launches/{tokenAddress}/fees` reads a Hook coin's claimable fees too (`source: "bankr_v4"`, no history).
 - **Transfer fee rights (Doppler):** see [Transferring fees](https://docs.bankr.bot/token-launching/transferring-fees). Fees not yet claimed go to whoever is the beneficiary at claim time, so claim first; the vesting allocation stays with the original recipient.
 - **Name and logo:** the fee recipient can set a Bankr-only display name and logo (Discover, the token page) from Bankr Console's token drawer or `PATCH /token-launches/{tokenAddress}/metadata` with `name` and/or `imageUri` (`null` clears). The on-chain name, symbol and launch metadata are immutable. Legacy Clanker tokens can still have their image and metadata updated through the agent.
 - **Taking profit (Glidepath):** builders exit gradually with a **Glidepath** — a capped, AI-paced sell set up from the token page at [bankr.bot](https://bankr.bot) for Base and Robinhood Chain launches; a web feature, not a CLI/API action ([Glidepath docs](https://docs.bankr.bot/token-launching/glidepath)). On Base, Bankr may refuse to sell a token you earn fees on through its swap and order tools and point you to Glidepath instead; buying and transferring are never affected.

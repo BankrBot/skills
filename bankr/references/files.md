@@ -39,7 +39,7 @@ search my files for "hyperliquid"
 delete the draft from yesterday
 ```
 
-A **path** (`/research/notes.md`) works anywhere a file ID does, on every file tool. When the agent generates a document you get a clickable link in the chat that opens the built-in preview/editor.
+A **path** (`/research/notes.md`) works anywhere a file ID does, on every file tool. When the agent generates a document you get a clickable link in the chat that opens the built-in preview/editor. The agent reads a PDF's text page by page (up to 200 pages, files up to 25 MB); a scan has no text to read and a password-protected PDF can't be opened.
 
 ## Run Outputs (`/runs`)
 
@@ -75,7 +75,7 @@ Available on **every wallet** — no Club subscription needed — and you don't 
 - **A read-only pipeline:** `jq` for JSON and JSONL, plus `grep`, `egrep`, `fgrep`, `awk`, `cut`, `sort`, `uniq`, `wc`, `head`, `tail`, `cat`, `tr`, `nl`, `rev`, `paste`, `column`, `comm`, and pipes between them. No redirection, command chaining, command substitution, or network access.
 - **A Python 3 script** (standard library, up to 20 KB) for multi-step calculations. It needs a signed-in session or a read-write API key; read-only keys get pipelines only.
 
-**Limits:** text files only (not PDFs, images, or archives), up to roughly **5 MB** per query — above that the agent falls back to reading the file in ranges. Answers are capped at ~8,000 characters and a run is cut off after **10 seconds**. If you hit either, narrow the question to a count or a top-N rather than a dump.
+**Limits:** text files only (not PDFs, which the agent reads instead, nor images or archives), up to roughly **5 MB** per query — above that the agent falls back to reading the file in ranges. Answers are capped at ~8,000 characters and a run is cut off after **10 seconds**. If you hit either, narrow the question to a count or a top-N rather than a dump.
 
 ## CLI Commands
 

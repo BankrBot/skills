@@ -97,7 +97,7 @@ The agent's error names the action and points at the key administrator. It isn't
 
 ### Rotation and revocation
 
-Rotate or revoke keys at [bankr.bot/api-keys](https://bankr.bot/api-keys); there's no key-authenticated endpoint for either. Rotation atomically issues a new key and deactivates the old one. The new key keeps the old one's name, every capability flag, the read-only setting, both allowlists and any custom daily limit, so it needs no re-hardening. Afterwards update wherever the key lives: the host's credential store, `BANKR_API_KEY`, or the CLI config (`bankr login --api-key <new key>`). A rotated or revoked key answers `401 Invalid API key`.
+Rotate or revoke keys at [bankr.bot/api-keys](https://bankr.bot/api-keys); there's no key-authenticated endpoint for either. Rotation atomically issues a new key and deactivates the old one. The new key keeps the old one's name, every capability flag, the read-only setting, both allowlists and any custom daily limit, so it needs no re-hardening. Afterwards update wherever the key lives: the host's credential store, `BANKR_API_KEY`, or the CLI config (`bankr config set apiKey`, which asks for the key on 0.3.51+). A rotated or revoked key answers `401 Invalid API key`.
 
 ## Rate Limits
 
