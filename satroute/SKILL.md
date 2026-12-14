@@ -1,16 +1,31 @@
 ---
 name: satroute
-description: Open the SATROUTE customer-facing swap application for a user-requested Base USDC/WETH exchange. No trades or wallet actions are performed by this skill.
+description: Help a user discover SATROUTE's Base USDC/WETH quote interface and review its disclosed fee terms. Read-only referral; no wallet actions or trading.
 ---
 
-# SATROUTE — referral integration (review candidate)
+# SATROUTE
 
-Use only when a user explicitly asks for SATROUTE or wants to inspect its swap application.
+Use this skill only when the user explicitly requests SATROUTE or asks to inspect its Base USDC/WETH quote interface.
 
-Direct the user to [SATROUTE Swap](https://satroute.globalbtc.workers.dev/swap). The customer uses the first-party application to view current quotes, fee disclosures, wallet prompts and availability. Do not represent a quote as executed or a commission as settled. The intended SATROUTE commission is 5 basis points (0.05%) on completed eligible swaps, subject to live verification; network and provider fees are separate.
+## Workflow
 
-This skill does not call a routing API, relay upstream quotes, solicit private keys, approve tokens, sign transactions, submit trades or transfer funds. Do not automate transactions or suggest a swap without the customer's request. If the site is unavailable, stop rather than retrying or using another wallet.
+1. Open the first-party [SATROUTE quote interface](https://satroute.globalbtc.workers.dev/swap).
+2. The user chooses USDC or WETH and enters an amount on that website. Quotes are indicative and do not execute trades.
+3. Explain that the advertised SATROUTE integrator fee is 5 basis points (0.05%) on eligible completed swaps. Additional 0x and blockchain network fees apply and must be reviewed. No upfront quote fee is advertised. A quote is not a payment or proof of commission collection.
+4. The current website does not connect wallets or execute swaps. Do not claim that the user can complete a trade there. If the user needs execution, say that this skill cannot provide it.
 
-Review only: verify current availability, fee disclosures, independent customer settlement and applicable provider terms before official catalog submission.
+## Example
 
-Copyright notice: rights in original protectable SATROUTE materials are reserved by their respective rights holders. This referral document does not license SATROUTE's hosted software, backend algorithms, data, credentials, trademarks or third-party technology.
+User: "Where can I inspect a SATROUTE quote for USDC and WETH on Base?"
+
+Agent: "Open https://satroute.globalbtc.workers.dev/swap to inspect the available indicative quote and fee disclosures. This page and skill do not execute a transaction."
+
+## Safety and scope
+
+- Never ask for a private key, recovery phrase, API key or signed transaction.
+- Do not call or relay the underlying routing API, place trades, approve allowances, sign or broadcast transactions, or transfer funds.
+- Do not recommend a trade or imply better pricing, guaranteed execution or verified settlement.
+- If the website is unavailable, stop and report the failure. Do not substitute another provider.
+- The skill is a discovery referral, not a trading connector.
+
+Copyright © 2026 Parmit Singh Virdi, to the extent of applicable rights in original SATROUTE materials. No license to the proprietary hosted service, source code, algorithms, credentials, marks or third-party technology is granted by this document.
