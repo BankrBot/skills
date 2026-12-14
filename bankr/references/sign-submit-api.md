@@ -29,7 +29,7 @@ Signing is checked against the wallet's security settings (see [safety.md](safet
 - While **"Enable arbitrary contract calls"** is off, `eth_signTypedData_v4`, `eth_signTransaction` and a 32-byte `personal_sign` message answer `403 Arbitrary contract calls disabled`, or `403 MFA required` (`code: "MFA_REQUIRED"`) on an account without MFA, where the switch can't be on. Other messages, such as sign-ins, still sign.
 - While **permitted recipients** is on, typed data signs only as a standard token permit or transfer authorization (ERC-2612, DAI-style or ERC-4494 `Permit`, Permit2 approvals and transfers but not witness transfers, EIP-3009) whose spender or recipient is the wallet or on the list. `eth_signTransaction`, a 32-byte message, exchange and NFT orders whatever their `receiver`, and all other typed data are refused because they don't show who they pay; plain messages still sign. These answer `403` with `errorCode` `RECIPIENT_NOT_PERMITTED` or `RECIPIENT_COOLDOWN`. Turn the list off to sign them ([docs](https://docs.bankr.bot/wallet-api/sign)).
 
-As on submit, the pause and arbitrary-calls refusals carry no `errorCode`.
+As on submit, the pause and arbitrary-calls refusals carry no `errorCode`. A signature has no USD value, so the daily and per-transaction limits don't apply to it.
 
 ## POST /wallet/submit
 
