@@ -1,4 +1,4 @@
-// Launch a coin on Necrolock: launchpad #4 on Base, or #1 on BNB Chain with CHAIN=bnb.
+// Launch a coin on Necrolock: launchpad #4 on Base, or with CHAIN=bnb|robinhood|arbitrum|arc on the other pads.
 //
 // Bankr agent (no private key): pass the user's Bankr wallet as ACCOUNT. The script mines the …dead address, pins
 // the logo and prints the launch transaction; submit it from the user's Bankr wallet right away (ask for a yes first
@@ -41,14 +41,17 @@ const ALLOWED_QUOTES_BNB = new Set(["0xbb4cdb9cbd36b01bd1cbaebf2de08d9173bc095c"
 const ALLOWED_QUOTES_RH = new Set(["0x0bd7d308f8e1639fab988df18a8011f41eacad73", "0x5fc5360d0400a0fd4f2af552add042d716f1d168"]);
 // Arbitrum: only the pairs Bankr lists there (WETH, USDC).
 const ALLOWED_QUOTES_ARB = new Set(["0x82af49447d8a07e3bd95bd0d56f35241523fbab1", "0xaf88d065e77c8cc2239327c5edb3a432268e5831"]);
-const ALLOWED_QUOTES = NET === "bnb" ? ALLOWED_QUOTES_BNB : NET === "robinhood" ? ALLOWED_QUOTES_RH : NET === "arbitrum" ? ALLOWED_QUOTES_ARB : ALLOWED_QUOTES_BASE;
+// Arc: USDC (0x3600…, also the gas coin) is the only pair Bankr lists there.
+const ALLOWED_QUOTES_ARC = new Set(["0x3600000000000000000000000000000000000000"]);
+const ALLOWED_QUOTES =
+  NET === "bnb" ? ALLOWED_QUOTES_BNB : NET === "robinhood" ? ALLOWED_QUOTES_RH : NET === "arbitrum" ? ALLOWED_QUOTES_ARB : NET === "arc" ? ALLOWED_QUOTES_ARC : ALLOWED_QUOTES_BASE;
 const QUOTE = process.env.QUOTE?.trim() || undefined;
 if (QUOTE && !ALLOWED_QUOTES.has(QUOTE.toLowerCase())) fail("PAIR_NOT_ALLOWED", `QUOTE=${QUOTE.slice(0, 42)} on ${NETWORK.name}.`);
-// The native pair (WETH/WBNB) is the default: passing it explicitly is the same as omitting QUOTE.
+// The default pair (WETH/WBNB, USDC on Arc): passing it explicitly is the same as omitting QUOTE.
 const quote = QUOTE && QUOTE.toLowerCase() !== NETWORK.wrapped.toLowerCase() ? (QUOTE as Address) : undefined;
 
 /** Bankr's listed pairs: their start is fixed in USD by the launchpad itself (~$10k). */
-const LISTED = new Set([...ALLOWED_QUOTES_BNB, ...ALLOWED_QUOTES_RH, ...ALLOWED_QUOTES_ARB, "0x4200000000000000000000000000000000000006", "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913", "0xb200000000000000000000c2e324d24d7eecd1fb"]);
+const LISTED = new Set([...ALLOWED_QUOTES_BNB, ...ALLOWED_QUOTES_RH, ...ALLOWED_QUOTES_ARB, ...ALLOWED_QUOTES_ARC, "0x4200000000000000000000000000000000000006", "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913", "0xb200000000000000000000c2e324d24d7eecd1fb"]);
 
 /** A curated pair's start: the whole supply worth ~$10k at the pair token's live price (fixed on Necrolock). */
 async function tenKStart(quote: Address): Promise<bigint> {
@@ -72,7 +75,8 @@ if (name.length > 100 || /[^\P{C}‍]/u.test(name)) fail("BAD_NAME", `Got ${JSON
 if ([...symbol].length > 20 || !/^(?:[^\s\p{C}]|\u200D)+$/u.test(symbol)) fail("BAD_TICKER", `Got "${symbol.slice(0, 40)}".`);
 const devBuy = process.env.DEV_BUY_ETH?.trim() ? amountArg(process.env.DEV_BUY_ETH, `DEV_BUY_ETH (in ${NETWORK.native})`) : undefined;
 if (devBuy && parseEther(devBuy) === 0n) fail("BAD_AMOUNT", `DEV_BUY_ETH "${devBuy}" rounds to 0.`);
-if (devBuy && quote) fail("DEVBUY_NATIVE_ONLY");
+// Arc's pair is an ERC-20 (USDC), not a gas coin sent as msg.value: no first buy there.
+if (devBuy && (quote || !NETWORK.nativePair)) fail("DEVBUY_NATIVE_ONLY");
 
 const status = await client.status();
 if (status.paused || status.gated) fail("FACTORY_CLOSED");

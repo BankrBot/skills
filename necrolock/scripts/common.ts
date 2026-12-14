@@ -1,11 +1,11 @@
 // Shared setup for the Necrolock scripts.
 // Env: ACCOUNT (the user's Bankr wallet address: no key needed, the scripts print transactions for Bankr to submit),
-// CHAIN (base, default, bnb, robinhood or arbitrum), BASE_RPC_URL / BSC_RPC_URL (optional).
+// CHAIN (base, default, bnb, robinhood, arbitrum or arc), BASE_RPC_URL / BSC_RPC_URL (optional).
 // No private key, ever: every script only prints transactions for the user's Bankr wallet to submit.
 // Run with Node 22+: `node --experimental-strip-types scripts/<name>.ts` or `bun scripts/<name>.ts`.
 // Every failure prints `NECROLOCK ERROR <CODE>` with what happened, the fix and a line for the user; see references/errors.md.
 import { createLaunchClient } from "@bankr/launch-sdk";
-import { createPublicClient, formatEther, getAddress, http, isAddress, type Address, type Hex } from "viem";
+import { createPublicClient, defineChain, formatEther, getAddress, http, isAddress, type Address, type Hex } from "viem";
 import { arbitrum, base, bsc, robinhood } from "viem/chains";
 
 // ---------------------------------------------------------------------------------------------------------------
@@ -15,7 +15,7 @@ type Spec = { message: string; fix: string; retry?: boolean };
 export const ERRORS = {
   NO_WALLET: { message: "No wallet given.", fix: "Set ACCOUNT=0x<the user's Bankr wallet address>. Never ask the user for a private key." },
   BAD_ACCOUNT: { message: "ACCOUNT is not a wallet address.", fix: "Use the user's Bankr wallet address (0x + 40 hex characters) for the chosen network." },
-  BAD_CHAIN: { message: "CHAIN must be base, bnb, robinhood or arbitrum.", fix: "Use CHAIN=base (default), CHAIN=bnb, CHAIN=robinhood or CHAIN=arbitrum." },
+  BAD_CHAIN: { message: "CHAIN must be base, bnb, robinhood, arbitrum or arc.", fix: "Use CHAIN=base (default), CHAIN=bnb, CHAIN=robinhood, CHAIN=arbitrum or CHAIN=arc." },
   MISSING_PARAM: { message: "A required input is missing.", fix: "See the usage line at the top of the script, or SKILL.md." },
   BAD_TOKEN: { message: "That is not a token address.", fix: "Pass the coin's contract address (0x…). Find it with scripts/find.ts <TICKER>." },
   BAD_NAME: { message: "NAME is empty, over 100 characters, or has line breaks/control characters.", fix: "Ask the user for a name of at most 100 characters on one line." },
@@ -28,11 +28,11 @@ export const ERRORS = {
   BAD_SLIPPAGE: { message: "--slippage must be 10–5000 basis points.", fix: "Use --slippage=300 for 3%." },
   PAIR_NOT_ALLOWED: {
     message: "That pair is not allowed on this network.",
-    fix: "Base: ETH (omit QUOTE), USDC, AAPLc, BNKR or a curated tokenized stock. BNB Chain: BNB (omit QUOTE), USDT or USDC. Robinhood Chain: ETH (omit QUOTE) or USDG. Arbitrum: ETH (omit QUOTE) or USDC.",
+    fix: "Base: ETH (omit QUOTE), USDC, AAPLc, BNKR or a curated tokenized stock. BNB Chain: BNB (omit QUOTE), USDT or USDC. Robinhood Chain: ETH (omit QUOTE) or USDG. Arbitrum: ETH (omit QUOTE) or USDC. Arc: USDC only (omit QUOTE).",
   },
   DEV_BUY_TOO_LARGE: { message: "The first buy is too big: a launch may buy at most 2% of supply.", fix: "Ask for a smaller DEV_BUY_ETH (about $200 at most at the ~$10k start)." },
-  DEVBUY_NATIVE_ONLY: { message: "A first buy only works on the native pair.", fix: "Drop DEV_BUY_ETH, or launch on ETH (Base, Robinhood Chain, Arbitrum) / BNB (BNB Chain)." },
-  NOT_A_COIN: { message: "That address is not a Bankr launch on this network.", fix: "Check the address. A BNB Chain coin needs CHAIN=bnb, a Robinhood Chain coin CHAIN=robinhood, an Arbitrum coin CHAIN=arbitrum; a Base coin needs CHAIN unset." },
+  DEVBUY_NATIVE_ONLY: { message: "A first buy only works on the native pair (ETH or BNB).", fix: "Drop DEV_BUY_ETH, or launch on ETH (Base, Robinhood Chain, Arbitrum) / BNB (BNB Chain). Arc has no first buy here." },
+  NOT_A_COIN: { message: "That address is not a Bankr launch on this network.", fix: "Check the address. A BNB Chain coin needs CHAIN=bnb, a Robinhood Chain coin CHAIN=robinhood, an Arbitrum coin CHAIN=arbitrum, an Arc coin CHAIN=arc; a Base coin needs CHAIN unset." },
   NO_QUOTE: { message: "The pool can't fill that amount right now.", fix: "Try a smaller amount. On a sell, buyers may not have put enough pair currency in yet." },
   PAIR_ILLIQUID: { message: "That curated pair is too thin to launch on right now.", fix: "Use ETH or USDC (BNB or USDT on BNB Chain), or another curated pair with deep liquidity." },
   PRICE_UNAVAILABLE: { message: "Couldn't price the pair token right now.", fix: "Wait a minute and try again, or use the native pair, USDC (or USDT on BNB Chain).", retry: true },
@@ -135,7 +135,21 @@ setTimeout(() => onFatal(new SkillError("TIMEOUT", `Still running after ${LIMIT_
 // ---------------------------------------------------------------------------------------------------------------
 // Networks.
 
-/** Necrolock's four launchpads: #4 on Base, #1 on BNB Chain, #4 on Robinhood Chain, #1 on Arbitrum (same rules). */
+// Arc (Circle's chain 5042): defined here so an older viem without `arc` still runs. Gas is paid in USDC.
+const arc = defineChain({
+  id: 5042,
+  name: "Arc",
+  nativeCurrency: { name: "USD Coin", symbol: "USDC", decimals: 18 },
+  rpcUrls: { default: { http: ["https://rpc.mainnet.arc.io"] } },
+  blockExplorers: { default: { name: "ArcScan", url: "https://arc.etherscan.io" } },
+  contracts: { multicall3: { address: "0xcA11bde05977b3631167028862bE2a173976CA11" } },
+});
+
+/**
+ * Necrolock's five launchpads: #4 on Base, #1 on BNB Chain, #4 on Robinhood Chain, #1 on Arbitrum, #1 on Arc (same rules).
+ * nativePair: the default pair is the wrapped gas coin (WETH/WBNB), paid with msg.value. Arc's only pair is USDC, an
+ * ERC-20 (0x3600…, 6 decimals) that is also the gas coin: it goes through Permit2 like any token.
+ */
 const NETWORKS = {
   base: {
     name: "Base",
@@ -147,6 +161,7 @@ const NETWORKS = {
     router: "0x6fF5693b99212Da76ad316178A184AB56D299b43" as Address,
     quoter: "0x0d5e0f971ed27fbff6c2837bf31316121532048d" as Address,
     explorer: "https://basescan.org",
+    nativePair: true,
   },
   bnb: {
     name: "BNB Chain",
@@ -158,6 +173,7 @@ const NETWORKS = {
     router: "0x1906c1d672b88cd1b9ac7593301ca990f94eae07" as Address,
     quoter: "0x9f75dd27d6664c475b90e105573e550ff69437b0" as Address,
     explorer: "https://bscscan.com",
+    nativePair: true,
   },
   robinhood: {
     name: "Robinhood Chain",
@@ -169,6 +185,7 @@ const NETWORKS = {
     router: "0x8876789976decbfcbbbe364623c63652db8c0904" as Address,
     quoter: "0x8dc178efb8111bb0973dd9d722ebeff267c98f94" as Address,
     explorer: "https://robinhoodchain.blockscout.com",
+    nativePair: true,
   },
   arbitrum: {
     name: "Arbitrum",
@@ -180,14 +197,36 @@ const NETWORKS = {
     router: "0xa51afafe0263b40edaef0df8781ea9aa03e381a3" as Address,
     quoter: "0x3972c00f7ed4885e145823eb7c655375d275a1c5" as Address,
     explorer: "https://arbiscan.io",
+    nativePair: true,
+  },
+  arc: {
+    name: "Arc",
+    chain: arc,
+    pad: 1n,
+    rpc: process.env.ARC_RPC_URL || "https://rpc.mainnet.arc.io",
+    native: "USDC",
+    wrapped: "0x3600000000000000000000000000000000000000" as Address,
+    router: "0x8876789976decbfcbbbe364623c63652db8c0904" as Address,
+    quoter: "0x8dc178efb8111bb0973dd9d722ebeff267c98f94" as Address,
+    explorer: "https://arc.etherscan.io",
+    nativePair: false,
   },
 } as const;
 
 const chainArg = (process.env.CHAIN ?? "base").trim().toLowerCase().replace(/\s+/g, "");
 const RH_ALIASES = ["robinhood", "robinhoodchain", "rh", "hood", "4663"];
 const ARB_ALIASES = ["arbitrum", "arbitrumone", "arb", "arb1", "42161"];
-if (!["base", "8453", ...["bnb", "bsc", "bnbchain", "bnbsmartchain", "binance", "56"], ...RH_ALIASES, ...ARB_ALIASES].includes(chainArg)) fail("BAD_CHAIN", `Got "${chainArg}".`);
-export const NET: keyof typeof NETWORKS = ["bnb", "bsc", "bnbchain", "bnbsmartchain", "binance", "56"].includes(chainArg) ? "bnb" : RH_ALIASES.includes(chainArg) ? "robinhood" : ARB_ALIASES.includes(chainArg) ? "arbitrum" : "base";
+const ARC_ALIASES = ["arc", "arcmainnet", "arcnetwork", "5042"];
+if (!["base", "8453", ...["bnb", "bsc", "bnbchain", "bnbsmartchain", "binance", "56"], ...RH_ALIASES, ...ARB_ALIASES, ...ARC_ALIASES].includes(chainArg)) fail("BAD_CHAIN", `Got "${chainArg}".`);
+export const NET: keyof typeof NETWORKS = ["bnb", "bsc", "bnbchain", "bnbsmartchain", "binance", "56"].includes(chainArg)
+  ? "bnb"
+  : RH_ALIASES.includes(chainArg)
+    ? "robinhood"
+    : ARB_ALIASES.includes(chainArg)
+      ? "arbitrum"
+      : ARC_ALIASES.includes(chainArg)
+        ? "arc"
+        : "base";
 export const NETWORK = NETWORKS[NET];
 
 export const PAD = NETWORK.pad;
@@ -197,7 +236,7 @@ export const args = process.argv.slice(2).filter((a) => !a.startsWith("--"));
 
 export const publicClient = createPublicClient({ chain: NETWORK.chain, transport: http(NETWORK.rpc, { timeout: 20_000, retryCount: 2 }) });
 
-/** A coin's page on necrolock.fun (BNB / Robinhood Chain coins carry ?chain=). */
+/** A coin's page on necrolock.fun (coins off Base carry ?chain=). */
 export const coinPage = (token: string) => `https://necrolock.fun/token/${token}${NET === "base" ? "" : `?chain=${NET}`}`;
 
 export function readClient() {

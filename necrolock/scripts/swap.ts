@@ -3,6 +3,7 @@
 //   ACCOUNT=0x<Bankr wallet> [CHAIN=bnb] node … scripts/swap.ts sell <token> <amount of coin, or 50%>  [--slippage=300]
 // prints the transactions (Permit2 approvals first when needed) for Bankr to submit.
 // The native pair pays and receives ETH (BNB with CHAIN=bnb). Other pairs (USDC, USDT, AAPLc…) use Permit2 for the input token.
+// On Arc (CHAIN=arc) the only pair is USDC, an ERC-20 that also pays the gas: buys go through Permit2; keep some USDC for gas.
 import { encodeAbiParameters, encodeFunctionData, encodePacked, erc20Abi, formatUnits, keccak256, parseAbi, parseUnits, type Address, type Hex } from "viem";
 
 import { amountArg as amountOf, args, classify, fail, NETWORK, printForBankr, publicClient, readClient, tokenArg, wallet } from "./common.ts";
@@ -30,7 +31,8 @@ const info = await readClient()
   .catch((e) => (classify(e).code === "RPC_UNAVAILABLE" ? Promise.reject(e) : null));
 if (!info) fail("NOT_A_COIN", `${token} on ${NETWORK.name}.`);
 const quote = info.quote;
-const isWeth = (a: Address) => a.toLowerCase() === WETH.toLowerCase();
+// Only a wrapped gas coin (WETH/WBNB) is paid and received as msg.value. Arc's USDC pair is an ERC-20: Permit2 path.
+const isWeth = (a: Address) => NETWORK.nativePair && a.toLowerCase() === WETH.toLowerCase();
 
 // Pool key: sorted currencies, dynamic fee flag, the hook, and the tick spacing that hashes to poolId.
 const [currency0, currency1] = BigInt(token) < BigInt(quote) ? [token, quote] : [quote, token];

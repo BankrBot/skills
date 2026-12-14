@@ -1,12 +1,12 @@
 ---
 name: necrolock
-description: "Launch, trade and earn on Necrolock, the Bankr Launch SDK launchpad on Base (#4), BNB Chain (#1), Robinhood Chain (#4) and Arbitrum (#1), plus its own pad on Elysium (#1), where liquidity is locked for good and every token address ends in 'dead'. Use when the user wants to launch a coin on Necrolock, look up, buy or sell a Necrolock coin, claim creator, launchpad or holder fees, or release vesting."
-tags: [launchpad, token-launcher, bankr, base, bnb-chain, robinhood-chain, arbitrum, elysium, uniswap]
+description: "Launch, trade and earn on Necrolock, the Bankr Launch SDK launchpad on Base (#4), BNB Chain (#1), Robinhood Chain (#4), Arbitrum (#1) and Arc (#1), plus its own pad on Elysium (#1), where liquidity is locked for good and every token address ends in 'dead'. Use when the user wants to launch a coin on Necrolock, look up, buy or sell a Necrolock coin, claim creator, launchpad or holder fees, or release vesting."
+tags: [launchpad, token-launcher, bankr, base, bnb-chain, robinhood-chain, arbitrum, arc, elysium, uniswap]
 ---
 
 # Necrolock
 
-A `bankr_v4` launchpad: **Base** (chainId 8453, NecroLock #4, default), **BNB Chain** (chainId 56, NecroLock #1), **Robinhood Chain** (chainId 4663, NecroLock #4) and **Arbitrum** (chainId 42161, NecroLock #1), plus **Elysium** (chainId 99901, gas in HYPE, NecroLock #1 on Necrolock's own copy of the launch contracts; see "Elysium" below). Independent; not operated or endorsed by Bankr.
+A `bankr_v4` launchpad: **Base** (chainId 8453, NecroLock #4, default), **BNB Chain** (chainId 56, NecroLock #1), **Robinhood Chain** (chainId 4663, NecroLock #4) **Arbitrum** (chainId 42161, NecroLock #1) and **Arc** (chainId 5042, gas in USDC, NecroLock #1; see "Arc" below), plus **Elysium** (chainId 99901, gas in HYPE, NecroLock #1 on Necrolock's own copy of the launch contracts; see "Elysium" below). Independent; not operated or endorsed by Bankr.
 
 Do everything through Necrolock's HTTP builder (plain GET, JSON, no key). It returns ready transactions for the user's **Bankr wallet address**. Don't use Bankr's own launch tool, a `provider` setting or extensions for a Necrolock coin.
 
@@ -21,8 +21,8 @@ Do everything through Necrolock's HTTP builder (plain GET, JSON, no key). It ret
 
 ## Launch a coin (the main flow)
 
-1. Needed: **name**, **ticker** (1–20 characters, no spaces). Optional: logo (direct public https:// or ipfs:// image link; Necrolock copies it to IPFS), description, website, X, Telegram, pair, first buy (native pair only). Network: Base unless the user says BNB / BSC, Robinhood, Arbitrum or Elysium.
-2. Call the builder once (URL-encode every value; add `&chain=bnb` for BNB Chain, `&chain=robinhood` for Robinhood Chain, `&chain=arbitrum` for Arbitrum, `&chain=elysium` for Elysium):
+1. Needed: **name**, **ticker** (1–20 characters, no spaces). Optional: logo (direct public https:// or ipfs:// image link; Necrolock copies it to IPFS), description, website, X, Telegram, pair, first buy (native pair only). Network: Base unless the user says BNB / BSC, Robinhood, Arbitrum, Arc or Elysium.
+2. Call the builder once (URL-encode every value; add `&chain=bnb` for BNB Chain, `&chain=robinhood` for Robinhood Chain, `&chain=arbitrum` for Arbitrum, `&chain=arc` for Arc, `&chain=elysium` for Elysium):
 
    `https://necrolock.fun/api/agent/launch?account=<wallet>&name=<name>&symbol=<ticker>&image=<logo>&description=<text>&website=<url>&x=<url>&telegram=<url>&pair=<pair>&devbuy=<native amount>`
 
@@ -39,6 +39,14 @@ Do everything through Necrolock's HTTP builder (plain GET, JSON, no key). It ret
 Prompt example: `Submit this transaction on Base with gas limit 9903060 (use it as given): {"to":"0x8cdE…","data":"0x3dea…","value":"0","chainId":8453,"gas":"9903060"}`
 
 If Bankr refuses with "arbitrary contract calls disabled", tell the user to turn on **Enable arbitrary contract calls** in Bankr's Security settings (needs MFA), or give them the prefilled launch page below.
+
+### Arc
+
+Same URLs with `&chain=arc` (Circle's chain 5042; swap and coins also find Arc coins without it). Differences:
+- The only pair is **USDC**, which also pays the gas. Omit `pair` (or `pair=USDC`).
+- No first buy (`DEVBUY_NATIVE_ONLY`): launch, then buy with `swap`. A buy needs two Permit2 approvals the first time, and the wallet must keep a little USDC for gas.
+- Gasless works only while Necrolock's wallet holds USDC on Arc; on `OPERATOR_LOW_BALANCE` call again without `gasless=1`.
+- The coin's page is `necrolock.fun/token/<address>?chain=arc`.
 
 ### Elysium
 
@@ -64,28 +72,28 @@ Call the URL, show the `summary`, get a yes, submit each `prompt` in order, wait
 
 Networks are detected automatically. On a sell with `NO_QUOTE`, the pool can't buy it back right now: say so, never sell with a zero minimum. Defaults: Base, native pair, 3% slippage, no first buy.
 
-`pair`: Base `ETH` (default), `USDC`, `AAPLc`, `BNKR`, tokenized stocks (`NVDAc`, `TSLAc`…); BNB Chain `BNB` (default), `USDT`, `USDC`; Robinhood Chain `ETH` (default), `USDG`, `ANT` (Anthropic, Robinhood's token; "anthropic" works too); Arbitrum `ETH` (default), `USDC`; Elysium `HYPE` (default), `USDC`. Refuse any other pair token.
+`pair`: Base `ETH` (default), `USDC`, `AAPLc`, `BNKR`, tokenized stocks (`NVDAc`, `TSLAc`…); BNB Chain `BNB` (default), `USDT`, `USDC`; Robinhood Chain `ETH` (default), `USDG`, `ANT` (Anthropic, Robinhood's token; "anthropic" works too); Arbitrum `ETH` (default), `USDC`; Arc `USDC` only; Elysium `HYPE` (default), `USDC`. Refuse any other pair token.
 
 ## Common errors
 
 | Code | What to do |
 | --- | --- |
 | `MISSING_PARAM`, `BAD_TICKER`, `BAD_IMAGE`, `BAD_AMOUNT` | Ask for a fixed value (ticker without spaces, public image link, `0.005` not `$5`) |
-| `PAIR_NOT_ALLOWED`, `DEVBUY_NATIVE_ONLY`, `DEV_BUY_TOO_LARGE` | Offer the allowed pairs; first buy only on ETH / BNB (native pair), at most ~2% of supply |
+| `PAIR_NOT_ALLOWED`, `DEVBUY_NATIVE_ONLY`, `DEV_BUY_TOO_LARGE` | Offer the allowed pairs; first buy only on ETH / BNB (native pair; none on Arc or Elysium), at most ~2% of supply |
 | `bankrv4unpinned_launch` (signer, nothing deployed) | The transaction wasn't the builder's: call `api/agent/launch` again and submit it unchanged |
 | `GASLESS_OFF`, `GASLESS_LIMIT`, `OPERATOR_LOW_BALANCE`, `GASLESS_NO_DEVBUY` | Gasless isn't available for this launch: call again without `gasless=1` and submit the transaction |
 | `GASLESS_FAILED` | Necrolock's send reverted, nothing created: call again without `gasless=1` |
 | `POOL_ALREADY_INITIALIZED` | That coin already exists: find it, or change name/ticker |
 | `TERMS_CHANGED`, `PREDICTION_MISMATCH`, `AUTHORIZATION_INVALID` | Plan went stale: build the launch again |
-| `SIMULATION_REVERTED`, `INSUFFICIENT_FUNDS` | The user needs more ETH/BNB for value + gas |
+| `SIMULATION_REVERTED`, `INSUFFICIENT_FUNDS` | The user needs more ETH/BNB (USDC on Arc) for value + gas |
 | `RPC_UNAVAILABLE`, `INDEX_UNAVAILABLE`, `API_ERROR`, `RATE_LIMITED` | Retry once a minute later (10 minutes for `RATE_LIMITED`) |
 
 **Stuck on "call http endpoint"?** Give up after 30 s, call `api/agent/ping`; if it answers, call the same URL again, else give the prefilled page below. All codes: [references/errors.md](references/errors.md).
 
 ## No transaction tool? Prefilled pages
 
-- Launch: `https://necrolock.fun/launch?name=<name>&symbol=<ticker>&image=<logo>&description=<text>&website=<url>&x=<url>&telegram=<url>&pair=<pair>&devbuy=<amount>` (BNB Chain: add `&chain=bnb`; Robinhood Chain: `&chain=robinhood`; Arbitrum: `&chain=arbitrum`; Elysium: `&chain=elysium`, no devbuy)
-- Trade: `https://necrolock.fun/token/<address>?side=buy&amount=0.005` (BNB Chain coins: add `&chain=bnb`; Robinhood Chain: `&chain=robinhood`; Arbitrum: `&chain=arbitrum`; Elysium: `&chain=elysium`)
+- Launch: `https://necrolock.fun/launch?name=<name>&symbol=<ticker>&image=<logo>&description=<text>&website=<url>&x=<url>&telegram=<url>&pair=<pair>&devbuy=<amount>` (BNB Chain: add `&chain=bnb`; Robinhood Chain: `&chain=robinhood`; Arbitrum: `&chain=arbitrum`; Arc: `&chain=arc`, no devbuy; Elysium: `&chain=elysium`, no devbuy)
+- Trade: `https://necrolock.fun/token/<address>?side=buy&amount=0.005` (BNB Chain coins: add `&chain=bnb`; Robinhood Chain: `&chain=robinhood`; Arbitrum: `&chain=arbitrum`; Arc: `&chain=arc`; Elysium: `&chain=elysium`)
 - Fees and holder rewards: `https://necrolock.fun/portfolio`
 
 ## Reply format
