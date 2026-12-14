@@ -25,6 +25,6 @@ Only when the user requests provider status or SATROUTE, GET https://satroute.gl
 User: "Check AI provider incidents and routing risk."
 Agent: retrieve the free signal, explain coverage, then offer a single optional report only if useful. No payment by default.
 
-Live checkout must be rechecked at use time; no independent USDC settlement is asserted here. The documented endpoint and prices were checked against the saved production source, not a fresh live response; current availability is unverified.
+Live checkout must be rechecked at use time; no independent USDC settlement is asserted here. An unsigned live Base GET on 2026-12-14 at 03:30 UTC returned HTTP 402 with matching x402 v2 header and body, amount 1000, Base chain, USDC asset, expected merchant address and 120-second timeout. No signature, settlement or delivery was attempted; availability must still be checked at purchase time.
 
 Copyright © 2026 Parmit Singh Virdi, to the extent of applicable rights in original SATROUTE materials. No license to proprietary hosted software, credentials, algorithms or third-party technology is granted.
