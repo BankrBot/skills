@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "slug": "blockchain-iq-signed-oracle",
+  "provider": "Blockchain IQ",
+  "providerUrl": "https://www.blockchainiq.co",
+  "logo": "logo.png",
+  "demo": {
+    "title": "blockchain-iq-signed-oracle.sh",
+    "language": "bash",
+    "code": "# Blockchain IQ Signed Oracle: a BIQ Price on Base signed with EIP-712, verifiable on Base mainnet. $0.03 in USDC on Base over x402.\n# Unpaid, this returns HTTP 402 with the payment terms\ncurl -s \"https://x402.bankr.bot/0xd9a04eba22b8b6ba00c8ba191fdb20b719d5258d/biq-oracle-price?symbol=cbbtc\"\n\n# Paid call with the Bankr CLI (spending cap $0.03)\nbankr x402 call \"https://x402.bankr.bot/0xd9a04eba22b8b6ba00c8ba191fdb20b719d5258d/biq-oracle-price?symbol=cbbtc\" --max-payment 0.03\n\n# Free: public keys and today's signed log\ncurl -s https://www.blockchainiq.co/api/x402/v1/oracle/keys"
+  },
+  "setup": [
+    "No signup or API key. You need an x402-capable agent or wallet with USDC on Base.",
+    "Call the endpoint with a symbol (cbbtc or weth).",
+    "On HTTP 402, check the host, token and the $0.03 ceiling, then pay and retry; pass report and signature to BIQVerifier 0x1ab62916a7978d7d700930bc9176533ce16bd330 on Base."
+  ],
+  "install": {
+    "type": "bankr",
+    "repoPath": "blockchain-iq-signed-oracle",
+    "command": "install the blockchain-iq-signed-oracle skill from https://github.com/BankrBot/skills/tree/main/blockchain-iq-signed-oracle"
+  }
+}
