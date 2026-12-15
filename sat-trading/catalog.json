@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "slug": "sat-trading",
+  "provider": "SAT Trading",
+  "providerUrl": "https://satarb.globalbtc.workers.dev",
+  "demo": {
+    "title": "quote.sh",
+    "language": "bash",
+    "code": "curl -fsS https://satroute.globalbtc.workers.dev/v1/swap/info"
+  },
+  "setup": [
+    "Read the free SATARB and SATROUTE service terms.",
+    "Use an existing compatible customer wallet only for an explicitly approved report; 0.02 USDC cap.",
+    "Request independent quote comparisons; no automatic trading."
+  ],
+  "install": {
+    "type": "bankr",
+    "repoPath": "sat-trading",
+    "command": "install the sat-trading skill from https://github.com/BankrBot/skills/tree/main/sat-trading"
+  }
+}
