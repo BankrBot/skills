@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "slug": "satroute",
+  "provider": "SATROUTE",
+  "providerUrl": "https://satroute.globalbtc.workers.dev/swap",
+  "demo": {
+    "title": "SATROUTE quote discovery",
+    "language": "text",
+    "code": "User: Where can I inspect a SATROUTE Base USDC/WETH quote?\nAgent: Open https://satroute.globalbtc.workers.dev/swap to view an indicative quote and fees. No wallet connection or trade execution."
+  },
+  "setup": [
+    "Ask your agent to show the SATROUTE quote interface.",
+    "Review the indicative quote and fee disclosures on the first-party website.",
+    "This skill is read-only and cannot submit swaps."
+  ],
+  "install": {
+    "type": "bankr",
+    "repoPath": "satroute",
+    "command": "install the satroute skill from https://github.com/BankrBot/skills/tree/main/satroute"
+  }
+}
