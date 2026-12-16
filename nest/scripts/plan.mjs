@@ -1,8 +1,10 @@
 // nest skill: plan an invest or a rebalance toward an index for one wallet, and hand over the transactions.
-// Usage: node scripts/plan.mjs <address> (--index ai | --mix NVDA:5,ANT:5 | --nest <nest wallet>) [--mode invest|rebalance] [--invest 50 | --share 25 --since <block> [--max 100]] [--trigger 500] [--min 1]
+// Usage: node scripts/plan.mjs <address> (--index ai | --mix NVDA:5,ANT:5 | --nest <nest wallet>) [--mode invest|rebalance] [--invest 50 | --share 25 --since <block> [--max 100] | --recover <tx hash,…>] [--trigger 500] [--min 1]
 //   --mode invest      new money (--invest dollars of the wallet's USDC) goes to the members furthest below target
 //   --share/--since    the new money is that percent of the USDC paid into the wallet from block --since on
 //   --mode rebalance   when a member drifts more than --trigger basis points, sell what is over and buy what is under
+//   --recover          after a rebalance stopped part way: invest what its mined transactions left as USDC (sale
+//                      proceeds less the buys that went through), read from their receipts
 // Prints one JSON object: { ok, wallet, confirm, report, trades, txs[], deadline, needsGas, since, next }. Sends nothing.
 import { BUILDER_SUFFIX, NEST_ROUTER, STOCKS, SWAP_ROUTER, USDC } from "./lib/markets.mjs";
 import { addrWord, args, big, finish, floorOut, head, intWord, isAddress, l1Fee, logs, rpc, SEL, simulate, strip0x, tx, uintWord, TRANSFER_TOPIC } from "./lib/chain.mjs";
@@ -17,7 +19,7 @@ if (!isAddress(wallet)) await fail("address", "Give the wallet address (0x…) t
 let index;
 // An index by id, a mix (--mix NVDA:5,ANT:5), or a connected Nest's live rule read from Base (--nest 0x…).
 try { index = flags.nest ? nestIndex(await nestRule(String(flags.nest), Number((await head()).time))) : flags.mix ? mixOf(flags.mix) : indexOf(flags.index); } catch (e) { await fail("index", e.message); }
-const KNOWN = ["index", "mix", "nest", "mode", "invest", "share", "since", "max", "trigger", "min"];
+const KNOWN = ["index", "mix", "nest", "mode", "invest", "share", "since", "max", "trigger", "min", "recover"];
 const unknown = Object.keys(flags).filter((k) => !KNOWN.includes(k));
 if (unknown.length) await fail("flags", `Unknown flag ${unknown.map((k) => "--" + k).join(", ")}. Flags: ${KNOWN.map((k) => "--" + k).join(" ")}.`);
 if (flags.mode !== undefined && !["invest", "rebalance"].includes(flags.mode)) await fail("flags", "--mode is invest or rebalance.");
@@ -29,7 +31,7 @@ const maxRaw = flags.max === undefined ? null : raw(flags.max);
 const share = Number(flags.share ?? 0), trigger = Number(flags.trigger ?? 500);
 const minTrade = Math.ceil(Number(flags.min ?? 1) * 100) / 100; // trades are whole cents: a minimum rounds up
 if (investRaw === null || (flags.max !== undefined && maxRaw === null) || !(share >= 0 && share <= 100) || !(trigger >= 0) || !(minTrade >= 0.01)) await fail("flags", "--invest and --max are amounts in USDC (up to 6 decimals), --share 0 to 100, --trigger 0 or more, --min at least 0.01.");
-if (investRaw && flags.share) await fail("flags", "Use --invest or --share, not both.");
+if ([investRaw, flags.share, flags.recover].filter(Boolean).length > 1) await fail("flags", "Use one of --invest, --share or --recover.");
 if (flags.share && maxRaw === null) await fail("flags", "--share needs --max: the most this pass may invest, as the user granted it.");
 const targets = targetsOf(index);
 // How reports name what is followed, and the flag that names it again (in the recover command).
@@ -45,6 +47,28 @@ const usdcHeld = Number(h.usdc) / 1e6;
 // Nest's rule on a schedule: invest `share`% of the USDC paid in from block --since through this run's block. Not
 // counted: the wallet's own sales (paid by the pools or the swap router) and transfers from itself.
 let cashRaw = investRaw, paidIn = null, since = null;
+// --recover: the USDC a stopped rebalance's own mined transactions left in the wallet (what they brought in less what
+// they spent), from their receipts, so a recovery never reaches USDC that was idle before the rebalance.
+if (flags.recover) {
+  if (mode !== "invest") await fail("flags", "--recover only invests; it never sells.");
+  const hashes = [...new Set(String(flags.recover).split(",").map((x) => x.trim()).filter(Boolean))];
+  if (!hashes.length || !hashes.every((x) => /^0x[0-9a-fA-F]{64}$/.test(x))) await fail("recover", "Give --recover the hashes of the stopped plan's mined transactions, comma separated.");
+  const me = "0x" + addrWord(wallet), usdcAddr = USDC.toLowerCase();
+  let net = 0n;
+  for (const hash of hashes) {
+    const r = await rpc("eth_getTransactionReceipt", [hash]);
+    if (!r) await fail("recover", `Transaction ${hash} isn't mined yet (or the node can't see it). Try again shortly.`);
+    if (r.from.toLowerCase() !== wallet.toLowerCase()) await fail("recover", `Transaction ${hash} wasn't sent by ${wallet}.`);
+    if (r.status !== "0x1") continue; // a failed transaction moved nothing
+    for (const l of r.logs) {
+      if (l.address.toLowerCase() !== usdcAddr || l.topics[0] !== TRANSFER_TOPIC || l.topics.length !== 3) continue;
+      if (l.topics[2].toLowerCase() === me) net += big(strip0x(l.data));
+      if (l.topics[1].toLowerCase() === me) net -= big(strip0x(l.data));
+    }
+  }
+  if (net <= 0n) await finish({ ok: true, wallet, report: "Nothing to recover: those transactions left no USDC from sales unspent.", trades: [], txs: [], next: "Nothing to submit." });
+  cashRaw = net > h.usdc ? h.usdc : net;
+}
 if (flags.share) {
   const from = BigInt(flags.since ?? 0);
   if (!from || from > at.number) await fail("since", "Give --since <block>: the `since` the last pass returned (or the current block, to start).");
@@ -53,7 +77,12 @@ if (flags.share) {
   const own = new Set([wallet, SWAP_ROUTER, ...STOCKS.map((s) => s.pool)].map((a) => strip0x(a).toLowerCase()));
   const received = (await logs(USDC, [TRANSFER_TOPIC, null, "0x" + addrWord(wallet)], from, at.number)).filter((l) => !own.has(strip0x(l.topics[1]).slice(24).toLowerCase()));
   const sender = new Map();
-  for (const hash of new Set(received.map((l) => l.transactionHash))) sender.set(hash, ((await rpc("eth_getTransactionByHash", [hash]))?.from ?? "").toLowerCase());
+  for (const hash of new Set(received.map((l) => l.transactionHash))) {
+    const from = (await rpc("eth_getTransactionByHash", [hash]))?.from;
+    // An unread sender could be the wallet itself (a withdrawal or a sale): stop, and keep the old cursor.
+    if (!from) await fail("sender", `Couldn't read who sent ${hash}; nothing was planned. Run this pass again shortly with the same --since.`);
+    sender.set(hash, from.toLowerCase());
+  }
   const inRaw = received.filter((l) => sender.get(l.transactionHash) !== wallet.toLowerCase()).reduce((s, l) => s + big(strip0x(l.data)), 0n);
   paidIn = Number(inRaw) / 1e6;
   cashRaw = (inRaw * BigInt(Math.round(share * 100))) / 10_000n;
@@ -122,7 +151,7 @@ if (totalIn > budgetRaw) await fail("budget", "The buys came to more than the bu
 // A rebalance never sells for buys that cannot happen: if refused floors or the smallest trade left the sales'
 // proceeds unspent (beyond a cent a buy of rounding and the smallest trade), nothing is sold.
 const slack = BigInt(Math.round(minTrade * 1e6)) + BigInt(buys.length + 1) * 10_000n;
-if (sells.length && budgetRaw - totalIn > slack) {
+if (sells.length && (!buys.length || budgetRaw - totalIn > slack)) {
   await fail("unmatched", `Not selling: some of the buys that would use the proceeds can't go through right now (${[...p.blocked, ...refused].map((b) => `${b.ticker}: ${b.why}`).join("; ") || "under the smallest trade"}).`);
 }
 const sellCalls = sells.flatMap((s) => [
@@ -175,20 +204,20 @@ const trades = [
   ...buys.map((b) => ({ side: "buy", ticker: b.ticker, usd: Number(b.amountIn) / 1e6, minUnits: b.minOut })),
 ];
 const sold = trades.filter((t) => t.side === "sell"), bought = trades.filter((t) => t.side === "buy");
-const words = [sold.length && `sell ${sold.map((t) => `${usd(t.usd)} of ${nameOf(t.ticker)}`).join(" and ")}`, bought.length && `buy ${bought.map((t) => `${usd(t.usd)} of ${nameOf(t.ticker)}`).join(" and ")}`].filter(Boolean).join(", then ");
+const words = [sold.length && `sell ${sold.map((t) => `${usd(t.usd)} of ${nameOf(t.ticker)} (for at least ${usd(Number(t.minUsdc) / 1e6)})`).join(" and ")}`, bought.length && `buy ${bought.map((t) => `${usd(t.usd)} of ${nameOf(t.ticker)}`).join(" and ")}`].filter(Boolean).join(", then ");
 const pct = (w) => Object.entries(w).map(([t, v]) => `${t} ${(v * 100).toFixed(0)}%`).join(", ");
 await finish({
   ok: true,
   wallet,
-  confirm: `From wallet ${wallet}: ${mode === "rebalance" ? "rebalance" : "invest"} toward ${named}: ${words}? ${calls.length} transactions; each swap refuses a price more than 1% worse than now. yes/no`,
+  confirm: `From wallet ${wallet}: ${mode === "rebalance" ? "rebalance" : "invest"} toward ${named}: ${words}? ${calls.length} transactions; each sale refuses less than its "at least", each buy a price more than 1% worse than its rehearsal. yes/no`,
   report: `${named[0].toUpperCase()}${named.slice(1)}. Now: ${pct(before)}. After: ${pct(after)}.${leftLine} Each swap's floor was set at planning time: the higher of Chainlink less ${[...new Set(Object.values(m).map((x) => x.gate.band / 100))].join("% or ")}% and the rehearsed price less 1%. Every swap carries Nest's builder code.`,
   trades,
   txs: calls.map((c, i) => tx(c.to, c.data, limits[i], c.what)),
   deadline: Number(deadline), gasEth: Number(gasWei) / 1e18, needsGas, drift: p.drift, before, after, paidIn, since,
   // If a buy fails after the sales went through, the proceeds sit as USDC that a plan never touches by itself; a
-  // second rebalance would sell again. The recovery is investing the proceeds, with the user's yes.
-  // The sum of the sales' minimums, rounded down to the cent; less any buy of this plan that did mine (see SKILL.md).
-  recover: sells.length ? `node scripts/plan.mjs ${wallet} ${follow} --invest ${(Number(sells.reduce((t, x) => t + x.minUsdc, 0n) / 10_000n) / 100).toFixed(2)}` : null,
+  // second rebalance would sell again. The recovery invests what this plan's mined transactions left unspent, read
+  // from their receipts: fill in the hashes of every tx of this plan that was mined (see SKILL.md).
+  recover: sells.length ? `node scripts/plan.mjs ${wallet} ${follow} --recover <hashes of this plan's mined txs, comma separated>` : null,
   next: needsGas
     ? "Stop: this wallet holds too little ETH for gas. Ask the user to add a little ETH on Base (or to approve swapping $1 of USDC to ETH), then run this script again."
     : "Check the signing wallet is `wallet`. Then submit the txs in order, one at a time, unchanged, each with its gas; before each swap run scripts/check.mjs on it. Wait for each to be mined and succeed before the next. If one fails, stop and report; do not rerun it automatically.",

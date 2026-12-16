@@ -15,6 +15,6 @@ const total = rule.picks.reduce((s, t) => s + rule.weights[t], 0);
 const mix = rule.picks.map((t) => `${short(stockOf(t).name)} ${Math.round((rule.weights[t] / total) * 100)}%`).join(", ");
 await finish({
   ok: true, nest: rule.nest, rule: { ...rule, permission: undefined },
-  report: `Connected to Nest ${rule.nest.slice(0, 6)}…${rule.nest.slice(-4)}: it invests ${rule.investPct}% of each payment into ${mix}, up to $${rule.weeklyUsd} a week.`,
+  report: `Connected to Nest ${rule.nest.slice(0, 6)}…${rule.nest.slice(-4)}: it invests ${rule.investPct}% of each payment into ${mix}, up to $${rule.weeklyUsd} a week. That weekly limit covers the Nest wallet (and this agent's seat on it), not your Bankr wallet's own plans: those are capped per pass.`,
   next: `Remember this Nest address for this user. Then offer, in one line each: invest their Bankr pay the same way (plan --nest ${rule.nest} --share ${rule.investPct} --max <their cap>), rebalance their Bankr stocks to this mix (plan --nest ${rule.nest} --mode rebalance), or send pay to the Nest wallet so Nest invests it there (pay --to ${rule.nest}).`,
 });
