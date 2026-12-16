@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="-10 -10 120 120" role="img" aria-label="Nest">
+  <rect x="-10" y="-10" width="120" height="120" rx="24" fill="#fcf9f2"/>
+  <defs><mask id="m" maskUnits="userSpaceOnUse" x="-20" y="-20" width="140" height="140"><rect x="-20" y="-20" width="140" height="140" fill="white"/><path d="M4 20C22 37 46 49 72 48C81 48 89 45 96 40C86 53 76 60 61 59C37 58 15 43 4 20Z" fill="black" stroke="black" stroke-width="6"/></mask></defs>
+  <g fill="#1f1b14">
+    <path d="M8 45C24 59 43 69 63 67C75 66 84 62 91 57C81 73 65 82 48 80C29 78 14 65 8 45Z"/>
+    <g mask="url(#m)"><path d="M82 15C89 32 87 49 75 63C60 81 38 87 17 78C37 77 57 65 68 49C76 37 80 24 82 15Z" fill="#5b6b2e" stroke="#fcf9f2" stroke-width="6" paint-order="stroke"/></g>
+    <path d="M4 20C22 37 46 49 72 48C81 48 89 45 96 40C86 53 76 60 61 59C37 58 15 43 4 20Z"/>
+  </g>
+</svg>
