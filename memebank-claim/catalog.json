@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "slug": "memebank-claim",
+  "provider": "anondevv69",
+  "providerUrl": "https://github.com/anondevv69",
+  "logo": null,
+  "demo": null,
+  "setup": [],
+  "install": {
+    "type": "bankr",
+    "repoPath": "memebank-claim",
+    "command": "install the memebank-claim skill from https://github.com/BankrBot/skills/tree/main/memebank-claim"
+  }
+}
