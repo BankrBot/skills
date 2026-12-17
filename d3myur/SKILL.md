@@ -38,10 +38,10 @@ checkout:
   Text-described parts (brackets, knobs, prototypes) do not need it. If you
   cannot send raw transactions, offer text-described parts only.
 - **Hand the user a link.** Shipping is entered by the recipient on a web
-  form that offers whatever payment methods the operator has turned on
-  (wallet today; others as they are added). You may pay the postage from
-  the order's wallet when the recipient asks for that; you never see the
-  address and never handle a card.
+  form: address, carrier choice, and postage at the carrier's live rate, in
+  USDC on Base. The recipient either pays it on the form from their own
+  wallet or picks "let my agent pay", and then you pay it from the order's
+  wallet. You never see the address and never handle a card.
 - **Keep state between turns** (see State below). Approval is a personal
   review by the operator, not a queue. It is often quick, but it is not
   instant, and the conversation that placed the request may not be the one
@@ -49,7 +49,7 @@ checkout:
 - **Tell the user yourself.** Poll the status on a schedule and push each
   change to the user on the channel you already share (on Bankr: Telegram,
   see "Running on Bankr"). Webhooks (`notifyUrl`) exist only when the
-  manifest lists them; today it does not.
+  manifest lists them.
 
 ## The order of operations (read `attestationTiming` from the manifest)
 
@@ -59,7 +59,7 @@ and everything in this file describes that mode:
 1. Upload (artwork or model file) if any, then a free quote. No Terms step
    yet: quotes are free. Ask which US state the part ships to and send it
    as `shipToState` on the quote (or `PICKUP` for collection in Killeen,
-   Texas). Texas destinations add Texas sales tax to `estimatedUsd`; other
+   Texas). Texas destinations and PICKUP add Texas sales tax to `estimatedUsd`; other
    states add none; `taxNote` is the sentence to show beside the price. If
    the quote went out without it, `POST /agent/quote/{quoteId}/destination
    {shipToState}` sets it and returns the final total; consent and payment
@@ -69,13 +69,12 @@ and everything in this file describes that mode:
    /agent/quote/{quoteId}/consent` records the Terms acceptance and the
    attestation consent from that one reply. Nothing is charged or signed
    yet. This puts the request in front of the human operator.
-3. (There is no third prompt.)
-4. Poll `GET /agent/quote/{quoteId}/status` (at most every 10 minutes)
+3. Poll `GET /agent/quote/{quoteId}/status` (at most every 10 minutes)
    until `approved` or `rejected`. Rejected means nothing was charged.
-5. Approved: image and model quotes carry ONE `attest` call; verify it
+4. Approved: image and model quotes carry ONE `attest` call; verify it
    against the pinned values, send it from the payer wallet, wait for it to
    confirm. Text quotes carry `attest: null` and skip this step.
-6. Pay: `POST /agent/order/{quoteId}` with x402, `payer` (the wallet that
+5. Pay: `POST /agent/order/{quoteId}` with x402, `payer` (the wallet that
    consented) and `expectedUsd`; above $10.00 on Bankr, the transfer
    fallback (`payment.fallback` on the quote's status, then `POST
    verifyUrl`). The order arrives already approved and the status reply
@@ -151,8 +150,9 @@ facts about what the wallet actually has to do, so the checks are right:
    and, for image and model jobs, ETH for one transaction's gas. If USDC is
    short, preview a swap or bridge from the user's existing funds for the
    shortfall plus a small buffer, show it, and run it only on their yes.
-   Postage is paid later by the recipient on the shipping form, also in
-   USDC on Base, so suggest keeping a few dollars beyond the item total.
+   Postage is chosen later on the shipping form and may be paid from this
+   wallet if the recipient asks you to, so suggest keeping a few dollars of
+   USDC beyond the item total.
    Never swap more than the confirmed total plus that buffer, and never at
    payment time if it can be done now.
 
@@ -189,8 +189,8 @@ facts about what the wallet actually has to do, so the checks are right:
    change"); on `rejected`,
    `cancelled` or a `cancelRequest.resolution`, it tells the user and
    closes the file; on `shipped` it delivers the tracking. It deletes the
-   trigger when no file is open. Polling faster than every 10 minutes is
-   refused by the server.
+   trigger when no file is open. Poll at most every 10 minutes: the server
+   rate-limits by IP (429), and agents on one host share that limit.
 
 4. **Telegram push for the milestones, from the automation.** With
    `send_telegram_message`, send one message per change, never more:
@@ -231,8 +231,8 @@ by asking short questions, never by making them recite specifications:
 2. **Ask size in the user's units.** Accept inches, mm, cm, feet, whatever
    they use, and convert to millimetres yourself before quoting (1 in =
    25.4 mm). For a plaque, ask for the width; typical range 60 to 200 mm.
-   Pricing clamps to 20-250 mm (the build plate caps any dimension at
-   250 mm; below 20 mm handling dominates and the price floors). SIZE SETS
+   Pricing clamps to 20-250 mm (below 20 mm handling dominates and the
+   price floors); a part must fit the 256 mm build volume. SIZE SETS
    THE PRICE: the quote scales with the longest stated dimension, so always
    put the size in the quote description; the reply's `sizedAtMm` confirms
    what was priced. **A model file brings its own size**: do not ask for
@@ -251,7 +251,7 @@ by asking short questions, never by making them recite specifications:
    Mixing material families (a PLA body with PETG details) is allowed to
    order: a human operator reviews EVERY order before printing and confirms
    build feasibility there, so never stall a quote or order waiting to
-   "confirm the printer can combine materials" yourself - note the combo in
+   "confirm the printer can combine materials" yourself: note the combo in
    `color`, tell the user the operator may suggest a substitution, and
    proceed.
 4. **Always show the price before doing anything else**, from the free quote.
@@ -259,7 +259,7 @@ by asking short questions, never by making them recite specifications:
 5. **A confirmed price is binding.** The amount the user said yes to is the
    ONLY amount you may consent to or pay. If anything changes after a
    confirmation (material, color, size, a revision, an operator price
-   adjustment - prices differ per material, so a material change ALWAYS
+   adjustment; prices differ per material, so a material change ALWAYS
    changes the price), you get a NEW price: show it and get a fresh explicit
    yes before consenting or ordering. Never consent to or pay a price that
    differs from the last number the user confirmed, even when the new price
@@ -267,8 +267,8 @@ by asking short questions, never by making them recite specifications:
    confirmed price>` on the consent call AND on the order call; the server
    refuses free (409, no charge) if the quote's price is not exactly that
    number, and the 409 tells you to re-confirm.
-6. **Report progress in every reply, without being asked.** There is no
-   background process: progress surfaces when you act. Concretely, while a
+6. **Report progress in every reply, without being asked.** Without a
+   scheduler, progress surfaces only when you act. Concretely, while a
    request is open, fetch its saved status URL at the start of EVERY turn
    where you respond to the user (whatever they asked about), compare the
    status to the last one you reported, and lead your reply with anything
@@ -280,8 +280,8 @@ by asking short questions, never by making them recite specifications:
    - quote status `approved`: the attestation step (image and model quotes),
      then that you are paying the confirmed amount
    - right after paying: the orderId and statusUrl, plus the `shippingUrl`
-     with one line explaining the recipient enters their address and pays
-     postage there
+     with one line explaining the recipient enters their address there and
+     pays postage on that form (or asks you to pay it)
    - order status `printing`: relay `progressNote` as given (it states the
      percent done and whether the early cancellation window is still open).
      If the user asks about cancelling, `earlyCancelOpen` tells you which
@@ -297,9 +297,10 @@ by asking short questions, never by making them recite specifications:
      local pickup on the shipping form (offered to a short list of wallets
      only): say the part was collected in person; there is no carrier.
    - order status `cancelled`: say so plainly and stop polling
-   Do not promise unattended updates ("I'll let you know when it ships");
-   instead tell the user they can ask "status?" any time and you will check
-   on the spot.
+   Without a scheduler, do not promise unattended updates ("I'll let you
+   know when it ships"); tell the user they can ask "status?" any time and
+   you will check on the spot. With a scheduler (see "Running on Bankr"),
+   push each change instead.
 
 ## Terms of Service: one line, once per wallet
 
@@ -470,12 +471,12 @@ judge before ordering.
 Model-file orders are accepted. The file prints exactly as it is shaped,
 priced from its real size and volume. What is accepted:
 
-- STL (binary or ASCII) or 3MF (including OrcaSlicer, Bambu Studio and
-  PrusaSlicer project files; only the mesh is used, never their settings).
+- STL (binary or ASCII) or 3MF (including slicer project files; only the
+  mesh is used, never their settings).
   Up to 1,000,000 triangles and about 9.5 MB on the wire: the page
   compresses STL files first, so most STL files up to about 18 MB fit.
-- NOT accepted: OpenSCAD `.scad` (ask them to render it in OpenSCAD with
-  F6 and export an STL), OBJ, STEP and other formats (ask them to export
+- NOT accepted: `.scad` source files (ask them to render and export an
+  STL), OBJ, STEP and other formats (ask them to export
   STL or 3MF from their 3D app). Never convert or re-encode a model file
   yourself.
 
@@ -552,8 +553,8 @@ start a new quote from scratch. Use
   the limit.
 - The old quote is superseded and will refuse consent and orders (409
   pointing at the latest revision). Always use the newest quoteId.
-- A revision can CHANGE THE PRICE (a material switch always does, and so
-  does a size change). The revise reply carries `estimatedUsd` and, when it
+- A revision can CHANGE THE PRICE (a size change does). To change material
+  or color, quote again. The revise reply carries `estimatedUsd` and, when it
   differs from the old quote, a `priceChanged` message: any confirmation
   given for an earlier price is void. Show the successor quote's price and
   get a fresh explicit yes before consenting to it.
@@ -602,8 +603,8 @@ start a new quote from scratch. Use
    until ready). Poll it once before presenting the quote and show the
    image with the price; if it stays 404, present the quote without it
    rather than stalling. Show the user the price and material, then ask
-   whether to proceed. Shipping is quoted later, at the address step, and
-   is paid separately by the recipient.
+   whether to proceed. Shipping is handled later, at the address step,
+   where postage is paid at the carrier's rate.
 2. **Consent, only after the user says yes to THIS quote's price.** The
    words "I agree" and `POST /agent/quote/{quoteId}/consent`, per "Consent
    and approval". Nothing is charged.
@@ -616,8 +617,8 @@ start a new quote from scratch. Use
 4. **Decide notifications before paying.** Status pushes (optional, off by
    default; they go in the order JSON):
    - `"notifyUrl": "https://..."` if your runtime can receive webhooks AND
-     the manifest lists `notifyUrl` under the order endpoint (it is off on
-     some servers, including today's). We POST `{event, orderId, status,
+     the manifest lists `notifyUrl` under the order endpoint. We POST
+     `{event, orderId, status,
      statusUrl, at}` on every status change, signed `X-D3MYUR-Signature:
      sha256=<HMAC-SHA256 of the raw body>` keyed with the `k` value in your
      statusUrl. Verify it, then GET statusUrl for the details (the body
@@ -629,10 +630,10 @@ start a new quote from scratch. Use
    that accepted the Terms, consented, uploaded and attested; a different
    wallet is refused (403, free). `expectedUsd` is your consent receipt: if
    the quote you are ordering does not cost exactly that number, the server
-   refuses with 409 BEFORE any payment (free) - that means the price
+   refuses with 409 BEFORE any payment (free): that means the price
    changed since the confirmation, so go back, show the current price, and
    get a fresh yes. `contact` is whatever handle the user volunteers for
-   order questions (an email, a Farcaster/X handle) - never a postal
+   order questions (an email, a Farcaster/X handle), never a postal
    address, and only with their OK since the operator sees it.
    The server answers 402 with an x402 payment requirement for exactly the
    confirmed total in USDC on Base (network `base`). Pay it and retry; the
@@ -657,29 +658,26 @@ start a new quote from scratch. Use
 6. **Shipping.** The order is already approved, so the first `GET statusUrl`
    returns status `approved` and a `shippingUrl`: a single-use web form
    where the RECIPIENT enters their address, sees live carrier rates,
-   chooses the courier, and pays postage. Hand that link to the user
-   immediately; NEVER collect or enter addresses yourself. The address goes
-   only to the carrier through that form; keeping it out of this chat is
-   deliberate privacy design, identical to the D3MYUR app's own flow. The
-   link is single-use and expires (the status reply says so) but every status check returns a fresh one, so if the
-   user says the link is dead or "unavailable", just GET statusUrl again
-   and hand over the new link. A `shippingNote` saying the link is on hold
-   means the artwork attestation is being re-verified: nothing is needed
-   from the user; check back later.
-   **Agent-paid postage.** The form offers the recipient "let the agent
-   that placed this order pay". If they choose it, the next status reply
-   carries `shipping` with `amountUsdc`, `payTo`, `nonce`, `verifyUrl` and
-   a `note`, and no address (D3MYUR keeps it sealed). Send exactly
-   `amountUsdc` USDC on Base to `payTo` from the SAME wallet that paid for
-   the order (a plain USDC transfer; no x402 header), wait for it to
-   confirm, then `POST verifyUrl` with `{"txHash": "0x..."}`. 200 returns
-   `carrier`, `tracking` and `trackingUrl`: the label is bought and the
-   order is shipped. 402 means the transfer did not cover the charge
-   (nothing changed; check the amount and retry with the right tx). A 500
-   saying "paid but the label could not be created" means retry the same
-   POST later with the same txHash; never pay twice. The charge expires
-   with the form link (`shipping.expiresAt`); after that, hand the user a
-   fresh `shippingUrl`.
+   chooses the courier, and pays the postage in USDC on Base before the
+   label is bought.
+   Hand that link to the user immediately; NEVER collect or enter addresses
+   yourself. The address goes only to the carrier through that form;
+   keeping it out of this chat is deliberate privacy design, identical to
+   the D3MYUR app's own flow. The link is single-use and expires (the
+   status reply says so) but every status check returns a fresh one until
+   printing starts, so if the user says the link is dead or "unavailable",
+   GET statusUrl again and hand over the new link. A `shippingNote` saying
+   the link is on hold means the artwork attestation is being re-verified:
+   nothing is needed from the user; check back later. If the recipient
+   picks "let my agent pay" on the form, the next status reply carries a
+   `shipping` object (`amountUsdc`, `payTo`, `verifyUrl`, `expiresAt`,
+   `note`). Ask the user once to confirm the amount, then send exactly
+   `amountUsdc` USDC on Base as a plain transfer from the same wallet that
+   paid for the order to `payTo`, and `POST verifyUrl {"txHash": "0x..."}`.
+   The label is bought on verification and the reply is `shipped` with the
+   tracking. A 402 means the transfer did not verify: nothing changed. If
+   the reply says paid but no label yet, POST the same txHash again later;
+   never pay twice. After `expiresAt` the recipient needs a fresh form.
 7. **Track.** Keep polling. `approved` -> `printing` -> `complete` ->
    `shipped`; `shipped` carries `carrier` and `tracking` (or `PICKUP`, see
    rule 6). `change_requested` can appear before `printing`: the operator
@@ -723,8 +721,8 @@ Never accept on the user's behalf, and never let an automation answer.
 
 The moment the user asks to cancel a paid order, call
 `POST /agent/order/{orderId}/cancel?k=<the key from statusUrl>` with JSON
-`{"reason": "<their reason in a sentence, optional, 300 characters max, no
-addresses or contact details>"}`. Do this first and explain after; every
+`{"reason": "<their reason in a sentence, optional, 300 characters max
+(longer is cut), no addresses or contact details>"}`. Do this first and explain after; every
 minute counts while a print runs. What it does, on the spot:
 
 - alerts the operator and records the request on the order
@@ -808,7 +806,7 @@ transfer pays one quote; never send a second one for the same quote.
 - Always quote before anything else, always show the user the price, and
   always get an explicit yes before recording consent and before moving
   money. A yes binds to ONE number: if any later change produces a different
-  price, that yes is void - re-present and re-confirm. Always send
+  price, that yes is void: re-present and re-confirm. Always send
   `expectedUsd` on the consent and the order so the server enforces this
   for you.
 - Never sign or pay before the quote status says `approved`. The server
@@ -860,15 +858,16 @@ User: "Order a plaque of this cat character for me."
    white, black and blue; PETG in black and white. The artwork reads as a
    green body with black outlines and white eyes. Want it in PLA, in those
    colors?"
-3. Terms: show the link, get "I accept", `POST /agent/tos-consent`. Then
-   the upload link, the preview, and `POST /agent/quote` with description
-   "flat-backed relief plaque of a cartoon cat, 100mm wide", material "PLA"
-   and color "glow green body, black inset outlines, white eyes" -> show
-   the price: "D3MYUR quotes $12.00, about 2 hours of printing, shipping
-   extra and paid at the address step. Order it?"
-4. On yes: read the attestation terms, get "I agree", `POST
-   /agent/quote/{quoteId}/consent`. Tell them a human reviews it next and
-   nothing is charged yet.
+3. The upload link, the preview, and `POST /agent/quote` with description
+   "flat-backed relief plaque of a cartoon cat, 100mm wide", material "PLA",
+   color "glow green body, black inset outlines, white eyes" and
+   `shipToState` -> show the price and the Terms link in one sentence:
+   "D3MYUR quotes $12.00, about 2 hours of printing, plus postage at the
+   carrier's rate, paid on the address form. Terms: <link>. Order it?"
+4. On yes: get "I accept and I agree" (first order from this wallet; "I
+   agree" alone after that) in their own words, then `POST
+   /agent/quote/{quoteId}/consent` with `expectedUsd`. Tell them a human
+   reviews it next and nothing is charged yet.
 5. Later turns: poll the quote status. On `approved`: verify and send the
    attest transaction, then pay the 402 and report orderId + statusUrl and
    the shipping link. On shipment, report carrier + tracking.
