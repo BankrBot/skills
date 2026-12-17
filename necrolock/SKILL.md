@@ -38,7 +38,7 @@ Refuse any other pair. A first buy (`devbuy`) works only on the native pair (ETH
 1. Needed: **name** and **ticker** (1–20 characters, no spaces). Optional: description, website, X, Telegram, pair, first buy, and a logo:
    - **On X:** pass the link of the post that has the photo as `tweet=` (`https://x.com/<user>/status/<id>`), normally the user's own command post. Necrolock takes its first photo, or else the photo of the post it replies to or quotes. If you see the photo's own `pbs.twimg.com` link, `image=` works too.
    - **Elsewhere:** `image=` with a direct public https:// or ipfs:// image link. Chat attachments don't work.
-   - No photo and no link: ask whether to make one with AI (`logo=ai`; tell them the logo is AI-made) or launch without a logo. Never invent an image link.
+   - No photo and no link: ask whether to make one with AI (`logo=ai`: AI-made, costs about $0.10 in the network's coin, paid in an extra transaction before the launch; not with `gasless=1`) or launch without a logo. Never invent an image link.
 2. Call the builder once. URL-encode every value and leave out empty ones:
 
    `https://necrolock.fun/api/agent/launch?account=<wallet>&name=<name>&symbol=<ticker>&tweet=<X post link>&image=<logo link>&logo=ai&description=<text>&website=<url>&x=<url>&telegram=<url>&pair=<pair>&devbuy=<native amount>&chain=<chain>`

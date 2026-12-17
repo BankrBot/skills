@@ -34,6 +34,7 @@ What to do: show `tellUser`, then follow `fix`. If `retry` is true, try **once**
 | `BAD_NAME` / `BAD_TICKER` | Name > 100 chars or with line breaks; ticker empty, > 20 chars or with spaces | Ask for a fixed name/ticker (CJK and emoji are fine) |
 | `BAD_IMAGE` | Logo link isn't https:// or ipfs://, doesn't open, is a web page, isn't PNG/JPG/GIF/WebP, or is over 5 MB | Ask for a direct public image link; attachments don't work |
 | `LOGO_GEN_OFF` / `LOGO_GEN_LIMIT` | AI logos (`logo=ai`) unavailable, or today's limit reached (3 per wallet) | Ask for a logo link, or launch without a logo if the user agrees |
+| `LOGO_GEN_GASLESS` | `logo=ai` with `gasless=1`: the creator pays the AI logo's ~$0.10 fee, so it needs a normal launch | Drop `gasless=1` (user sends both transactions), or use `image=`/`tweet=`, or launch gasless without a logo if they agree |
 | `LOGO_GEN_FAILED` | Making the AI logo failed | Retry once; then ask for a logo link |
 | `TWEET_NOT_FOUND` | `tweet=` isn't a link to a public X post (deleted, protected, or not an x.com/…/status/… link) | Send the right post link, or the photo as `image=`; never silently launch without the logo |
 | `BAD_AMOUNT` / `BAD_SIDE` / `BAD_SLIPPAGE` | Amount not a plain positive number (or % over 100), side not buy/sell | Fix the value (use `0.005`, not `0,005` or `$5`) |
