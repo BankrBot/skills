@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "slug": "satroute-provider-report",
+  "provider": "SATROUTE",
+  "providerUrl": "https://satroute.globalbtc.workers.dev/",
+  "demo": {
+    "title": "Provider status and optional report",
+    "language": "text",
+    "code": "User: Check AI provider status.\nAgent: Check the free signal; offer one optional 0.001 USDC report only if useful and explicitly authorized."
+  },
+  "setup": [
+    "Ask for a free AI/developer provider-status signal.",
+    "Inspect report terms if further detail is useful.",
+    "Use an independent customer-controlled wallet with explicit approval and a fixed spending cap."
+  ],
+  "install": {
+    "type": "bankr",
+    "repoPath": "satroute-provider-report",
+    "command": "install the satroute-provider-report skill from https://github.com/BankrBot/skills/tree/main/satroute-provider-report"
+  }
+}
