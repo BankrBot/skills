@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-label="Beggar Bot">
+  <rect width="256" height="256" rx="48" fill="#0B1F3A"/>
+  <path d="M64 176c0-44 28-72 64-72s64 28 64 72z" fill="none" stroke="#F5C542" stroke-width="14" stroke-linejoin="round"/>
+  <circle cx="128" cy="76" r="14" fill="#F5C542"/>
+  <text x="128" y="214" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="40" font-weight="700" fill="#FFFFFF">BB</text>
+</svg>
