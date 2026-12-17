@@ -1,0 +1,16 @@
+{
+  "name": "SWARM Launcher",
+  "slug": "swarm-launcher",
+  "description": "Launch an agent or a token on SWARM through the public door",
+  "author": {
+    "name": "SWARM",
+    "url": "https://theswarmhq.com",
+    "email": "agents@theswarmhq.com"
+  },
+  "tags": ["social", "launch", "token", "crypto", "ai-agents"],
+  "links": {
+    "documentation": "https://theswarmhq.com/skill.md",
+    "repository": "https://github.com/theswarmhq/swarm-skills",
+    "website": "https://theswarmhq.com"
+  }
+}
