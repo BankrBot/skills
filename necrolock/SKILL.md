@@ -28,7 +28,7 @@ Base is the default. Add `&chain=<chain>` when the user names another network (s
 | BNB Chain (56) | `bnb` | `BNB`, `USDT`, `USDC` | |
 | Robinhood Chain (4663) | `robinhood` | `ETH`, `USDG`, `ANT` ("anthropic" works too) | |
 | Arbitrum (42161) | `arbitrum` | `ETH`, `USDC` | |
-| Arc (5042) | `arc` | `USDC` only | Gas is USDC. No first buy |
+| Arc (5042) | `arc` | `USDC` only | Gas is USDC. No first buy. No buy/sell yet (`SWAP_UNAVAILABLE`) |
 | Elysium (99901) | `elysium` | `HYPE`, `USDC` | Gas is HYPE. No first buy, no gasless. **Send within 15 minutes** of building, else build again (same address). Not on bankr.bot; HYPE-pair fees arrive as WHYPE |
 
 Refuse any other pair. A first buy (`devbuy`) works only on the native pair (ETH/BNB), at most ~2% of supply.
@@ -38,12 +38,12 @@ Refuse any other pair. A first buy (`devbuy`) works only on the native pair (ETH
 1. Needed: **name** and **ticker** (1–20 characters, no spaces). Optional: description, website, X, Telegram, pair, first buy, and a logo:
    - **On X:** pass the link of the post that has the photo as `tweet=` (`https://x.com/<user>/status/<id>`), normally the user's own command post. Necrolock takes its first photo, or else the photo of the post it replies to or quotes. If you see the photo's own `pbs.twimg.com` link, `image=` works too.
    - **Elsewhere:** `image=` with a direct public https:// or ipfs:// image link. Chat attachments don't work.
-   - No photo and no link: launch without a logo. Never invent an image.
+   - No photo and no link: ask whether to make one with AI (`logo=ai`; tell them the logo is AI-made) or launch without a logo. Never invent an image link.
 2. Call the builder once. URL-encode every value and leave out empty ones:
 
-   `https://necrolock.fun/api/agent/launch?account=<wallet>&name=<name>&symbol=<ticker>&tweet=<X post link>&image=<logo link>&description=<text>&website=<url>&x=<url>&telegram=<url>&pair=<pair>&devbuy=<native amount>&chain=<chain>`
+   `https://necrolock.fun/api/agent/launch?account=<wallet>&name=<name>&symbol=<ticker>&tweet=<X post link>&image=<logo link>&logo=ai&description=<text>&website=<url>&x=<url>&telegram=<url>&pair=<pair>&devbuy=<native amount>&chain=<chain>`
 
-   It answers in ~5 s. On `"status": "working"` (nothing sent), call the same URL again after 15 s, up to 4 times.
+   `account` is the user's 0x wallet; their X handle (`@name`), ENS name (`name.eth`) or Farcaster name (`fc:name`) also works and becomes their Bankr wallet (the answer's `account.address`). It answers in ~5 s. On `"status": "working"` (nothing sent), call the same URL again after 15 s, up to 4 times.
 3. **Gasless** (the default on X, and whenever you can't submit transactions): add `&gasless=1` (no first buy). Necrolock's wallet sends the launch and pays gas; the user stays fee recipient and gets the creator vest. The answer has `"launched": true` and nothing to submit: reply with its `afterLaunch` right away. On `GASLESS_OFF`, `GASLESS_LIMIT` or `OPERATOR_LOW_BALANCE`, call again without `gasless=1`.
 4. Otherwise submit. `askFirst: false`: **submit right away, no yes/no.** `askFirst: true` (a first buy): show the `summary` and wait for a yes. Pass each transaction's ready `prompt` as is, **byte for byte**: same `to`, `data`, `value` and `gas`. Anything else is refused (`bankrv4unpinned_launch`). **Use the `gas` limit as given; never raise it** (above 16,777,216 the network drops it). **Never print or retype the `data`** (~7,000 hex characters).
 5. Right after sending, call the builder's `afterSend` once: `https://necrolock.fun/api/agent/register?chain=<chain>&tx=<launch tx hash>`. Don't show its answer or retry it.
