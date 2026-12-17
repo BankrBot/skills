@@ -62,6 +62,7 @@ Call the URL, show the `summary`, get a yes, then submit each `prompt` in order,
 | Claim creator / launchpad fees | `claim?account=<wallet>` |
 | Holder rewards | `holders?account=<wallet>` |
 | Release vesting | `vesting?account=<wallet>&token=<coin>` (before the cliff, say when it opens) |
+| Change a coin's logo or links (its creator only) | `metadata?account=<creator wallet>&token=<coin>&tweet=<X post>&image=<logo link>&description=<text>&website=<url>&x=<url>&telegram=<url>` (any of them; name and ticker never change; coins before Dec 17, 2026: `METADATA_LOCKED`) |
 | Health check | `ping` |
 
 On a sell with `NO_QUOTE`, the pool can't buy it back right now: say so, never sell with a zero minimum.
