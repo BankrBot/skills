@@ -24,7 +24,7 @@ Base is the default. Add `&chain=<chain>` when the user names another network (s
 
 | Network | `chain` | Pairs (`pair`, first is default) | Notes |
 | --- | --- | --- | --- |
-| Base (8453) | `base` | `ETH`, `USDC`, `BNKR`, tokenized stocks (`AAPLc`, `NVDAc`, `TSLAc`…) | |
+| Base (8453) | `base` | `ETH`, `USDC`, `BNKR`, tokenized stocks (`AAPLc`, `NVDAc`, `TSLAc`…, 36 in all: see references/constants.md) | |
 | BNB Chain (56) | `bnb` | `BNB`, `USDT`, `USDC` | |
 | Robinhood Chain (4663) | `robinhood` | `ETH`, `USDG`, `ANT` ("anthropic" works too) | |
 | Arbitrum (42161) | `arbitrum` | `ETH`, `USDC` | |
