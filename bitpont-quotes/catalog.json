@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "slug": "bitpont-quotes",
+  "provider": "Bitpont",
+  "providerUrl": "https://www.bitpont.com/",
+  "demo": {
+    "title": "preview.mjs",
+    "language": "javascript",
+    "code": "import {quote} from \"./scripts/quote.mjs\";\n\nfor (const [route, amount] of [[\"swap\", \"0.01\"], [\"bridge\", \"100\"]]) {\n  try {\n    console.log(await quote(route, amount, 50));\n  } catch {\n    console.log(route, \"Quote unavailable. No estimate to display.\");\n  }\n}"
+  },
+  "setup": [
+    "Use JavaScript with fetch or Node.js 20+. No API key, wallet or funds required.",
+    "Specify a SOL amount on Solana or a USDC amount to bridge from Ethereum to Base.",
+    "Check the expected and minimum USDC, fees and quote time before requesting a fresh quote on Bitpont."
+  ],
+  "install": {
+    "type": "bankr",
+    "repoPath": "bitpont-quotes",
+    "command": "install the bitpont-quotes skill from https://github.com/BankrBot/skills/tree/main/bitpont-quotes"
+  }
+}
