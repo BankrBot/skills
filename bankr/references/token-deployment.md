@@ -16,7 +16,7 @@ The deploy, quote-token and fee endpoints are in the [OpenAPI spec](https://docs
 | Ethereum | Bankr Hook | WETH | USDC |
 | Elysium | Bankr Launch v3 | WHYPE | — |
 
-- **Retail launches are never gas-sponsored.** The launch wallet pays the network fee in the chain's native token (USDC on Arc, HYPE on Elysium); a wallet that can't is refused before anything is sent (`400`, `code: launch_gas`, with the amounts). On Ethereum the agent states the fee estimate first and launches only on a yes.
+- **Retail launches are never gas-sponsored.** The launch wallet pays the network fee in the chain's native token (USDC on Arc, HYPE on Elysium); a Bankr Hook launch the wallet can't pay for is refused before anything is sent (`400`, `code: launch_gas`, with the amounts). On Ethereum the agent states the fee estimate first and launches only on a yes.
 - **The default chain differs by surface.** `bankr launch` and the web launch form preselect **Base**; the agent and `POST /token-launches/deploy` fall back to **Robinhood Chain**. Name the chain whenever it matters.
 - `bankr launch --chain` takes `base`, `robinhood` or `arbitrum`. Launch on the other chains through the agent ("launch X on bnb"), the web form or the deploy API (`"chain": "arc"`, `"bnb"`, `"ethereum"` or `"elysium"`).
 - **Doppler** serves partner-key launches (Base only) and the tokens launched before the Hook. A retail launch that sends `"provider": "doppler"` may be refused with `400` "New Doppler launches are closed on …": launch without a provider instead.
@@ -169,7 +169,7 @@ Every provider shares these; the gates run on every launch path (API, web, agent
 | `403 TOKEN_LAUNCH_WALLET_TOO_NEW` | The wallet is younger than the 24 h minimum (a runtime switch) | Wait it out, or launch from an older wallet |
 | `403` Token launches are available to Bankr Club members only | The Club-only gate is on | Launch from a Bankr Club wallet |
 | `403` Restricted API key | The key has a recipient allowlist and the fee recipient is neither the key's wallet nor on it | Use an allowed fee recipient |
-| `400` `launch_gas` | The wallet can't pay the launch's network fee; nothing was deployed | Add the chain's native token and launch again |
+| `400` `launch_gas` | The wallet can't pay a Bankr Hook launch's network fee; nothing was deployed | Add the chain's native token and launch again |
 | `409` | Selected quote token not ready (cbHYPE / cbZEC), or a reviewed Hook launch's terms or recipients changed | Retry once it is `live`; review the fresh values and launch again |
 | `503 TOKEN_LAUNCH_PRICE_UNAVAILABLE`, `TOKEN_LAUNCH_ELIGIBILITY_UNAVAILABLE`, `TOKEN_LAUNCH_MAINTENANCE` | Nothing was launched | Retry after ~60 s |
 
