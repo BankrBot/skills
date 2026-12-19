@@ -1,6 +1,6 @@
 ---
 name: gourdes-agent-tools
-description: Get a wallet-free, exact-input GOURDES-to-USDC sell quote on Base, including minimum output, fees, expiry, and unavailable reasons. Discover optional GOURDES x402 tools for market monitoring and private record delivery.
+description: Compare GOURDES bridge fees between Base, Arbitrum and Optimism. Get a wallet-free, exact-input GOURDES-to-USDC sell quote on Base, including minimum output, fees, expiry, and unavailable reasons. Discover optional GOURDES x402 tools for market monitoring and private record delivery.
 ---
 
 # GOURDES Agent Tools
@@ -21,6 +21,21 @@ Use the exact amount requested by the user. For example, ask the agent to check 
 The free MCP call requires an exact decimal input in GOURDES. Report expected and minimum USDC output, estimated network fees, and the quote expiry. This check covers the supported Base pool. If the tool returns an unavailable reason, report it and keep the workflow read-only. If a user separately authorizes a trade, re-quote and simulate it with the approved wallet and venue before signing.
 
 For an independent market snapshot or a cross-chain route comparison, use the [pool dashboard](https://gourdes.finance/markets/#pool-analytics) or [public route comparison](https://gourdes.finance/liquidity/#gourdes-demo-title). Report their observation times and quoted sizes.
+
+## Compare a GOURDES bridge fee
+
+Connect to the [bridge MCP server](https://gourdes.finance/liquidity/api/routes/v1/mcp) over Streamable HTTP. Call `gourdes_routes` with `{}` to find a supported direction between Base and Arbitrum or Base and Optimism. To check one GOURDES from Base to Arbitrum, use this read-only tool call.
+
+```json
+{
+  "name": "gourdes_quote",
+  "arguments": {"asset": "GOURDES", "fromChainId": "8453", "toChainId": "42161", "amount": "1000000000000000000"}
+}
+```
+
+Pass IDs and atomic amounts as strings. GOURDES uses 18 decimals and amounts must be multiples of 1000000000000 atomic units. Check the token addresses against the [token list](https://gourdes.finance/tokenlist.json), the requested direction, amount and remaining capacity. Reject unavailable, mismatched, expired or preview results. USDC is a simulation. Never route it through this API.
+
+A live response is an estimate with `executable: false`. Add source transaction gas in wei to `nativeFeeWei`. Compare against current alternatives for the same input, recipient and net output, including any token deductions. If gas or comparable output is missing, report the estimate without ranking. A quote authorizes no transfer. Never request keys or sign or submit from this check. Any separately authorized transfer requires a fresh on-chain `quoteSend` for the actual recipient and a new gas and capacity check. See the [integration guide](https://gourdes.finance/bridge-api/).
 
 ## Optional paid services
 
