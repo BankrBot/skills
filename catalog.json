@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "slug": "valid8",
+  "provider": "Valid8",
+  "providerUrl": "https://quicksilveralgo.com/valid8",
+  "logo": "logo.svg",
+  "demo": {
+    "title": "valid8.sh",
+    "language": "bash",
+    "code": "# Check a Base ERC-8004 agent before paying it (free, no key)\nnpx valid8-check 1229992\n\n# Same check over the Valid8 MCP server, with the address you intend to pay\ncurl -sS https://quicksilveralgo.com/mcp \\\n  -H 'content-type: application/json' \\\n  -H 'accept: application/json, text/event-stream' \\\n  -d '{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"tools/call\",\"params\":{\"name\":\"check_before_paying\",\"arguments\":{\"agentId\":1229992,\"payTo\":\"0xdf18181bd7ebcf8ac3e74b5e10708e5cea67a04c\"}}}'\n\n# Decisions: NO_KNOWN_ISSUES, REVIEW, BLOCK, UNKNOWN"
+  },
+  "setup": [
+    "Install: `install the valid8 skill from https://github.com/BankrBot/skills/tree/main/valid8`",
+    "No API key or account needed for the free checks",
+    "CLI: `npx valid8-check <agentId>` (add `--pay-to <0x...>` to compare the payment address)",
+    "MCP clients: add https://quicksilveralgo.com/mcp (Streamable HTTP) and call `check_before_paying`",
+    "Optional: the x402 precheck at https://quicksilveralgo.com/api/x402/precheck/{id} costs $0.05 USDC on Base per call",
+    "Details: https://quicksilveralgo.com/valid8"
+  ],
+  "install": {
+    "type": "bankr",
+    "repoPath": "valid8",
+    "command": "install the valid8 skill from https://github.com/BankrBot/skills/tree/main/valid8"
+  }
+}
