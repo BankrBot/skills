@@ -16,10 +16,10 @@ The deploy, quote-token and fee endpoints are in the [OpenAPI spec](https://docs
 | Ethereum | Bankr Hook | WETH | USDC |
 | Elysium | Bankr Launch v3 | WHYPE | — |
 
-- **Retail launches are never gas-sponsored.** The launch wallet pays the network fee in the chain's native token (USDC on Arc, HYPE on Elysium); a Bankr Hook launch the wallet can't pay for is refused before anything is sent (`400`, `code: launch_gas`, with the amounts). On Ethereum the agent states the fee estimate first and launches only on a yes.
+- **Retail launches are never gas-sponsored.** The launch wallet pays the network fee in the chain's native token (USDC on Arc, HYPE on Elysium); a Bankr Hook launch the wallet can't pay for is refused before anything is sent (`400`, `code: launch_gas`, with the amounts). On Ethereum the agent states the fee estimate first and launches only on a yes. Partner launches follow their organization's gas policy. Where Bankr does sponsor gas (fee claims, transfers), a non-partner wallet gets at most **10 sponsored transactions and $3 of sponsored gas per 24-hour window** — past either, it pays its own gas.
 - **The default chain differs by surface.** `bankr launch` and the web launch form preselect **Base**; the agent and `POST /token-launches/deploy` fall back to **Robinhood Chain**. Name the chain whenever it matters.
 - `bankr launch --chain` takes `base`, `robinhood` or `arbitrum`. Launch on the other chains through the agent ("launch X on bnb"), the web form or the deploy API (`"chain": "arc"`, `"bnb"`, `"ethereum"` or `"elysium"`).
-- **Doppler** serves partner-key launches (Base only) and the tokens launched before the Hook. A retail launch that sends `"provider": "doppler"` may be refused with `400` "New Doppler launches are closed on …": launch without a provider instead.
+- **Doppler** serves partner-key launches (Base only) and the tokens launched before the Hook. Where new Doppler launches are closed, a retail launch that sends `"provider": "doppler"` is refused with `400` "New Doppler launches are closed on …" or launched on the chain's default provider; read `provider` in the response.
 - Launching needs no tokenized-stock location verification — not for a Robinhood Chain memecoin, not for a stock-paired pool; only trading the stock itself does. Launches have their own region gate (see [Limits](#limits-and-eligibility)).
 
 To launch from your own code with your own wallet, or run your own launchpad on the Bankr Hook, use the Launch SDK (`@bankr/launch-sdk`): [docs](https://docs.bankr.bot/token-launching/launch-sdk/overview).
@@ -66,7 +66,7 @@ With `--ni`, `bankr launch` needs `--name`; everything else falls back to Base, 
 - **Locked liquidity is off by default.** `bankrV4.economics.autoLpBps`, or asking the agent to lock a percentage of the fees as liquidity, moves that share of the creator's 0.95% into the pool for good.
 - **Creator vesting is on by default:** 15% of supply vests over **1 year with a 30-day cliff**. `bankrV4.vestPercent` sets another percentage (up to 50); "deploy with no vesting", `disableVesting: true`, `--no-vesting` or **No vesting** in the web form turns it off.
 - **Wallet cap:** for the first 24 hours no wallet may hold more than **2% of supply**. Separate from the anti-snipe fee decay at launch.
-- `degenMode: true` (or asking for "degen mode" by name) launches on the `degen` curve; a token *named* DEGEN does not enable it.
+- `degenMode: true` (or asking for "degen mode" by name) starts the coin at a $2,500 market cap; a token *named* DEGEN does not enable it.
 - Fee schedules never change retroactively: older tokens keep the schedule they launched with.
 
 ### Hook options
@@ -172,8 +172,6 @@ Every provider shares these; the gates run on every launch path (API, web, agent
 | `400` `launch_gas` | The wallet can't pay a Bankr Hook launch's network fee; nothing was deployed | Add the chain's native token and launch again |
 | `409` | Selected quote token not ready (cbHYPE / cbZEC), or a reviewed Hook launch's terms or recipients changed | Retry once it is `live`; review the fresh values and launch again |
 | `503 TOKEN_LAUNCH_PRICE_UNAVAILABLE`, `TOKEN_LAUNCH_ELIGIBILITY_UNAVAILABLE`, `TOKEN_LAUNCH_MAINTENANCE` | Nothing was launched | Retry after ~60 s |
-
-Partner launches follow their organization's gas policy; retail launches are never sponsored (see [Chains and providers](#chains-and-providers)). Where Bankr does sponsor gas (fee claims, transfers), a non-partner wallet gets at most **10 sponsored transactions and $3 of sponsored gas per 24-hour window** — past either, it pays its own gas.
 
 ## After launch
 
