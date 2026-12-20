@@ -18,7 +18,7 @@ makes the same calls.
 | what | address |
 | --- | --- |
 | receipt, ERC-721 | `0xdf6225086120de3Ae6a690Ec6d199bD22EF835A2` |
-| renderer, one view function | `0x1Fa4f2320C463bfAFB3f698C504FA41F36BbC874` |
+| renderer, one view function | `0xe71c3838b1439B5110886cDdfeD6c6D0151630FE` |
 | BNKR token | `0x22aF33FE49fD1Fa80c7149773dDe5890D3c76F3b` |
 | official BNKR staking | `0x88470240FF0663Faefa68B1D7621b472DdD9584A` |
 | ERC-6551 account implementation | `0x41c8f39463A868d3A88af00cd0fe7102F30E44eC` |
@@ -101,8 +101,9 @@ cast call <receipt> 'ownerOf(uint256)(address)' <tokenId>
 cast call <receipt> 'positionView(uint256)((uint256,uint256,uint256,uint256,uint256,uint256,uint256,bool,uint256,uint256,uint256,uint256,uint256,uint256,(uint256,uint256,uint256)[]))' <tokenId>
 ```
 
-`cardOf` is the flat record the renderer reads, `positionView` carries the same fields plus the cooldown
-queue. If `ownerOf` reverts, the receipt is burned and there is nothing to manage.
+`cardOf` is the flat record the renderer reads, `positionView` carries the same fields plus the cooldown queue. If `ownerOf` reverts, the receipt is burned and there is nothing to manage.
+
+The card's account row carries two lamps beside the token bound account, `CLAIM` and `CLOSE`. They are not controls, and the card cannot be pressed: `CLAIM` is bright while the stream owes something, and muted when nothing is owed, and `CLOSE` is bright only when nothing is left staked and nothing is still cooling, which is the guard `close` itself applies before it stops reverting `StillStaked`.
 
 ## Flows
 
