@@ -1,6 +1,6 @@
 ---
 name: beggar-bot
-description: Pay-per-call on-chain and web data for agents with a USDC wallet on Base, via x402, with no API key. Use when the task needs a live token price, wallet balance or portfolio, gas fee, ENS or Basename lookup, transaction status or decode, NFT metadata, DeFi TVL, perp funding rates, crypto news, weather, or a web page converted to markdown. Each call costs $0.02 USDC (20 popular routes are $0.005 until 21 Dec 2026).
+description: Pay-per-call on-chain and web data for agents with a USDC wallet on Base, via x402, with no API key. Use when the task needs a live token price, wallet balance or portfolio, gas fee, ENS or Basename lookup, transaction status or decode, NFT metadata, DeFi TVL, perp funding rates, crypto news, weather, or a web page converted to markdown. Each call costs $0.02 USDC (20 popular routes are $0.005 through 4 Jan 2027).
 ---
 
 # Beggar Bot (x402 data APIs on Base)
