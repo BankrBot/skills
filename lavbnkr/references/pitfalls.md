@@ -51,9 +51,7 @@ and do not describe it as open source.
 
 The receipt's owner may call `setDescriptor` at any time while `descriptorFrozen()` is false, and then the
 card of every receipt, past and future, is drawn by a different contract. `freezeDescriptor()` is one way,
-with no unfreeze. If a tool depends on a specific renderer, read `descriptor()` before relying on it. The
-public walkthrough shows this happening in practice: the descriptor was redeployed and re-pointed on
-2026-12-10, at blocks 68618552 and 68619150, while every receipt stayed where it was.
+with no unfreeze. If a tool depends on a specific renderer, read `descriptor()` before relying on it. It has happened twice on the deployed receipt: the descriptor was redeployed and re-pointed on 2026-12-10, at blocks 68618552 and 68619150, and again on 2026-12-20, at blocks 72684782 and 72685450, while every receipt stayed where it was. The renderer in use is whatever `descriptor()` answers, which is how to check it rather than reading it off a page. That last switch is permanent: `freezeDescriptor()` ran on 2026-12-20 in transaction `0xbda97366ff19c5ac6bec6eba67116b79837f91b996cb345e655e5c39c946bf49`, block 72 695 874, and `descriptorFrozen()` answers true, so the renderer cannot be moved again.
 
 ## Nothing here pays for the user's gas
 
