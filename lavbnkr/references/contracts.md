@@ -60,7 +60,7 @@ The account authorises by the receipt's current owner, so it never needs an appr
 driven by anyone else. This is where every position call goes: on chain the exit calls land on the account,
 never on the receipt.
 
-## Renderer, `0x1Fa4f2320C463bfAFB3f698C504FA41F36BbC874`
+## Renderer, `0xe71c3838b1439B5110886cDdfeD6c6D0151630FE`
 
 One external function, nothing else:
 
@@ -70,9 +70,9 @@ function tokenURI(address collection, uint256 tokenId) external view returns (st
 
 It returns a `data:application/json;base64,` document whose `image` is a `data:image/svg+xml;base64,` card,
 700 by 700, with the 680 by 590 card inside a mount plate. No storage, no owner, no state: every figure is
-read from the staking contract when the call is made. Built with solc `0.8.24+commit.e11b9ed9`, viaIR on,
-optimizer at 200 runs, evmVersion cancun, `bytecodeHash ipfs`. Runtime 21 989 bytes of the EIP-170 cap of
-24 576, so 2 587 bytes of headroom. It carries no immutable and no constructor argument.
+read from the staking contract when the call is made. The card it draws is the console card: a cream shell, a slate body, a gold hairline, the project mascot, two readouts, a day row of eighteen slanted slabs and the token bound account, with two lamps in that account row that report what the position is ready for rather than what to press.
+
+Built with solc `0.8.24+commit.e11b9ed9`, viaIR on, optimizer at 200 runs, evmVersion cancun, `bytecodeHash ipfs`. Runtime 15 627 bytes of the EIP-170 cap of 24 576, so 8 949 bytes of headroom; creation is 15 654 bytes. It carries no immutable and no constructor argument. Verified on BaseScan on 2026-12-20, exact match. The owner froze this renderer the same day, in transaction `0xbda97366ff19c5ac6bec6eba67116b79837f91b996cb345e655e5c39c946bf49`, block 72 695 874: `descriptorFrozen()` on the receipt answers true, so this is the last address the receipt will ever use.
 
 ## Official BNKR staking, `0x88470240FF0663Faefa68B1D7621b472DdD9584A`
 
