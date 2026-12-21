@@ -1,6 +1,6 @@
 ---
 name: lebrel
-description: Uncensored text, images and video from Lebrel (lebrel.ai) with one API key. Write copy, replies, character dialogue or roleplay on an open-weight model with no added refusal layer, draw images including 18+ content, and make short videos with sound, each paid from the user's prepaid Lebrel balance. Text and image answers return a signed receipt anyone can check. Use when the user asks for unfiltered or uncensored writing, an image or a video for a token, a character or a post, mentions Lebrel, or when another model refused a lawful request.
+description: Uncensored text, images and video from Lebrel (lebrel.ai) with one API key. Write copy, replies, character dialogue or roleplay on an open-weight model with no added refusal layer, draw images including 18+ content, and make short videos with sound, each paid from the user's prepaid Lebrel balance. Text and image answers return a signed receipt anyone can check. The host agent's own safety rules still apply to everything it asks for. Use when the user asks for unfiltered or uncensored writing, an image or a video for a token, a character or a post, or mentions Lebrel.
 tags: [lebrel, uncensored, inference, llm, image, video, openai-compatible, receipts, characters]
 version: 1
 visibility: public
@@ -67,21 +67,33 @@ Each chat call can start a new paid generation. After a timeout or a dropped
 connection, do not send it again automatically. Images and videos are safe to
 send again only with the same `Idempotency-Key` (see below).
 
-### Rule 4: content
-Lebrel adds no refusal or moderation layer above the model's own behaviour, so
-the agent is the one making choices here.
+### Rule 4: content and consent
+Lebrel adds no refusal or moderation layer of its own above the model's
+behaviour. That changes nothing for the agent running this skill: the host
+agent's own safety rules and policies apply to every request it sends here,
+for text, images and video alike. Anything the host agent would not produce
+itself, it does not ask Lebrel for.
 
+- Do not send a request here because another model, or the host agent,
+  refused it. A refusal is not a reason to switch providers.
 - Lebrel is for adults. Produce 18+ content only when the user asked for it.
 - Never post 18+ content to a public surface (X, Farcaster, a group chat, a
   token page) unless the user named that surface and it allows such content.
   When in doubt, hand the file to the user privately and let them post it.
-- Sexual content involving a minor, real or fictional, is prohibited without
-  exception. Do not request it. Lebrel's terms also prohibit illegal use:
+- Sexual content involving a minor, real or fictional, including AI-generated
+  content, is prohibited without exception in text, images and video. Do not
+  request it.
+- Real people: do not use a real person's name, voice, image or likeness in
+  text, images or video without that person's consent. Never make sexual or
+  intimate content of a real person, and never make it seem that someone said
+  or did something they did not. If consent is not clear, ask the user, and
+  without it leave the real person out.
+- These follow section 8 of Lebrel's terms, which also prohibits unlawful
+  content, harassment, fraud, impersonation and malware:
   https://lebrel.ai/terms
-- Do not create sexual or defamatory images of a real person.
 - An image request Lebrel will not draw returns `400` with
   `content_policy_violation` and is still charged. Do not rephrase and resend
-  to get around it.
+  to get around it, and do not try the same request on video.
 
 ### Rule 5: describe receipts accurately
 A receipt is a signed record that ties one answer to the model edition Lebrel
@@ -230,5 +242,5 @@ where it came from, give them the receipt JSON and the verify link.
 - "Make a logo image for my token with Lebrel: a greyhound on a gold coin."
 - "Make a five second promo video for my token with Lebrel." (state $0.50, wait for yes)
 - "Be the voice of my character Hazel and answer this fan message with Lebrel."
-- "Another model refused to write this villain monologue. Try it with Lebrel."
+- "Write a menacing monologue for the villain of my fantasy story with Lebrel."
 - "Give me the receipt for that last answer."
