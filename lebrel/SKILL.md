@@ -54,13 +54,24 @@ print it, never put it in a post, a file in a repository, a URL or a message
 to another agent. If the user pastes it somewhere public, tell them to revoke
 it in the Lebrel dashboard and create a new one.
 
-### Rule 2: say what it costs before spending
-Every call is charged to the user's Lebrel balance.
+### Rule 2: agree a budget before spending
+Every call is charged to the user's prepaid Lebrel balance. No wallet prompt
+stops it, so the agent has to. Before the first paid call of a task, state
+and get a yes for:
 
-- Text and single images: go ahead when the user asked for them.
-- Video: state the price first (`seconds` x the rate above) and wait for a
-  yes. Five seconds of `wan/wan-3.0` is $0.50.
-- More than five images in one task: state the total first and wait for a yes.
+- a budget in US dollars for the whole task;
+- for text, the `max_tokens` of each call. At list price a call costs at most
+  (prompt tokens x $0.33 + `max_tokens` x $1.32) / 1,000,000;
+- for images, how many images, at $0.009 each;
+- for video, the price of each video (`seconds` x the rate above, five
+  seconds of `wan/wan-3.0` is $0.50).
+
+Then stay inside what was agreed. If the task needs more calls, more tokens
+or more images, stop and ask again. A yes covers one task, not later ones.
+
+Tell the user that an image is charged once its request is accepted,
+including one Lebrel declines to draw (`400 content_policy_violation`, same
+$0.009). Only an image Lebrel could not draw (a 5xx) is not charged.
 
 ### Rule 3: do not retry text blindly
 Each chat call can start a new paid generation. After a timeout or a dropped
@@ -107,7 +118,7 @@ OpenAI chat completions format. Any OpenAI client works with
 `base_url=https://attested.lebrel.ai/v1` and the Lebrel key.
 
 ```bash
-curl -sS https://attested.lebrel.ai/v1/chat/completions \
+curl -sS --proto =https "https://attested.lebrel.ai/v1/chat/completions" \
   -H "Authorization: Bearer $LEBREL_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
@@ -140,7 +151,7 @@ OpenAI image format. The image comes back as base64 WebP in
 
 ```bash
 KEY=$(uuidgen)
-curl -sS https://attested.lebrel.ai/v1/images/generations \
+curl -sS --proto =https "https://attested.lebrel.ai/v1/images/generations" \
   -H "Authorization: Bearer $LEBREL_API_KEY" \
   -H "Content-Type: application/json" \
   -H "Idempotency-Key: $KEY" \
@@ -164,21 +175,35 @@ A video is requested, then polled, then downloaded. About two and a half
 minutes for five seconds. Up to 30 seconds per video.
 
 ```bash
-BASE=https://api.lebrel.ai/v1
+BASE="https://api.lebrel.ai/v1"
 AUTH="Authorization: Bearer $LEBREL_API_KEY"
 
-# 1. Ask for it (state the price to the user first: 5 x $0.10 = $0.50)
-ID=$(curl -sS $BASE/videos -H "$AUTH" -H "Content-Type: application/json" \
-  -H "Idempotency-Key: $(uuidgen)" \
+# 1. Make the idempotency key once and save it before sending
+#    (the user already agreed the price: 5 x $0.10 = $0.50)
+IDEM=$(uuidgen)
+echo "$IDEM" > hound.video-key
+
+ID=$(curl -sS --proto =https "$BASE/videos" -H "$AUTH" -H "Content-Type: application/json" \
+  -H "Idempotency-Key: $IDEM" \
   -d '{"model": "wan/wan-3.0", "prompt": "A greyhound sprints across a neon city at night, crowd cheering", "seconds": 5, "aspect_ratio": "16:9"}' \
-  | jq -r '.id')
+  | jq -r '.id // empty')
 
-# 2. Poll every 5 to 10 seconds until status is completed or failed
-curl -sS $BASE/videos/$ID -H "$AUTH" | jq '{status, eta_seconds, price_usd, error}'
+# After a timeout, a dropped connection or a 5xx, send the same request again
+# with the key in hound.video-key, never a new one: same video, charged once.
 
-# 3. Download the MP4
-curl -sS -o hound.mp4 $BASE/videos/$ID/content -H "$AUTH"
+# 2. Check the ID before using it
+[[ "$ID" =~ ^[A-Za-z0-9_-]{1,128}$ ]] || { echo "no valid video ID"; exit 1; }
+
+# 3. Poll every 5 to 10 seconds until status is completed or failed
+curl -sS --proto =https "$BASE/videos/$ID" -H "$AUTH" | jq '{status, eta_seconds, price_usd, error}'
+
+# 4. Download the MP4
+curl -sS --proto =https -o hound.mp4 "$BASE/videos/$ID/content" -H "$AUTH"
 ```
+
+curl does not follow redirects here, so the key is only ever sent to
+`api.lebrel.ai`. If the download answers with a redirect, fetch the new
+location without the `Authorization` header.
 
 - Fields: `model`, `prompt` (what happens and what is heard, up to 20,000
   characters), `seconds` (2 to 30, default 5), `aspect_ratio` (`9:16`, `1:1`
@@ -198,14 +223,20 @@ curl -sS -o hound.mp4 $BASE/videos/$ID/content -H "$AUTH"
 handles idempotency keys, polling and saving files.
 
 ```bash
-python scripts/lebrel.py chat "Three posts announcing \$HOUND, under 240 characters each" --system "Blunt, funny, no disclaimers"
+python scripts/lebrel.py chat "Three posts announcing \$HOUND, under 240 characters each" --system "Blunt, funny, no disclaimers" --max-tokens 600
 python scripts/lebrel.py image "A greyhound in a space suit holding a gold coin" --size 1024x1024 --out hound.webp
 python scripts/lebrel.py video "A greyhound sprints across a neon city at night" --seconds 5 --aspect 16:9 --out hound.mp4 --confirm-usd 0.50
 python scripts/lebrel.py receipt <request-id>
 ```
 
-`video` refuses to run unless `--confirm-usd` equals the price it computes,
-so the price has to be agreed with the user first (Rule 2).
+- `chat` needs `--max-tokens`, the limit agreed with the user (Rule 2).
+- `video` refuses to run unless `--confirm-usd` equals the price it computes,
+  so the price has to be agreed with the user first (Rule 2). It prints the
+  video's idempotency key before sending. If the run ends without a video ID,
+  run it again with `--idempotency-key <key>`: same video, charged once.
+- The script sends the key only to `attested.lebrel.ai` and `api.lebrel.ai`
+  over HTTPS and follows no redirect with it. A redirected download is
+  fetched without the key.
 
 ## Receipts
 
