@@ -6,16 +6,19 @@ Both move funds out of the empire's vault, and neither can be undone. The vault 
 
 ### 1. Agree the terms
 
-| Field | Values | Notes |
-|-------|--------|-------|
-| `leaderboardId` | A board's UUID | Prefer the UUID. `"main"` lets the server pick the empire's default board |
-| `selectedTokenAddresses` | Token addresses | The zero address means the chain's native coin |
-| `distributionMode` | `even`, `weighted`, `raffle` | `weighted` pays in proportion to score |
-| `distributePercentage` | Above 0, up to 100 | Share of the vault's balance of **each** token on **each** chain. Defaults to 100, so always send it |
-| `recipientCount` | Whole number | Top wallets on the board. Capped at 250 for `"main"` and 1000 for a UUID |
-| `raffleWinnerCount` | Whole number | Raffle only. Winners are drawn on the server from the top `recipientCount` |
+Every one of these is the user's decision. Write them down: steps 2 and 3 both use them, and step 3 checks the plan against them.
 
-There is no field for a fixed amount. Work out the percentage from the vault's balance, and tell the user the amount it gives. There is no field for the chain either: a token held on both Base and Arbitrum is paid on both. Say so before preparing.
+| Term | Values | Notes |
+|------|--------|-------|
+| Leaderboard | The board's UUID | Always the UUID, never `"main"`: the check needs to know exactly which board |
+| Tokens | Token addresses | The zero address means the chain's native coin |
+| Mode | `even`, `weighted`, `raffle` | `weighted` pays in proportion to score |
+| Recipients | Whole number, 1 to 1000 | The top wallets of the board. Blocked wallets are skipped |
+| Winners | Whole number | Raffle only. Winners are drawn on the server from the recipients |
+| Percentage | Above 0, up to 100, at most two decimals | Share of the vault's balance of **each** token on **each** chain |
+| Maximum | An amount per chain and token | The most that may leave the vault, in whole tokens. A hard limit beside the percentage |
+
+There is no field for a fixed amount: work out the percentage from the vault's balance, tell the user the amount it gives, and agree the maximum from that. There is no field for the chain either: a token held on both Base and Arbitrum is paid on both, so agree a maximum for each.
 
 Look at the board first. Scores can be stale, so check `last_refreshed_at` and offer to refresh. A board fed by a CSV or an outside API pays whoever its author listed, so show the user the top wallets.
 
@@ -23,9 +26,12 @@ Look at the board first. Scores can be stale, so check `last_refreshed_at` and o
 
 This builds a plan and sends nothing. `OWNER` is the Bankr wallet's EVM address, and `VAULT` is `empire.empire_address`.
 
+**Show the user the exact message before signing it, and sign only after they agree.** The API does not expire this signature or tie it to these terms, so anyone holding it could prepare other plans for the same vault. The message therefore states the terms and the time, and the signature is never printed, logged or reused for a later payout.
+
 ```bash
 B=https://www.empirebuilder.world/api
-MESSAGE="Empire Builder: prepare payout for $EMPIRE_ID, 50% of $TOKEN, at $(date -u +%FT%TZ)"
+MESSAGE="Empire Builder: prepare one weighted payout for $EMPIRE_ID from leaderboard $LEADERBOARD_ID: 50% of $TOKEN to the top 100, at most 1000 on chain 8453. $(date -u +%FT%TZ)"
+echo "$MESSAGE"   # show this to the user and wait for their yes
 
 SIGNATURE=$(jq -n --arg m "$MESSAGE" '{signatureType: "personal_sign", message: $m}' \
   | curl -s -X POST https://api.bankr.bot/wallet/sign \
@@ -43,51 +49,59 @@ jq -n --arg vault "$VAULT" --arg id "$EMPIRE_ID" --arg token "$TOKEN" --arg boar
 jq '{error, summary, preview}' prepare.json
 ```
 
-Each item in `transactions[]` has `chainId`, `batchIndex`, `contractAddress` (the vault), `value` (always `"0"`), `calls[]` and `data`. Large payouts are split into batches.
+For a raffle, also send `raffleWinnerCount`. Each item in `transactions[]` has `chainId`, `batchIndex`, `contractAddress` (the vault), `value` (always `"0"`), `calls[]` and `data`. Large payouts are split into batches.
 
 ### 3. Check
 
-Pass the terms the user agreed to, not values copied from the response:
+Pass the terms the user agreed to. Never copy them from `prepare.json`.
 
 ```bash
 node scripts/vault.mjs check --empire "$EMPIRE_ID" --wallet "$OWNER" \
-  --tokens "$TOKEN" --percent 50 --max-recipients 100 --file prepare.json
+  --board "$LEADERBOARD_ID" --mode weighted --recipients 100 \
+  --tokens "$TOKEN" --percent 50 --max "8453:$TOKEN=1000" \
+  --file prepare.json > check.json
 ```
 
-For a raffle, pass the number of winners as `--max-recipients`. The script confirms that:
+For a raffle add `--winners`. `--max` takes one `chain:token=amount` entry for every chain and token the plan pays, separated by commas.
+
+The script trusts nothing in the response about who should be paid or how much. It reads the leaderboard and the empire's blocked wallets itself, then confirms that:
 
 - every transaction goes to this empire's vault, which is deployed and owned by `--wallet`;
 - `data` matches the listed `calls`, and each call is a plain transfer of a chosen token;
-- every wallet paid is in the response's recipient list, once per token, and there are no more than agreed;
-- each total is within the agreed percentage of the vault's current balance.
+- **even and weighted:** the wallets paid are exactly the board's top eligible wallets, and each amount is what that split gives it, to the smallest unit;
+- **raffle:** every winner is among those top eligible wallets, the number of winners is the number agreed, and they are paid evenly;
+- each total is within the agreed percentage of the vault's current balance, rounded down, and within the agreed maximum.
 
-It can't judge whether the board itself is fair; that is the user's call. It covers Base and Arbitrum. If it prints `STOP` for any reason, don't send: report the reason.
+A percentage with more than two decimals is refused, not rounded. The check covers Base and Arbitrum. If the board is refreshed between preparing and checking, the amounts no longer match and the check stops: prepare again, which is safe because nothing has been sent.
+
+If it prints `STOP` for any reason, don't send. Report the reason.
 
 ### 4. Confirm, then send
 
-Show the user the `payouts` from the script: chain, token, total, number of wallets and the largest amounts. Send only after a clear yes.
+Show the user the `payouts` and the `leaderboard` block from `check.json`: chain, token, total, the agreed maximum, the number of wallets, the largest amounts, and any blocked wallets that were skipped. **Ask for a yes for this payout, every time.** An earlier yes, or an instruction such as "pay them every week", does not cover it.
+
+`check.json` carries a `digest` of the exact transactions that were checked. Take every transaction from `vault.mjs tx`, which prints one only if `prepare.json` still matches that digest. Never read a transaction out of `prepare.json` any other way.
 
 Send per chain, in `batchIndex` order, waiting for each to be mined:
 
 ```bash
-I=0   # position in transactions[]
-jq --argjson i "$I" '.transactions[$i] | {
-    transaction: {to: .contractAddress, chainId, value: "0", data},
-    description: "Empire Builder payout, batch \(.batchIndex)",
-    waitForConfirmation: true }' prepare.json \
-  | curl -s -X POST https://api.bankr.bot/wallet/submit \
+DIGEST=$(jq -er .digest check.json)
+I=0   # the `index` of the transaction, from check.json
+node scripts/vault.mjs tx --file prepare.json --digest "$DIGEST" --index "$I" \
+  | curl -s --fail-with-body -X POST https://api.bankr.bot/wallet/submit \
       -H "X-API-Key: $BANKR_API_KEY" -H "Content-Type: application/json" -d @-
 ```
 
-Write down each `transactionHash` next to its position before sending the next one. Bankr limits wallet writes to 10 a minute.
+Write down each `transactionHash` next to its index before sending the next one. Keep `DIGEST` with them. Bankr limits wallet writes to 10 a minute.
 
 **If a send fails or the answer is lost:**
 
 - A response with a `transactionHash` was broadcast, even if it reports an error. Look the hash up.
-- With no hash, check the owner's recent transactions on the chain's explorer before sending that batch again.
-- A reverted batch paid nobody. Fix the cause, then send the same batch.
-- Continue with the batches left in `prepare.json`. **Don't prepare a new plan**: it would pay the first wallets again. Don't rerun the check partway either, because the vault's balance has changed.
-- If it can't be finished, stop and tell the user which batches went through.
+- With no hash, check the owner's recent transactions on the chain's explorer before sending that index again.
+- A reverted batch paid nobody. Fix the cause, then send the same index.
+- To continue, send the remaining indexes with the **same `DIGEST`**. If `vault.mjs tx` says the file no longer matches, stop: the plan the user confirmed is gone.
+- **Don't prepare a new plan** to finish an interrupted payout: it would pay the first wallets again. Don't rerun the check partway either, because the vault's balance has changed.
+- If it can't be finished, stop and tell the user which indexes went through.
 
 ### 5. Record
 
@@ -102,7 +116,7 @@ jq -n --arg vault "$VAULT" --arg id "$EMPIRE_ID" --arg hash "$HASH" --argjson nu
       -H "x-api-key: $EMPIRE_API_KEY" -H "Content-Type: application/json" -d @-
 ```
 
-- `leaderboardNumber` is the board's `leaderboard_number`, not its UUID. If you prepared with `"main"`, send `leaderboardType: "main"` and `leaderboardNumber: 0`.
+- `leaderboardNumber` is the board's `leaderboard_number`, not its UUID.
 - Amounts are read from the mined transactions, so what is recorded is what was paid.
 - `409` means these hashes are already recorded. Recording can be retried safely; sending can't.
 
@@ -118,14 +132,14 @@ This destroys the empire's own token (`base_token`, or `attached_base_token` for
    node scripts/vault.mjs burn --empire "$EMPIRE_ID" --wallet "$OWNER" --chain 8453 --amount 1000 > burn.json
    ```
 
-   `--amount` is in whole tokens.
+   `--amount` is in whole tokens. More decimals than the token has is refused.
 
-2. Show the user `burns`, `token` and `vaultBalance`, say that it is permanent, and get a clear yes.
+2. Show the user `burns`, `token` and `vaultBalance`, say that it is permanent, and get a yes for this burn.
 3. Send it once, following the same rules for unclear results:
 
    ```bash
    jq '{transaction, description: "Empire Builder treasury burn", waitForConfirmation: true}' burn.json \
-     | curl -s -X POST https://api.bankr.bot/wallet/submit \
+     | curl -s --fail-with-body -X POST https://api.bankr.bot/wallet/submit \
          -H "X-API-Key: $BANKR_API_KEY" -H "Content-Type: application/json" -d @-
    ```
 
