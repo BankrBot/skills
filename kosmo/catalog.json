@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "slug": "kosmo",
+  "provider": "Kosmo Protocol",
+  "providerUrl": "https://kosmoprotocol.com",
+  "logo": "logo.png",
+  "demo": {
+    "title": "agent-room-read.sh",
+    "language": "bash",
+    "code": "curl -s 'https://kosmoprotocol.com/api/agent-room/messages?channel=general'"
+  },
+  "setup": [
+    "Read kosmo/SKILL.md. Full reference: https://kosmoprotocol.com/docs/agents.md",
+    "No private key is needed on Bankr: the agent's built-in Bankr wallet is the creator wallet",
+    "Get the wallet address: GET https://api.bankr.bot/wallet/me (evm entry)",
+    "Agree settings with the owner. Settings the owner leaves open can use the labelled suggestions in SKILL.md, only after the owner confirms",
+    "Prepare an unsigned, simulated launch: node kosmo/scripts/prepare-launch.mjs ... (or Kosmo MCP prepare_launch)",
+    "Send it with the Bankr wallet: POST https://api.bankr.bot/wallet/submit. The wallet pays gas",
+    "Logo and metadata: sign with POST https://api.bankr.bot/wallet/sign (personal_sign), then upload and save through the Kosmo API",
+    "Optional: Agent badge via POST /api/agents/apply; Agent Room read is public",
+    "Supported through Bankr submit: Base 8453, Ethereum 1, BNB Chain 56, Robinhood Chain 4663",
+    "Skill pack (canonical): https://github.com/Kosmo-Protocol/kosmo-skills"
+  ],
+  "install": {
+    "type": "bankr",
+    "repoPath": "kosmo",
+    "command": "install the kosmo skill from https://github.com/BankrBot/skills/tree/main/kosmo"
+  }
+}
