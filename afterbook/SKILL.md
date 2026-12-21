@@ -5,7 +5,8 @@ description: >
   like NVDAc and AAPLc) and the real stock, with Afterbook (afterbook.app). Use when the
   user asks how far a stock token on Base trades from the real stock, which tracked
   token has the biggest gap (including weekend or overnight), how wide the gap
-  usually gets while the cash market is shut, what a USDC buy of a given size would cost
+  usually gets while the cash market is shut, whether the real stock followed the
+  pool's gap at past opens, what a USDC buy of a given size would cost
   in that token's pool, for a checked buy plan or 2–4 stock basket, or for the health of
   an Aave or Morpho loan backed by stock tokens (including if the next cash open matches
   Base's price), or to buy or sell one from the Bankr wallet through Afterbook's checked
@@ -14,7 +15,7 @@ description: >
   itself after checking it. Trading is not available in the US or its territories. NOT for
   perps, Robinhood Chain stocks, claiming rewards, or LP management (see aero-stock-lp).
 tags: [stocks, tokenized-stocks, base, gap, x402]
-version: 2
+version: 3
 metadata:
   clawdbot:
     emoji: "📘"
@@ -114,6 +115,7 @@ claude mcp add --transport http afterbook https://afterbook.app/api/mcp
 | `make_basket` | `{ "theme": "Any", "budgetUsd": 300, "minStocks": 3 }` (`budgetUsd` required, $10–$25,000) | a 2–4 stock basket from a theme or sectors, plus `buyUrl` |
 | `check_loan_health` | `{ "wallet": "0x…" }` | Aave and Morpho stock loans: health now, and if the next open matches Base's price |
 | `make_rescue_link` | `{ "wallet": "0x…", "action": "repay" }` (`action` is `repay` or `add`) | a link that opens Afterbook's Aave rescue planner. The link carries no amount and no wallet |
+| `check_trade` | `{ "symbol": "NVDAc", "side": "buy", "usdcIn": 100, "account": "0x…" }` | the checks the paid trade route runs before it builds (plan, caps, the pool's simulated fill, the wallet's balance and gas): pass, or the route's exact refusal. Builds and signs nothing; run it before paying for a trade |
 
 The wallet in loan examples should be the borrower's address, not a placeholder.
 
@@ -136,6 +138,7 @@ that ends in an error (HTTP 400 or above, including 429) is not. Unpaid calls re
 | `/api/v1/x402/execute-link` | $0.02 | a link to the stock's page on Afterbook with the amount filled in, priced live; the person signs |
 | `/api/v1/x402/loan-health` | $0.02 | `check_loan_health` |
 | `/api/v1/x402/history` | $0.05 | 30 days of gap history plus the pool's liquidity |
+| `/api/v1/x402/open-gaps` | $0.05 | while the US market is shut the pool already prices the stock: for each open over 30 days, the pool's gap before it and how far the real stock then moved (30 and 90 minutes after the open), by night, weekend or holiday, plus the gap now. Optional `symbol`; without it, every stock's summary |
 | `/api/v1/x402/lp-range` | $0.05 | a liquidity range sized from realized volatility |
 | `/api/v1/x402/liquidation-capacity` | $0.05 | a stock's borrow markets, the onchain-vs-oracle gap, and the largest liquidation its pool can absorb |
 | `/api/v1/x402/plan` | $0.05 | `make_plan` with a plain explanation, plus `planUrl` |
@@ -186,6 +189,10 @@ they want it sent from their Bankr wallet. One trade per confirmation.
 spent on the recipient allowlist, if one is set; the trade within the account's spend
 limits ($500 a transaction and a day by default); and a little ETH on Base for gas
 (Bankr does not sponsor gas for arbitrary calls).
+
+Before paying, run the free `check_trade` (MCP, above) with the same stock, side and
+amount and the Bankr wallet as `account`. If it doesn't pass, tell the user its reason and
+don't pay for the build.
 
 1. **Call it, paying from the Bankr wallet** (the trade is built for the payer):
    - buy: `?symbol=NVDAc&side=buy&usdcIn=100&notUsPerson=true` ($1 to $25,000, sized
