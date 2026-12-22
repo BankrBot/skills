@@ -136,4 +136,4 @@ Bankr Skills equip builders with plug-and-play tools to build more powerful agen
 
 > **Note:** a folder without a valid `catalog.json` is skipped — it won't appear in the Bankr Discover catalog.
 
-**Guidelines:** Keep `SKILL.md` clear and well-documented (`name` + `description` frontmatter are the single source for those fields). Include usage examples. Test before submitting.
+**Guidelines:** Keep `SKILL.md` clear and well-documented (`name` + `description` frontmatter are the single source for those fields). Include usage examples. Test before submitting. Leave `AGENTS.md` and `CLAUDE.md` out of the folder: agents working in this repo would load them as its instructions.
