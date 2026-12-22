@@ -26,6 +26,6 @@ Undated figures, protocol marketing framed as fact, yield tips, links without a 
 
 ## Testing
 
-Run `python3 scripts/verify_manifest.py --skip-network` in this folder before you open a pull request: it must print `CLEAN`.
+Run `python3 scripts/verify_manifest.py --skip-network` in this folder before you open a pull request: it must print `CLEAN`. It does not check the source counts in README.md and llms.txt or the glossary count in README.md, so change those by hand.
 
 Run the prompts in evals/evals.json against an agent with and without your change. If the change does not alter behavior for the better, it is documentation, not a contribution.
