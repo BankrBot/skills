@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "slug": "horizon-pulse",
+  "provider": "Horizon Pulse",
+  "providerUrl": "https://horizonpulse.dev",
+  "logo": "logo.svg",
+  "demo": {
+    "title": "horizon-pulse.sh",
+    "language": "bash",
+    "code": "# 1. Free: see a recorded sample response (fixed input, not live data)\ncurl -s https://horizonpulse.dev/api/demo/tokenized-stock | jq '{demo, recorded_at, fixed_input}'\n\n# 2. Free: read the 402 payment terms for Base gas fees, without paying\ncurl -s --max-redirs 0 -D - -o /dev/null https://horizonpulse.dev/api/gas \\\n  | grep -i '^payment-required:' | cut -d' ' -f2 | tr -d '\\r' | base64 -d \\\n  | jq '.accepts[] | select(.network == \"eip155:8453\" and .asset == \"0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913\")'\n# check: exact, eip155:8453, USDC, amount <= 2000 ($0.002), payTo 0x5b32c973596078a967562ca652761404f19be0e9\n\n# 3. Paid, only after the user agrees: sign ONE x402 payment with the user's wallet or x402 client\n#    and resend the same URL with the PAYMENT-SIGNATURE header, redirects disabled"
+  },
+  "setup": [
+    "No account or API key: each call is paid per request with x402 v2 in USDC on Base; this skill uses the Base USDC option only",
+    "Free first: read https://horizonpulse.dev/.well-known/x402, /openapi.json or /llms.txt, and try the free recorded demo at GET https://horizonpulse.dev/api/demo/tokenized-stock",
+    "Ask the user before paying; check the 402 terms (exact, eip155:8453, USDC 0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913, payTo 0x5b32c973596078a967562ca652761404f19be0e9, amount at most the route price), sign once, no redirects",
+    "Pay only listed https://horizonpulse.dev routes; data and facts only, not financial, legal or investment advice"
+  ],
+  "install": {
+    "type": "bankr",
+    "repoPath": "horizon-pulse",
+    "command": "install the horizon-pulse skill from https://github.com/BankrBot/skills/tree/main/horizon-pulse"
+  }
+}
