@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "slug": "pnl-hyperliquid-traders",
+  "provider": "PNL",
+  "providerUrl": "https://pnl.social",
+  "logo": "logo.svg",
+  "demo": {
+    "title": "pnl.sh",
+    "language": "bash",
+    "code": "# Who is long BTC on Hyperliquid, and who is short? No key.\ncurl -s \"https://pnl.meme/v1/tools/get_leaderboard?board=perps&window=7d&market=BTC\" |\n  jq '.result | {read_at: .market_as_of, long: .coverage.long | {usd: .notional_usd, largest}, short: .coverage.short | {usd: .notional_usd, largest}}'\n\n# What does one named trader hold?\ncurl -s \"https://pnl.meme/v1/tools/get_trader?handle=koolkrypto223\" |\n  jq '.result | {read_at: .book.observed_at, positions: [.positions[]? | {market, side, usd: (.notional_usd | round)}]}'"
+  },
+  "setup": [
+    "No key and no payment: read-only GET requests, 30 a minute for each network address",
+    "Needs curl and jq",
+    "Optional: a free PNL key from https://pnl.social/dashboard gives 500 calls a day of your own"
+  ],
+  "install": {
+    "type": "bankr",
+    "repoPath": "pnl-hyperliquid-traders",
+    "command": "install the pnl-hyperliquid-traders skill from https://github.com/BankrBot/skills/tree/main/pnl-hyperliquid-traders"
+  }
+}
