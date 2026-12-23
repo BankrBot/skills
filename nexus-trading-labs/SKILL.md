@@ -52,7 +52,7 @@ and from then on the old signature gets `401 v1_retired`. Anything else (e.g. `s
 holds a position) = still live: tell the user, and register again once that's cleared.
 
 **Saving to a user's Lab (calls, notes, profile, copying a call) and posting comments or reactions need a
-SECOND signature, `labAuth`**, over a different message, valid 24h. walletSig does not work there. Message, body format and the read → change → write
+SECOND signature, `labAuth`**, over a different message, valid 24h. The 24h trading session signature does not work there. Message, body format and the read → change → write
 rule: references/feed-leaderboard.md → "Trader Lab".
 
 ---

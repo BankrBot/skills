@@ -41,7 +41,7 @@ signature** (`labAuth`). Since 2026-09-27 an unsigned write is refused (401) and
 
 ### The Lab signature (`labAuth`)
 
-A second signature, separate from `walletSig`. Sign this exact text with `sign_message`:
+A second signature, separate from the 24h trading session signature. Sign this exact text with `sign_message`:
 
 ```
 Nexus Lab: sign in with this wallet
@@ -58,9 +58,8 @@ No funds move. No trades. Valid 24 hours.
 - Send it in the JSON body, never in the URL: `"labAuth": { "ts": 1792130000000, "sig": "0x…" }`.
 - It lasts 24 hours. Sign once per session and reuse it; sign again when it is more than ~23 hours old.
   A `ts` more than 5 minutes in the future is refused.
-- It is NOT the `nexus-trading-key-v1` signature, and the two are never interchangeable. `walletSig` seeds
-  the agent's trading key; `labAuth` only opens the Lab record. Never send one where the other is asked for.
-- Treat it like `walletSig`: session memory only, never logged, echoed or stored. It opens the user's
+- It is NOT the trading session signature (and never the retired `nexus-trading-key-v1` signature), and they are never interchangeable. The session opens trading; `labAuth` only opens the Lab record. Never send one where the other is asked for.
+- Treat it like the session signature: session memory only, never logged, echoed or stored. It opens the user's
   private calls and notes for 24 hours. (Nexus doesn't store it either.)
 - Only the wallet can make it: the server checks that the signature recovers to the address in the URL.
   Sign only for the user's own wallet, only for a Lab action the user asked for.
