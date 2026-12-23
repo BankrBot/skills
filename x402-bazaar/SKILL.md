@@ -1,0 +1,70 @@
+---
+name: x402-bazaar
+description: |
+  Check a token before you buy it, and get a guarded swap your own wallet signs, via x402 Bazaar (402.com.tr).
+  token-verdict returns SAFE / CAUTION / AVOID for any Base token (honeypot and sell-tax simulation, owner powers,
+  exit liquidity, deployer history) with the reasons and a max safe size. safe-swap runs the verdict, applies your
+  rules (minVerdict, maxTradeUsd, allowlist) and returns a swap transaction that pays out only to your wallet.
+  Triggers: "is this token safe", "check 0x... before I buy", "rug check", "honeypot check", "swap safely",
+  "buy X but only if it's safe", any buy of a fresh Base token.
+  Payments via x402: USDC on Base (or Solana), no API key or account needed.
+---
+
+# x402 Bazaar
+
+Pre-trade safety for agents on Base: check the token, then swap with guards.
+
+**Base URL:** `https://402.com.tr`
+**Docs:** `https://402.com.tr/llms.txt` · catalog: `https://402.com.tr/api/catalog`
+**Payment:** x402, USDC on Base mainnet (Solana also accepted), pay-per-call, no account.
+
+## Endpoints
+
+| Endpoint | Price | What it returns |
+|---|---|---|
+| `GET /api/x402/token-verdict?address=0x…&amountUsd=…` | $0.03 | `verdict` SAFE / CAUTION / AVOID, `confidence`, `headline`, the reasons, `recommendedMaxSizeUsd` |
+| `GET /api/x402/safe-swap?sell=USDC&buy=0x…&amount=10&taker=0x…` | $0.04 | `decision` GO / STOP, every check, and on GO a ready-to-sign `transaction` on Base |
+| `GET /api/x402/sol-safe-swap?sell=USDC&buy=SOL&amount=10&taker=<solana wallet>` | $0.04 | The same on Solana, routed through Jupiter |
+
+safe-swap options: `minVerdict` (SAFE, CAUTION or UNKNOWN; default CAUTION), `maxTradeUsd`, `allowTokens` (comma-separated allowlist), `maxSlippageBps`, `maxMarketLossPct` (refuse a quote this much worse than independent DexScreener prices).
+
+Free tier: add `&free=1` for one call per service per day without paying (a preview after that).
+
+## How to call (x402)
+
+The x402 client handles the 402: it signs the USDC payment and retries.
+
+**TypeScript (@x402/fetch):**
+```typescript
+import { wrapFetchWithPaymentFromConfig } from "@x402/fetch";
+import { ExactEvmScheme } from "@x402/evm";
+
+// account: a viem account for the agent wallet (USDC on Base)
+const fetchWithPay = wrapFetchWithPaymentFromConfig(fetch, {
+  schemes: [{ network: "eip155:8453", client: new ExactEvmScheme(account) }],
+});
+
+const r = await fetchWithPay(
+  "https://402.com.tr/api/x402/token-verdict?address=0x4ed4E862860beD51a9570b96d89aF5E1B0Efefed&amountUsd=100",
+);
+const { data } = await r.json();
+// data.verdict → "SAFE" | "CAUTION" | "AVOID"
+```
+
+With Bankr, ask the agent to call the endpoint through its x402 wallet (see the demo in catalog.json).
+
+## Practical flow
+
+1. Before any buy of a token you have not checked: call token-verdict. AVOID → do not buy. CAUTION → size at or below `recommendedMaxSizeUsd`.
+2. To buy, call safe-swap with `taker` = the wallet that will sign. On `decision: "GO"`, check the returned `transaction` and send it from that wallet; on `STOP`, show the user the failed checks and stop.
+3. The transaction goes only to a known router, sells exactly the amount asked and pays out to `taker`. If `needsApproval` is set, approve exactly that amount for that spender first, then call safe-swap again.
+
+## Safety rules for the agent
+
+- Never sign a transaction from any other source as if it came from safe-swap; send only the `transaction` object returned for your own `taker`.
+- A verdict is a snapshot: re-run it before a large buy or a late exit.
+- Not financial advice.
+
+## Also available
+
+MCP: hosted at `https://402.com.tr/mcp`, or `npx x402-bazaar-mcp`. Framework plugins: `x402-bazaar-agentkit` (npm), `langchain-x402bazaar` and `crewai-x402bazaar` (PyPI).

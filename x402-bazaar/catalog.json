@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "slug": "x402-bazaar",
+  "provider": "x402 Bazaar",
+  "providerUrl": "https://402.com.tr",
+  "logo": "logo.png",
+  "demo": {
+    "title": "x402-bazaar.sh",
+    "language": "bash",
+    "code": "# Is this token safe to buy? ($0.03)\nbankr prompt \"Call x402 Bazaar token-verdict for 0x4ed4E862860beD51a9570b96d89aF5E1B0Efefed with amountUsd 100 and tell me the verdict and max safe size\"\n\n# Buy only if it passes ($0.04)\nbankr prompt \"Use x402 Bazaar safe-swap to sell 10 USDC for 0x4ed4E862860beD51a9570b96d89aF5E1B0Efefed from my wallet, minVerdict SAFE; show me the checks before sending\""
+  },
+  "setup": [
+    "No install required: every endpoint is plain HTTP behind x402",
+    "TypeScript: `npm install @x402/fetch @x402/evm`",
+    "Fund a Base wallet with USDC for the calls (a swap's own gas is paid in ETH by the signing wallet)",
+    "Read `verdict` (token-verdict) or `decision` (safe-swap) before acting"
+  ],
+  "install": {
+    "type": "bankr",
+    "repoPath": "x402-bazaar",
+    "command": "install the x402-bazaar skill from https://github.com/BankrBot/skills/tree/main/x402-bazaar"
+  }
+}
