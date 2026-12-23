@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "slug": "lavbnkr",
+  "provider": "lavFACTORY",
+  "providerUrl": "https://lavfactory.xyz",
+  "logo": "logo.svg",
+  "demo": {
+    "title": "position.txt",
+    "language": "text",
+    "code": "You: what is my lavBNKR position?\nAgent: (reads cardOf and ownerOf, reports stake, boost, stream earned and the cooldown state)\nYou: claim to vault\nAgent: (explains that claimFor on the receipt is permissionless, waits for your explicit yes, sends it, and says the tokens are now in the receipt's own vault, one step short of your wallet)\nYou: withdraw to wallet\nAgent: (sends execute on the receipt's ERC-6551 account with transfer inside, and reports the amount, which is the claimed stream plus any dust)"
+  },
+  "setup": [
+    "Install the lavbnkr skill (command below)",
+    "Ask: what is my lavBNKR position?",
+    "Deposit (deposit on the receipt), Claim to Vault (claimFor), Withdraw to Wallet (execute with transfer), the exit cooldown and Close and Burn by conversation; the holder pays the gas on every write"
+  ],
+  "install": {
+    "type": "bankr",
+    "repoPath": "lavbnkr",
+    "command": "install the lavbnkr skill from https://github.com/BankrBot/skills/tree/main/lavbnkr"
+  }
+}
