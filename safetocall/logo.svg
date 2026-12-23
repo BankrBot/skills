@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="128" height="128" role="img" aria-label="SafeToCall">
+  <title>SafeToCall</title>
+  <rect width="512" height="512" rx="102.4" fill="#102A54"/>
+  <polygon points="112.64,128.82 256,87.04 399.36,128.82 399.36,254.16 336.28,365.57 256,435.2 175.72,365.57 112.64,254.16" fill="#FFFFFF"/>
+  <circle cx="240.64" cy="233.27" r="47.36" fill="none" stroke="#102A54" stroke-width="23.04"/>
+  <line x1="283.03" y1="275.66" x2="339.35" y2="331.98" stroke="#F5A623" stroke-width="29.9"/>
+</svg>
