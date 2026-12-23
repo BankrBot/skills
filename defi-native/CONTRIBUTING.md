@@ -7,9 +7,9 @@ Contributions welcome: corrections, new manifest sources, failure shapes, eval c
 1. Keep the language simple, easy to understand, natural. Short sentences, plain words, no em dashes.
 2. Every number carries an as-of date, or is explicitly labeled a calibration example.
 3. Expand acronyms at first use per file.
-4. Never invent metrics. Primary sources or say unknown.
+4. Never invent a metric, a count, or a quote. Primary sources or say unknown.
 5. Yield claims must be decomposed (source, organic vs incentives, endogenous vs exogenous, cash vs accrual) and realized (net of fees, denomination stated, spot vs trailing window stated, size-aware). Advertised APY is the number before those filters, and the skill never stops there.
-6. Read-only always: nothing that constructs, signs, or submits transactions.
+6. Read-only always: nothing that constructs, signs, submits, or approves transactions, and no edit that weakens that language.
 7. SKILL.md stays lean; knowledge goes in references/ (progressive disclosure).
 8. Keep one skill, one job: this skill covers onchain capital markets, not TradFi-only questions, not trading execution.
 
@@ -25,5 +25,7 @@ Contributions welcome: corrections, new manifest sources, failure shapes, eval c
 Undated figures, protocol marketing framed as fact, yield tips, links without a skill_use, and prose that pads without changing agent behavior.
 
 ## Testing
+
+Run `python3 scripts/verify_manifest.py --skip-network` in this folder before you open a pull request: it must print `CLEAN`. It checks none of the counts that README.md, llms.txt and chatgpt/README.md state, so change those by hand.
 
 Run the prompts in evals/evals.json against an agent with and without your change. If the change does not alter behavior for the better, it is documentation, not a contribution.
