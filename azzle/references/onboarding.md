@@ -1,6 +1,9 @@
 # AZZLE V2 onboarding for Bankr agents
 
-Use this checklist before the first write in a session.
+Use this checklist before the first write in a session. For Azzle Nano (USDC),
+also load `references/base-8453-nano-pinned.json` and
+`references/nano-signing-allowlist.json`, require task ids `v2:nano:N`, and
+check live `paymentGateway.intakePaused()` before any USDC deposit.
 
 ## 1. Detect the wallet and network
 
