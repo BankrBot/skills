@@ -1,68 +1,51 @@
-# Offline receipt verification
+# Checking a Chit402 receipt
 
-Third parties verify a Chit402 receipt **without trusting HTML or live API**
-for the signature step.
-
-## Pin-first path (issuer_jwk)
-
-New receipts pin the issuer public key at `issuer_signature.issuer_jwk`.
-
-1. `GET /receipt/:taskId?format=json` (or use a saved file).
-2. Read `issuer_signature.jws` (compact JWS).
-3. Verify ES256 with `issuer_signature.issuer_jwk` (P-256).
-4. Decode JWS payload → confirm binds:
-   - `caller_binding.payer_wallet` (payer)
-   - `payment.payee` (treasury / payTo)
-   - `payment.asset` (USDC)
-   - `payment.gross_amount` (atomic 6 dp)
-   - `payment.ref` (tx: `base:0x…`)
-5. Optionally fetch tx on Base RPC and confirm USDC transfer `from` = payer,
-   `to` = payee, amount ≥ gross.
-
-CLI (no JWKS download):
+Anyone can check a public Chit402 receipt with the published verifier. Pin the version.
 
 ```bash
-npx xfuel-verify receipt.json --json
+npx -y chit402-verify@0.5.2 --version
+# chit402-verify 0.5.2
 ```
 
-Library:
+## Exit codes
 
-```typescript
-import { verifyReceipt } from '@xfuel/verify';
+| Exit | Result | Meaning |
+|---|---|---|
+| 0 | `VERIFIED_PUBLIC` | The public checks passed |
+| 1 | `INVALID` | Tamper, bad signature, revoked key, mismatch, or `NOT_IN_LOG` |
+| 2 | `COULD_NOT_CHECK` | A check did not run. Not a pass and not a failure. |
 
-const result = await verifyReceipt(receipt);
-// result.issuer_signature.valid — uses pinned issuer_jwk
-// result.payer_binding — when --check-payer / RPC enabled
-```
-
-## JWKS fallback
-
-If `issuer_jwk` is absent (older receipt):
+## Online
 
 ```bash
-curl -sS https://api.chit402.com/.well-known/jwks.json -o jwks.json
-npx xfuel-verify receipt.json --jwks-file jwks.json --json
+npx -y chit402-verify@0.5.2 https://api.chit402.com/receipt/<id>
+npx -y chit402-verify@0.5.2 <id>
 ```
 
-Match `issuer_signature.kid` to `jwks.keys[].kid`.
+The verifier reads the public receipt, checks the issuer signature on the public attestation and the signed log head, checks inclusion, checks the on-chain anchor, and reads the settlement transaction.
 
-## What not to default to
+## Offline
 
-- **SP1 / `binding.in_proof`** — optional Tier-2; extra cost and latency.
-- **HMAC shared secret** — treasury/auditor path; public verify uses ES256/JWS.
+Save the public receipt first, then check the file:
 
-## Payer bind algorithm (Base)
+```bash
+curl -sS "https://api.chit402.com/receipt/<id>?format=json" -o receipt.json
+npx -y chit402-verify@0.5.2 receipt.json --offline
+```
 
-For `payment.ref` = `base:0x<txHash>`:
+Offline, the embedded inclusion proof and signed head are checked from the file. The on-chain transfer, the live log head and the on-chain anchor are not checked, and the output says so. Passing a URL with `--offline` exits 2 (`offline_url_input`).
 
-1. Fetch tx receipt on Base (chain id 8453).
-2. Find USDC (`0x833589…`) `Transfer` event.
-3. `from` must equal `caller_binding.payer_wallet`.
-4. Transferred amount ≥ `payment.gross_amount` (atomic).
+Add `--json` to either form for the verdict as JSON.
 
-Solana: `solana:<sig>` — see `docs/VERIFY_ALGORITHM.md` §11.
+## What the public check covers
 
-## Further reading
+- Settled amount, payee, transaction and log position.
+- The payer is not claimed on the public receipt (`payer: not_claimed`).
 
-- `docs/VERIFY_ALGORITHM.md`
-- `packages/verify/README.md`
+## Older receipts
+
+Receipts issued before the public log began on Oct 2, 2026 carry a `log_note` saying no public log entry covers them. The public check reports `NOT_IN_LOG` (exit 1). That means the receipt is outside the public log, not that the payment failed. The payment transaction can still be looked up on Base.
+
+## Issuer key
+
+The CLI trusts the pinned issuer key and issuer history bundled in the package. It does not take a JWKS file.
