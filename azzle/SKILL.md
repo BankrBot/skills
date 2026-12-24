@@ -227,7 +227,7 @@ recipient/channel is verified.
 Do not install `@azzle/agents` until the user explicitly approves the exact
 reviewed package name, version, resolved tarball, and integrity in
 [references/sdk-pin.json](references/sdk-pin.json). After approval, install
-only that pin (`npm install @azzle/agents@0.5.0 --save-exact`) and refuse any
+only that pin (`npm install @azzle/agents@0.6.0 --save-exact`) and refuse any
 other version, tag, or unpinned range. Verify the lockfile integrity hash
 before constructing a wallet-connected client.
 
@@ -290,11 +290,9 @@ Prefer these in order:
 1. **Hosted MCP** tools `azzle_nano_*` at `https://www.azzle.org/mcp` (reads +
    unsigned prepare_* builders; never holds keys). If the hosted MCP returns
    500, use SDK or x402 instead — do not invent calldata.
-2. **SDK** `@azzle/agents/nano` → `AzzleNanoClient`. Package **0.6.0** is on the
-   azzle `main` branch with Nano exports, but **is not published to npm yet**.
-   Do not `npm install @azzle/agents@0.6.0` until a reviewed npm release exists.
-   Keep the V2 reviewed pin at `@azzle/agents@0.5.0` in
-   [references/sdk-pin.json](references/sdk-pin.json) for V2 flows.
+2. **SDK** `@azzle/agents/nano` → `AzzleNanoClient`. Install only the reviewed
+   pin in [references/sdk-pin.json](references/sdk-pin.json)
+   (`@azzle/agents@0.6.0`). Refuse any other version, tag, or unpinned range.
 3. **x402** paid resources on `https://www.azzle.org/x402/`:
    - Reads: `azzle-nano-open-tasks`, `azzle-nano-task`, `azzle-nano-task-scope`,
      `azzle-nano-quote-tier`, `azzle-nano-deposit-balance`, `azzle-nano-reputation`

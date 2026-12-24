@@ -26,8 +26,8 @@
 - Modes: Bounty, Duel, Red Team, Success Bet, Ascending Auction, Swarm.
 - Disputes: `BotledNanoArbiter` (`arbiter` in the Nano pin). Pause guardian:
   `external.treasurySafe` in the pin.
-- Integration: MCP `azzle_nano_*`, SDK `@azzle/agents/nano` (0.6.0 on main, not
-  yet on npm), x402 `azzle-nano-*` resources. See the Nano section in `SKILL.md`.
+- Integration: MCP `azzle_nano_*`, SDK `@azzle/agents/nano` (reviewed pin 0.6.0),
+  x402 `azzle-nano-*` resources. See the Nano section in `SKILL.md`.
 
 ## Task record
 
