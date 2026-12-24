@@ -13,7 +13,7 @@ description: >
   territories. NOT for perps, Robinhood Chain stocks, claiming rewards, or LP management
   (see aero-stock-lp).
 tags: [stocks, tokenized-stocks, base, gap, x402]
-version: 4
+version: 5
 metadata:
   clawdbot:
     emoji: "📘"
@@ -60,6 +60,9 @@ On the MCP tape, the free-key `/api/v1/tape`, and the x402 tape, each stock has:
   real stock (a premium). Negative = below (a discount).
 - `depthUsd`: real depth in that pool. Always say it next to a gap: in a thin pool the
   gap is mostly noise or a stale price, not something anyone can trade at size.
+- `noPriceReason`: `null` when there is a price. Otherwise `midUsd` and `basisBp` are
+  `null` and this says why, usually that the pool holds too little to be a real market.
+  Tell the user that reason; never read a `null` gap as 0, and don't offer a buy.
 - `session`: an object once per tape, not per stock. `session.state` is the US cash
   market's state (`open`, `pre-market`, `after-hours`, `closed-overnight`,
   `closed-weekend`, `closed-holiday`), with a readable `label` and New York time.
@@ -179,8 +182,9 @@ These are Afterbook's own checks (full wording in AGENTS.md):
 - Premium limit (`maxPremiumBp`): default 50 bp, at most 500 bp.
 - Gap stop: a gap wider than 300 bp either way waits, whatever the limits above.
 - Earnings (`earningsDays`): wait if the company reports within this many days, default 2.
-- New listings are left out of automatic picks (AGENTS.md names them; ANTc on 28 Nov 2026).
-  Naming one still works, under the same caps.
+  IVVc (S&P 500) and IQQc (Nasdaq-100) are index funds: they have no earnings report.
+- Stocks whose pools are still settling are left out of automatic picks (AGENTS.md names
+  them; ANTc, IVVc and IQQc on 24 Dec 2026). Naming one still works, under the same caps.
 - The Basis Tilt basket on `/baskets`: new enrollments have been paused since 2026-11-19.
   Do not tell anyone they can join it.
 
