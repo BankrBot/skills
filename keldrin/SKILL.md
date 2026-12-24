@@ -102,9 +102,9 @@ Order of calls, and stop at the first one that answers the question:
    | `amount` | `50000` or less (USDC has 6 decimals, so $0.05) |
    | `payTo` | `0x8AEE621035D93Deb3C0C1177fac252dC2dd501a0` (Bankr's fee router, which pays keldrin's owner at settlement) |
    | `resource` | the URL you called, without its query string |
-   | `maxTimeoutSeconds` | `60` or less |
+   | `maxTimeoutSeconds` | `300` or less (Bankr's router currently offers `120`) |
 
-6. **Sign one EIP-3009 USDC authorization** and send the same URL again with the `PAYMENT-SIGNATURE` header, redirects disabled (`curl --max-redirs 0`, `fetch(url, { redirect: "error" })`). Before sending, keep the authorization's `from` (payer), `nonce` and `validBefore`: they are how an unclear outcome is resolved.
+6. **Sign one EIP-3009 USDC authorization** and send the same URL again with the `PAYMENT-SIGNATURE` header, redirects disabled (`curl --max-redirs 0`, `fetch(url, { redirect: "error" })`). Set `validBefore` no later than the signing time plus `maxTimeoutSeconds`. Before sending, keep the authorization's `from` (payer), `nonce` and `validBefore`: they are how an unclear outcome is resolved.
 
 ### Outcomes
 
@@ -112,7 +112,7 @@ Order of calls, and stop at the first one that answers the question:
 - **keldrin's own error** (`{"error":{"code":"INCOMPLETE",…}}`, `TOKEN_REQUIRED`, `UNKNOWN_ASSET`, `AMBIGUOUS_SYMBOL`): never charged. A snapshot or report is only returned when complete; a failed live read is a free `503 INCOMPLETE`.
 - **Anything else is `unknown`** (a gateway 502/504, an HTML body, a timeout, a reset, a 3xx). Do not re-sign. Resolve it by the authorization you kept:
   1. **Settled** if there is a verified receipt (a `PAYMENT-RESPONSE` with `success: true` whose `transaction` is a confirmed Base transaction), or if Base USDC (`0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913`) emitted `AuthorizationUsed(authorizer, nonce)` for your payer and nonce (topic0 `0x98de503528ee59b575ef0c0a2576a82497bfc029a5685b209e9ec333479b10a5`, topic1 the payer padded to 32 bytes, topic2 the nonce; search from a block before you signed).
-  2. **Not settled** only once `validBefore` has passed by Base block time and a few further blocks still show no `AuthorizationUsed` for that payer and nonce. The authorization can no longer be used, so a new call needs a new consent and a new signature.
+  2. **Not settled** only once `validBefore` has passed by Base block time (at most `maxTimeoutSeconds` after signing: about 2 minutes on Bankr's current terms, 5 at most) and a few further blocks still show no `AuthorizationUsed` for that payer and nonce. The authorization can no longer be used, so a new call needs a new consent and a new signature.
   3. Until one of those, the status stays **unknown**: tell the user, don't pay again, and don't treat a transfer to `payTo` as proof (the router receives everyone's payments).
 - **One signature per call.** Don't let a client library re-sign and resend automatically. A snapshot takes about 2–6 s; use a timeout of at least 30 s.
 
