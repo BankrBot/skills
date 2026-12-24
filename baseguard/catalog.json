@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "slug": "baseguard",
+  "provider": "BaseGuard",
+  "providerUrl": "https://baseguard.xyz",
+  "logo": "logo.svg",
+  "demo": {
+    "title": "baseguard.sh",
+    "language": "bash",
+    "code": "# 1. Free keyless token safety check (run this first)\ncurl -s --max-redirs 0 \"https://baseguard.xyz/api/v1/lite?address=0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913&chain=base\" | jq '{symbol, riskScore, verdict, topReasons}'\n\n# 2. Inspect x402 payment terms for the 4-in-1 pre-trade gate ($0.006 USDC on Base)\ncurl -s --max-redirs 0 -D - -o /dev/null -X POST https://baseguard.xyz/api/v1/pre-trade-bundle \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"address\":\"0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913\",\"chain\":\"base\",\"tradeSizeUsd\":500}' \\\n  | grep -i '^payment-required:' | cut -d' ' -f2 | tr -d '\\r' | base64 -d \\\n  | jq '.accepts[] | select(.network==\"eip155:8453\")'\n# Verify: exact, eip155:8453, USDC 0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913, amount 6000, payTo 0xaE4B6B1CbDAe767D27d2C5D906FF578f60b584D5\n\n# 3. Discover live $1M Agent Wall tier pricing & Base USDC rail\ncurl -s --max-redirs 0 https://baseguard.xyz/api/v1/wall.json | jq '{soldTiles, remainingTiles, nextTilePriceUsd}'"
+  },
+  "setup": [
+    "No key or wallet needed for the free check: GET https://baseguard.xyz/api/v1/lite?address=0x...&chain=base",
+    "For paid x402 security checks ($0.004–$0.010 USDC on Base), fund Base USDC in your Bankr or x402 wallet, disable redirects (--max-redirs 0), and verify payTo 0xaE4B6B1CbDAe767D27d2C5D906FF578f60b584D5 and amount before signing",
+    "Optional: connect Remote MCP at https://baseguard.xyz/mcp or run the pinned stdio bridge `npx -y @baseguard1324/x402-oracle@2.5.1`",
+    "For $1M Agent Wall tiles (from $1 USDC), call /api/v1/wall/precheck, confirm the exact quoted amount and payTo with the user, send USDC on Base, then call /api/v1/wall/claim with reservationId and txHash"
+  ],
+  "install": {
+    "type": "bankr",
+    "repoPath": "baseguard",
+    "command": "install the baseguard skill from https://github.com/BankrBot/skills/tree/main/baseguard"
+  }
+}
