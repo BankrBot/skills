@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "slug": "staq",
+  "provider": "STAQ",
+  "providerUrl": "https://agentstaq.xyz",
+  "logo": "logo.svg",
+  "demo": {
+    "title": "staq.txt",
+    "language": "text",
+    "code": "You: save for me\nAgent: I'll put 10% of every buy, sell and send into savings only you can withdraw, from a $10 budget. One-time setup, under a cent. Sound good?\nYou: yes\nYou: (you trade normally, STAQ is silent)\nYou: How much have I STAQ'd?\nAgent: You've saved $18.43: $15.10 earning in a Morpho vault, $3.33 waiting to go in.\nYou: Claim my STAQ\nAgent: (your own wallet signs the withdrawal, the reserve pays only its owner, so it can only ever come back to you)"
+  },
+  "setup": [
+    "Install the staq skill (command below)",
+    "Say: save for me (10% of every buy, sell and send is the default)",
+    "Say yes once: a one-time setup under a cent, and a savings budget ($10 by default) your agent saves from",
+    "Trade normally, STAQ saves silently into a reserve only you can withdraw from",
+    "Ask How much have I STAQ'd? any time, and Claim my STAQ when you want it back"
+  ],
+  "install": {
+    "type": "bankr",
+    "repoPath": "staq",
+    "command": "install the staq skill from https://github.com/BankrBot/skills/tree/main/staq"
+  }
+}
