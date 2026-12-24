@@ -1,0 +1,76 @@
+{
+  "version": "2.1.0-nano",
+  "chainId": "8453",
+  "market": "nano",
+  "spenders": {
+    "usdc": [
+      "paymentGateway",
+      "modes"
+    ]
+  },
+  "targets": {
+    "paymentGateway": [
+      "deposit(uint256)"
+    ],
+    "taskRegistry": [
+      "postMode(address,uint256,uint64,bytes)",
+      "cancel(uint256)"
+    ],
+    "taskScopeRegistry": [
+      "publish(uint256,string)"
+    ],
+    "depositVault": [
+      "withdraw(uint256,address)"
+    ],
+    "usdc": [
+      "approve(address,uint256)"
+    ],
+    "bounty": [
+      "submit(uint256,bytes32)",
+      "pick(uint256,uint256)",
+      "rejectAll(uint256)",
+      "close(uint256)",
+      "claim(address)"
+    ],
+    "duel": [
+      "join(uint256)",
+      "submit(uint256,bytes32)",
+      "resolve(uint256)",
+      "claim(address)"
+    ],
+    "redTeam": [
+      "claimBuild(uint256)",
+      "submitBuild(uint256,bytes32)",
+      "reportBug(uint256,bytes32)",
+      "resolve(uint256)",
+      "close(uint256)",
+      "claim(address)"
+    ],
+    "successBet": [
+      "claimWork(uint256)",
+      "bet(uint256,bool,uint256)",
+      "submitWork(uint256,bytes32)",
+      "approve(uint256)",
+      "reject(uint256)",
+      "settleBet(uint256,address)",
+      "close(uint256)",
+      "claim(address)"
+    ],
+    "ascendingAuction": [
+      "take(uint256,uint256)",
+      "submit(uint256,bytes32)",
+      "approve(uint256)",
+      "reject(uint256)",
+      "close(uint256)",
+      "claim(address)"
+    ],
+    "swarm": [
+      "contribute(uint256,bytes32)",
+      "accept(uint256,uint256)",
+      "rejectAll(uint256)",
+      "close(uint256)",
+      "claim(address)"
+    ]
+  },
+  "notes": "Nano signing allowlist. Resolve targets from base-8453-nano-pinned.json (paymentGateway, taskRegistry, modes.*, external.usdc). Never copy addresses into prose. Disputes go through arbiter in the pin; pause guardian is external.treasurySafe."
+}
