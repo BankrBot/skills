@@ -1,18 +1,18 @@
 ---
 name: x402-bazaar
 description: |
-  Check a token before you buy it, and get a guarded swap your own wallet signs, via x402 Bazaar (402.com.tr).
-  token-verdict returns SAFE / CAUTION / AVOID for any Base token (honeypot and sell-tax simulation, owner powers,
+  Check a token before you buy it, and get a guarded swap your own wallet signs, via x402 Bazaar (402.com.tr),
+  on Base, Arbitrum and Solana. token-verdict returns SAFE / CAUTION / AVOID for any token on those chains (honeypot and sell-tax simulation, owner powers,
   exit liquidity, deployer history) with the reasons and a max safe size. safe-swap runs the verdict, applies your
   rules (minVerdict, maxTradeUsd, allowlist) and returns a swap transaction that pays out only to your wallet.
   Triggers: "is this token safe", "check 0x... before I buy", "rug check", "honeypot check", "swap safely",
-  "buy X but only if it's safe", any buy of a fresh Base token.
+  "buy X but only if it's safe", any buy of a fresh token on Base, Arbitrum or Solana.
   Payments via x402: USDC on Base (or Solana), no API key or account needed.
 ---
 
 # x402 Bazaar
 
-Pre-trade safety for agents on Base: check the token, then swap with guards.
+Pre-trade safety for agents on Base, Arbitrum and Solana: check the token, then swap with guards.
 
 **Base URL:** `https://402.com.tr`
 **Docs:** `https://402.com.tr/llms.txt` · catalog: `https://402.com.tr/api/catalog`
@@ -24,9 +24,12 @@ Pre-trade safety for agents on Base: check the token, then swap with guards.
 |---|---|---|
 | `GET /api/x402/token-verdict?address=0x…&amountUsd=…` | $0.03 | `verdict` SAFE / CAUTION / AVOID, `confidence`, `headline`, the reasons, `recommendedMaxSizeUsd` |
 | `GET /api/x402/safe-swap?sell=USDC&buy=0x…&amount=10&taker=0x…` | $0.04 | `decision` GO / STOP, every check, and on GO a ready-to-sign `transaction` on Base |
-| `GET /api/x402/sol-safe-swap?sell=USDC&buy=SOL&amount=10&taker=<solana wallet>` | $0.04 | The same on Solana, routed through Jupiter |
+| `GET /api/x402/arb-token-verdict?address=0x…` | $0.03 | The same verdict for an Arbitrum token |
+| `GET /api/x402/arb-safe-swap?sell=USDC&buy=ARB&amount=10&taker=0x…` | $0.04 | The same guarded swap on Arbitrum |
+| `GET /api/x402/sol-token-verdict?mint=<SPL mint>` | $0.03 | The same verdict for a Solana SPL token (mint/freeze authority, Token-2022 extensions, Jupiter sellability) |
+| `GET /api/x402/sol-safe-swap?sell=USDC&buy=SOL&amount=10&taker=<solana wallet>` | $0.04 | The same guarded swap on Solana, routed through Jupiter |
 
-safe-swap options: `minVerdict` (SAFE, CAUTION or UNKNOWN; default CAUTION), `maxTradeUsd`, `allowTokens` (comma-separated allowlist), `maxSlippageBps`, `maxMarketLossPct` (refuse a quote this much worse than independent DexScreener prices).
+safe-swap options (all three chains): `minVerdict` (SAFE, CAUTION or UNKNOWN; default CAUTION), `maxTradeUsd`, `maxSlippageBps`, `allowTokens` (comma-separated allowlist); on Base and Arbitrum also `maxMarketLossPct` (refuse a quote this much worse than independent DexScreener prices).
 
 Free tier: add `&free=1` for one call per service per day without paying (a preview after that).
 
