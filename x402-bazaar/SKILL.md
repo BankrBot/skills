@@ -33,6 +33,18 @@ safe-swap options (all three chains): `minVerdict` (SAFE, CAUTION or UNKNOWN; de
 
 Free tier: add `&free=1` for one call per service per day without paying (a preview after that).
 
+## From Bankr (fastest)
+
+token-verdict is also hosted on Bankr x402 Cloud, so a Bankr wallet pays it natively with `bankr x402 call`. Same verdict, same $0.03, answered by 402.com.tr:
+
+```bash
+# Base (default), Arbitrum or Solana
+bankr x402 call "https://x402.bankr.bot/0xa13ac0cedee89fd26b4b60f0371cae0ed48017bf/token-verdict?address=0x4ed4E862860beD51a9570b96d89aF5E1B0Efefed" --max-payment 0.03
+bankr x402 call "https://x402.bankr.bot/0xa13ac0cedee89fd26b4b60f0371cae0ed48017bf/token-verdict?chain=solana&mint=So11111111111111111111111111111111111111112" --max-payment 0.03
+```
+
+Or ask the agent: "Call the x402 Bazaar token-verdict endpoint on Bankr x402 for 0x4ed4… and tell me the verdict and max safe size." A check that cannot run returns an error and is not charged.
+
 ## How to call (x402)
 
 The x402 client handles the 402: it signs the USDC payment and retries.
@@ -54,7 +66,7 @@ const { data } = await r.json();
 // data.verdict → "SAFE" | "CAUTION" | "AVOID"
 ```
 
-With Bankr, ask the agent to call the endpoint through its x402 wallet (see the demo in catalog.json).
+With Bankr, use the Bankr-hosted URL above, or ask the agent to call the 402.com.tr endpoint through its x402 wallet (see the demo in catalog.json).
 
 ## Practical flow
 
