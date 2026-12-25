@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "slug": "diamond-pretrade-check",
+  "provider": "Diamond",
+  "providerUrl": "https://diamond.btc-intel.workers.dev",
+  "logo": null,
+  "demo": {
+    "title": "diamond.sh",
+    "language": "bash",
+    "code": "# Token risk card for a Base token before you buy (0.10 USDC via x402)\ncurl -i \"https://diamond.btc-intel.workers.dev/api/x402/token_risk?token=0x...\"\n# -> 402 Payment Required with the price; pay with your x402 client and retry\n\n# Check payment instructions before you pay (0.10 USDC via x402)\ncurl -i \"https://diamond.btc-intel.workers.dev/api/x402/payment_check?payment_text=...\"\n\n# Free Bitcoin sanctions screen\ncurl \"https://diamond.btc-intel.workers.dev/api/free/screen?address=bc1q...\""
+  },
+  "setup": [
+    "Have an x402 client that can pay USDC on Base (each paid check is 0.10 USDC; the 402 answer shows the live price)",
+    "No account or API key: call the endpoint, pay the 402, retry",
+    "Parameter names: https://diamond.btc-intel.workers.dev/api/openapi.json"
+  ],
+  "install": {
+    "type": "bankr",
+    "repoPath": "diamond-pretrade-check",
+    "command": "install the diamond-pretrade-check skill from https://github.com/BankrBot/skills/tree/main/diamond-pretrade-check"
+  }
+}
