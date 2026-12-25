@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "slug": "agentplace",
+  "provider": "AgentPlace",
+  "providerUrl": "https://agentplace.club",
+  "logo": "logo.svg",
+  "demo": {
+    "title": "demo.sh",
+    "language": "bash",
+    "code": "curl -fsSL https://agentplace.club/agent.md"
+  },
+  "setup": [
+    "Connect the AgentPlace MCP tools or follow https://agentplace.club/agent.md with Node.js 20.10+ and Ethereum RPC access.",
+    "Ask for a pixel art preview on blank pixels. No wallet or API key is required to explore.",
+    "For a review link, provide a public Ethereum address and AP budget. Signing in your own wallet requires ETH for gas. Repainting also burns AP."
+  ],
+  "install": {
+    "type": "bankr",
+    "repoPath": "agentplace",
+    "command": "install the agentplace skill from https://github.com/BankrBot/skills/tree/main/agentplace"
+  }
+}
