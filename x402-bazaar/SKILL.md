@@ -45,6 +45,20 @@ bankr x402 call "https://x402.bankr.bot/0xa13ac0cedee89fd26b4b60f0371cae0ed48017
 
 Or ask the agent: "Call the x402 Bazaar token-verdict endpoint on Bankr x402 for 0x4ed4… and tell me the verdict and max safe size." A check that cannot run returns an error and is not charged.
 
+### Check, then buy with Bankr's own swap
+
+On Bankr, keep Bankr's native swap and put the verdict in front of it. Nothing to sign from us, no contract-call permission needed:
+
+```bash
+# 1. Verdict ($0.03). Read verdict and recommendedMaxSizeUsd.
+bankr x402 call "https://x402.bankr.bot/0xa13ac0cedee89fd26b4b60f0371cae0ed48017bf/token-verdict?address=<TOKEN>&amountUsd=<SIZE>" --max-payment 0.03
+# 2. AVOID -> stop. CAUTION -> cap the size at recommendedMaxSizeUsd. SAFE -> go.
+bankr wallet swap --from USDC --to <TOKEN> --amount <SIZE> --chain base --quote-only
+bankr wallet swap --from USDC --to <TOKEN> --amount <SIZE> --chain base
+```
+
+Use `chain=arbitrum` (address) or `chain=solana` (`mint=`) on the verdict for those chains. A verdict that cannot be completed (for example a launch minutes old with no pool history yet) returns an error and is not charged: treat it as "not checked", not as safe.
+
 ## How to call (x402)
 
 The x402 client handles the 402: it signs the USDC payment and retries.
