@@ -12,6 +12,7 @@
   "setup": [
     "Have an x402 client that can pay USDC on Base (each paid check is 0.10 USDC; the 402 answer shows the live price)",
     "No account or API key: call the endpoint, pay the 402, retry",
+    "30 free checks a day, shared by all callers: add trial=1 to the query",
     "Parameter names: https://diamond.btc-intel.workers.dev/api/openapi.json"
   ],
   "install": {
