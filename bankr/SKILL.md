@@ -163,6 +163,7 @@ Capabilities without a reference file:
 
 - **Merkl rewards** on Base and Robinhood Chain: the agent can check what the user has earned, claim it (embedded Bankr wallets only), and list live campaigns by APR. For example: `bankr agent "Do I have any Merkl rewards to claim?"`.
 - **Web browsing:** for Bankr Club members, the agent can drive a headless browser from Bankr Console or a Farcaster direct cast. It isn't available over the Agent API (so not from the CLI), in Telegram, or in public posts ([docs](https://docs.bankr.bot/browser/overview)).
+- **Savings** earns interest on USDC on Base and stays spendable: most USDC spends on Base draw on it once the wallet's own USDC runs short. Ask the agent to add, check or withdraw ([docs](https://docs.bankr.bot/features/savings)).
 - **BNKR staking** on Base: stake, claim or unstake by asking the agent or at bankr.bot/stake; unstaking waits out a 48-hour cooldown ([docs](https://docs.bankr.bot/features/staking)).
 - **Webhooks:** `bankr webhooks` deploys endpoints that trigger the agent from external events ([docs](https://docs.bankr.bot/webhooks/overview)).
 - **Questions about Bankr itself:** the agent answers from Bankr's own documentation (official links, channels, how features work) and abstains instead of guessing.
