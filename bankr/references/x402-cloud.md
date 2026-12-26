@@ -119,7 +119,7 @@ bankr x402 call <url> --max-payment 0.50            # your cap in USD (default 1
 
 - **Verification and settlement are Bankr's.** The router verifies the payment, runs the handler, and settles only on a response below 400; if settlement fails, the payer gets a `402` instead of the response. Neither payers nor handlers call a facilitator: the `facilitator` URL in a 402 is informational, and the payout goes to the address on the endpoint's record, not to anything in the request.
 - **Payer wallets:** plain EOAs, deployed smart accounts (ERC-1271) and EIP-7702 delegated wallets such as Bankr's all verify. Counterfactual ERC-6492 signatures from an undeployed account are rejected, so deploy the account first.
-- **Failures:** a reused payment gets `402` with `Payment already used`. A failed verification gets `402` with a machine-readable `reason` such as `permit2_allowance_required` or `insufficient_balance`. More than 60 paid requests a minute from one payer to one endpoint gets `429` with `retry-after`. A paused or deleted endpoint returns `404`.
+- **Failures:** a reused payment gets `402` with `Payment already used`. A failed verification gets `402` with a machine-readable `reason` such as `permit2_allowance_required` or `invalid_exact_evm_insufficient_balance`. More than 60 paid requests a minute from one payer to one endpoint, or 20 in five minutes whose payment hasn't settled, gets `429` with `retry-after` and isn't charged. A paused or deleted endpoint returns `404`.
 
 ## Limits
 
