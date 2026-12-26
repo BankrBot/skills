@@ -62,8 +62,8 @@ and get a yes for:
 - a budget in US dollars for the whole task;
 - for text, the `max_tokens` of each call. On Lebrel's own model a call
   costs at most (prompt tokens x $0.33 + `max_tokens` x $1.32) / 1,000,000.
-  A routed model (below) has its own rates, some over ten times higher: use
-  those;
+  A routed model (below) has its own rates, some over ten times higher and
+  some doubled at peak hours: use those, at their peak rate if they have one;
 - for images, how many images, at $0.009 each;
 - for video, the price of each video (`seconds` x the rate above, five
   seconds of `wan/wan-3.0` is $0.50).
@@ -144,6 +144,11 @@ curl -sS --proto =https "https://attested.lebrel.ai/v1/chat/completions" \
   lab's behaviour. `GET https://attested.lebrel.ai/v1/models` lists them,
   each with its rates in `lebrel.pricing` (millionths of a dollar per million
   tokens). Work out the budget (Rule 2) from those rates, not the table above.
+  If `lebrel.pricing.peak` is present, every rate is multiplied by
+  `multiplier_percent` / 100 inside its `windows_utc` on its `weekdays` (0 is
+  Sunday), except on `holidays_utc`. `deepseek/deepseek-v4-pro` costs double
+  on weekdays from 01:00 to 04:00 and 06:00 to 10:00 UTC. Budget at the peak
+  rate unless the whole task runs outside those windows.
 
 For a character, keep one system message with the persona and resend the
 running conversation on every turn.
@@ -158,15 +163,20 @@ OpenAI image format. The image comes back as base64 WebP in
 KEY=$(uuidgen)
 echo "$KEY" > hound.image-key
 
-curl -sS --proto =https -o hound.json "https://attested.lebrel.ai/v1/images/generations" \
+curl -sS --proto =https --fail-with-body -o hound.json "https://attested.lebrel.ai/v1/images/generations" \
   -H "Authorization: Bearer $LEBREL_API_KEY" \
   -H "Content-Type: application/json" \
   -H "Idempotency-Key: $KEY" \
-  -d '{"model": "lebrel/chroma1-hd", "prompt": "A greyhound in a space suit holding a gold coin, studio photo", "size": "1024x1024"}'
+  -d '{"model": "lebrel/chroma1-hd", "prompt": "A greyhound in a space suit holding a gold coin, studio photo", "size": "1024x1024"}' \
+  || { cat hound.json; exit 1; }
 
-# Save the image only if one came back; otherwise hound.json holds the error
-jq -er '.data[0].b64_json' hound.json | base64 -d > hound.webp
+# Write the image only if one came back
+B64=$(jq -er '.data[0].b64_json' hound.json) && printf '%s' "$B64" | base64 -d > hound.webp \
+  || { echo "no image in hound.json"; exit 1; }
 ```
+
+On a timeout, a dropped connection or a 5xx, send the same request again with
+the key in `hound.image-key`. Any other error is in `hound.json`.
 
 - `size`: `1024x1024`, `1024x1536` (portrait) or `1536x1024` (landscape).
 - `quality`: `hd` (default) or `standard` (quicker, smaller, same price).
@@ -192,27 +202,32 @@ AUTH="Authorization: Bearer $LEBREL_API_KEY"
 IDEM=$(uuidgen)
 echo "$IDEM" > hound.video-key
 
-ID=$(curl -sS --proto =https "$BASE/videos" -H "$AUTH" -H "Content-Type: application/json" \
-  -H "Idempotency-Key: $IDEM" \
+curl -sS --proto =https --fail-with-body -o hound.video.json "$BASE/videos" \
+  -H "$AUTH" -H "Content-Type: application/json" -H "Idempotency-Key: $IDEM" \
   -d '{"model": "wan/wan-3.0", "prompt": "A greyhound sprints across a neon city at night, crowd cheering", "seconds": 5, "aspect_ratio": "16:9"}' \
-  | jq -r '.id // empty')
+  || { cat hound.video.json; exit 1; }
 
 # After a timeout, a dropped connection or a 5xx, send the same request again
 # with the key in hound.video-key, never a new one: same video, charged once.
 
-# 2. Check the ID before using it
-[[ "$ID" =~ ^[A-Za-z0-9_-]{1,128}$ ]] || { echo "no valid video ID"; exit 1; }
+# 2. Read the ID and check it before using it
+ID=$(jq -er '.id' hound.video.json) && [[ "$ID" =~ ^[A-Za-z0-9_-]{1,128}$ ]] \
+  || { echo "no valid video ID"; cat hound.video.json; exit 1; }
 
 # 3. Poll every 5 to 10 seconds until status is completed or failed
-curl -sS --proto =https "$BASE/videos/$ID" -H "$AUTH" | jq '{status, eta_seconds, price_usd, error}'
+curl -sS --proto =https --fail-with-body -o hound.status.json "$BASE/videos/$ID" -H "$AUTH" \
+  && jq '{status, eta_seconds, price_usd, error}' hound.status.json \
+  || cat hound.status.json
 
-# 4. Download the MP4
-curl -sS --proto =https -o hound.mp4 "$BASE/videos/$ID/content" -H "$AUTH"
+# 4. Download the MP4. The key goes only to api.lebrel.ai: a redirect is
+#    not followed with it, and its new location is fetched without the key.
+OUT=$(curl -sS --proto =https --fail-with-body -o hound.mp4 -w '%{http_code} %{redirect_url}' \
+  "$BASE/videos/$ID/content" -H "$AUTH") || { cat hound.mp4; rm -f hound.mp4; exit 1; }
+set -- $OUT
+if [[ "$1" == 3* ]]; then
+  curl -sS --proto =https --fail -o hound.mp4 "$2" || { rm -f hound.mp4; exit 1; }
+fi
 ```
-
-curl does not follow redirects here, so the key is only ever sent to
-`api.lebrel.ai`. If the download answers with a redirect, fetch the new
-location without the `Authorization` header.
 
 - Fields: `model`, `prompt` (what happens and what is heard, up to 20,000
   characters), `seconds` (2 to 30, default 5), `aspect_ratio` (`9:16`, `1:1`
