@@ -18,7 +18,7 @@ Returns `{ feed: [...] }`: three kinds of row.
   - `createdAt` / `publishedAt` (server clock), `publishMark` (market price read at publish, when present)
   - **The grade:** `gradedOutcome` ("WIN" / "LOSS", absent while unresolved) and `gradedR` (the R it paid),
     stamped hourly from public price. Count results from these two fields.
-  - `fillState` on an unresolved call: "WORKING" = the entry hasn't traded yet (no position), "OPEN" = it has.
+  - `fillState` on an unresolved call: "WORKING" = price hasn't reached the entry yet (no position), "OPEN" = it has.
   - `status` mirrors the grade on a published call; use `gradedOutcome`, which is the grade itself.
   - Ignore `actualPnl`, `accountSize` and `positionSize` for any record: the caller types them. `riskReward`
     is caller-written too; the R:R is `(takeProfit1 − entryPrice) / (entryPrice − stopLoss)` from the levels.
@@ -319,9 +319,11 @@ within 6 hours), 202 `pending` (not mined yet, try again), 503 `chain_unreadable
 Simulate first (`eth_call` with the same calldata from the wallet): a call the registry rejects reverts
 there for free.
 
-**How a call is graded.** First touch on public 1h candles: TP1 before the stop = WIN at the R of the
-posted levels; stop first (or both in one hour) = LOSS, −1R. An entry away from the market rests until
-price trades it. A `takeProfit2` on its own is a note; it is NOT graded.
+**How a call is graded.** First touch on public Orderly price bars (1-minute bars for calls posted since
+November 13, 2026; 1-hour bars for earlier calls): TP1 before the stop = WIN at the R of the posted
+levels; stop first (or both in one bar) = LOSS, −1R. An entry away from the market rests until a bar
+reaches it. A bar can move with no trades in it, so this checks price bars, not that a trade printed
+there. A `takeProfit2` on its own is a note; it is NOT graded.
 
 **Split exit (optional).** Declares half closed at TP1 and half at TP2, both on the ORIGINAL stop (no
 move to breakeven). Graded total = 0.5·R1 + 0.5·R2 if the runner reaches TP2, or 0.5·R1 − 0.5 if the
@@ -363,7 +365,7 @@ No key. Returns the wallet's PUBLIC calls that are still open, newest first, plu
 }
 ```
 
-- `state` comes from the hourly grader: **WORKING** = the entry hasn't traded (no position) ·
+- `state` comes from the hourly grader: **WORKING** = price hasn't reached the entry (no position) ·
   **OPEN** = live · **RUNNER** = a split call whose TP1 half closed, runner still open · **UNCHECKED**
   = not stamped yet (posted in the last hour).
 - `live` is the Orderly mark at `markAt`, **not a grade**. Normally ≤20 s old. If Orderly can't be
