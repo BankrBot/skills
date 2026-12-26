@@ -16,7 +16,7 @@ A share's price is the market's implied probability ($0.60 ≈ 60%); a winning s
 ## Placing a Bet
 
 - **Collateral** is Polymarket's pUSD or USDC.e on Polygon — both count, and USDC.e is wrapped automatically. Bankr quotes balances in dollars rather than token names.
-- **Funding**: an explicit bet authorizes the funding it needs, without a separate confirmation. If collateral is short, Bankr swaps or bridges owned native tokens or USD stablecoins from any supported chain into Polygon collateral, verifies arrival, then places the bet. It never borrows, asks before selling any other holding, and respects a named source and your spending limits.
+- **Funding**: an explicit bet authorizes the funding it needs, without a separate confirmation. If collateral is short, Bankr swaps or bridges owned native tokens or USD stablecoins (USDC in Savings included) into Polygon collateral, verifies arrival, then places the bet. It never borrows, asks before selling any other holding, and respects a named source and your spending limits.
 - When spendable collateral is within 10% of the bet, the bet can be placed for the available amount rather than the exact figure — read the confirmed size in the reply.
 - A market that has already resolved is refused: "This market has already resolved, so it can no longer be bet on."
 - Polymarket requires the Bankr wallet — connected (external) wallets can't bet, sell, redeem or sweep.
