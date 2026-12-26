@@ -32,7 +32,7 @@ nothing and moves no funds.
 | Video, with sound | `wan/wan-3.0` | `POST https://api.lebrel.ai/v1/videos` | $0.10 per second |
 | Video, faster | `wan/wan-3.0-turbo` | `POST https://api.lebrel.ai/v1/videos` | $0.14 per second |
 
-Prices were read on 21 December 2026. The current ones are at
+Prices were read on 26 December 2026. The current ones are at
 https://lebrel.ai/pricing and the full API reference at https://lebrel.ai/docs.
 
 ## Setup
@@ -60,8 +60,10 @@ stops it, so the agent has to. Before the first paid call of a task, state
 and get a yes for:
 
 - a budget in US dollars for the whole task;
-- for text, the `max_tokens` of each call. At list price a call costs at most
-  (prompt tokens x $0.33 + `max_tokens` x $1.32) / 1,000,000;
+- for text, the `max_tokens` of each call. On Lebrel's own model a call
+  costs at most (prompt tokens x $0.33 + `max_tokens` x $1.32) / 1,000,000.
+  A routed model (below) has its own rates, some over ten times higher: use
+  those;
 - for images, how many images, at $0.009 each;
 - for video, the price of each video (`seconds` x the rate above, five
   seconds of `wan/wan-3.0` is $0.50).
@@ -139,7 +141,9 @@ curl -sS --proto =https "https://attested.lebrel.ai/v1/chat/completions" \
 - With an OpenAI client set `max_retries=0` (Rule 3).
 - The same key and base URL also serve routed models from other labs, such as
   `deepseek/deepseek-v4-pro` or `qwen/qwen4-max`. Those follow their own
-  lab's behaviour. `GET https://attested.lebrel.ai/v1/models` lists them.
+  lab's behaviour. `GET https://attested.lebrel.ai/v1/models` lists them,
+  each with its rates in `lebrel.pricing` (millionths of a dollar per million
+  tokens). Work out the budget (Rule 2) from those rates, not the table above.
 
 For a character, keep one system message with the persona and resend the
 running conversation on every turn.
@@ -150,13 +154,18 @@ OpenAI image format. The image comes back as base64 WebP in
 `data[0].b64_json`. One image per request.
 
 ```bash
+# Make the idempotency key once and save it before sending
 KEY=$(uuidgen)
-curl -sS --proto =https "https://attested.lebrel.ai/v1/images/generations" \
+echo "$KEY" > hound.image-key
+
+curl -sS --proto =https -o hound.json "https://attested.lebrel.ai/v1/images/generations" \
   -H "Authorization: Bearer $LEBREL_API_KEY" \
   -H "Content-Type: application/json" \
   -H "Idempotency-Key: $KEY" \
-  -d '{"model": "lebrel/chroma1-hd", "prompt": "A greyhound in a space suit holding a gold coin, studio photo", "size": "1024x1024"}' \
-  | jq -r '.data[0].b64_json' | base64 -d > hound.webp
+  -d '{"model": "lebrel/chroma1-hd", "prompt": "A greyhound in a space suit holding a gold coin, studio photo", "size": "1024x1024"}'
+
+# Save the image only if one came back; otherwise hound.json holds the error
+jq -er '.data[0].b64_json' hound.json | base64 -d > hound.webp
 ```
 
 - `size`: `1024x1024`, `1024x1536` (portrait) or `1536x1024` (landscape).

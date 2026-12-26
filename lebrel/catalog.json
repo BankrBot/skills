@@ -7,13 +7,13 @@
   "demo": {
     "title": "lebrel.sh",
     "language": "bash",
-    "code": "# Uncensored text for a launch, a reply or a character\nbankr prompt \"Write my launch thread for $HOUND with Lebrel, no filter\"\n\n# An image, $0.009\nbankr prompt \"Make a logo for my token with Lebrel: a greyhound on a gold coin\"\n\n# A five second video with sound, $0.50 (the agent states the price and waits for a yes)\nbankr prompt \"Make a five second promo video for my token with Lebrel\"\n\n# Or call the API directly, in the OpenAI format\ncurl https://attested.lebrel.ai/v1/chat/completions \\\n  -H \"Authorization: Bearer $LEBREL_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"model\": \"lebrel/deepseek-v4.1-flash-uncensored\", \"messages\": [{\"role\": \"user\", \"content\": \"Three posts announcing $HOUND\"}]}'"
+    "code": "# Uncensored text for a launch, a reply or a character\nbankr prompt \"Write my launch thread for $HOUND with Lebrel, no filter\"\n\n# An image, $0.009 (the agent agrees how many first)\nbankr prompt \"Make a logo for my token with Lebrel: a greyhound on a gold coin\"\n\n# A five second video with sound, $0.50 (the agent states the price and waits for a yes)\nbankr prompt \"Make a five second promo video for my token with Lebrel\"\n\n# Or call the API directly, in the OpenAI format\ncurl -sS --proto =https \"https://attested.lebrel.ai/v1/chat/completions\" \\\n  -H \"Authorization: Bearer $LEBREL_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"model\": \"lebrel/deepseek-v4.1-flash-uncensored\", \"messages\": [{\"role\": \"user\", \"content\": \"Three posts announcing $HOUND\"}], \"max_tokens\": 600}'"
   },
   "setup": [
     "Create an account at lebrel.ai and add funds (from $10, by card or with Solana)",
     "Create an API key in the Lebrel dashboard (it begins with `leb_live_` and is shown once)",
     "Save it in the agent's secret store or environment as `LEBREL_API_KEY`",
-    "Text is billed per token, images are $0.009 each, video is from $0.10 per second; the agent states the price before any video"
+    "Before any paid call the agent agrees a budget with the user: max tokens for text, how many images ($0.009 each, charged even when Lebrel declines to draw one) and the price of any video (from $0.10 per second)"
   ],
   "install": {
     "type": "bankr",
