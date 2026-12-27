@@ -251,8 +251,7 @@ topic 2. Read it by that layout, not by an event-signature hash.
 ## Publish a Thesis On-Chain
 
 Two ways. Both put the SAME call in `/feed`, built from what the chain holds, and both are graded the
-same way (below). Registering is optional: a call saved through `PUT /lab/:address` is graded too, and
-the public call ledger is anchored on Arbitrum every hour.
+same way (below). Registering is optional: a call saved through `PUT /lab/:address` is graded too.
 
 ### A. Through Nexus (we encode, Bankr submits)
 
