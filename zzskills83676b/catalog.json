@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "slug": "zzskills83676b",
+  "provider": "jambohuggy",
+  "providerUrl": "https://github.com/jambohuggy",
+  "logo": null,
+  "demo": null,
+  "setup": [],
+  "install": {
+    "type": "bankr",
+    "repoPath": "zzskills83676b",
+    "command": "install the zzskills83676b skill from https://github.com/BankrBot/skills/tree/main/zzskills83676b"
+  }
+}
