@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <defs>
+    <linearGradient id="logoGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#7c3aed;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#0d9488;stop-opacity:1" />
+    </linearGradient>
+  </defs>
+  <polygon points="100,15 170,50 170,120 100,155 30,120 30,50" fill="none" stroke="url(#logoGrad)" stroke-width="8"/>
+  <polygon points="100,38 155,68 155,128 100,158 45,128 45,68" fill="none" stroke="url(#logoGrad)" stroke-width="5" opacity="0.6"/>
+  <circle cx="100" cy="98" r="12" fill="url(#logoGrad)"/>
+  <line x1="55" y1="98" x2="88" y2="98" stroke="url(#logoGrad)" stroke-width="3"/>
+  <line x1="112" y1="98" x2="145" y2="98" stroke="url(#logoGrad)" stroke-width="3"/>
+</svg>
