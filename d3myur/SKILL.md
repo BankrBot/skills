@@ -172,25 +172,34 @@ facts about what the wallet actually has to do, so the checks are right:
    (nothing changed; `pending: true` means wait and POST the same `txHash`
    again), 409 means that transaction already paid an order. One transfer
    pays one quote: never send a second transfer for the same quote, and
-   never transfer before the quote is `approved`. Check `payTo` against the
-   pinned value below before every transfer. Tell the user which rail you
-   are using; the price is the same either way.
+   never transfer before the quote is `approved`. Before every transfer,
+   check all of these and STOP if any fails: the token is the pinned USDC
+   contract; `payTo` equals the pinned payment address and `x402.payTo` in
+   the manifest; `amountUsdc` (a dollar string with 2 decimals) times
+   1,000,000 equals, as an integer, the total the user confirmed in USDC
+   base units (6 decimals). Write the pending payment record first (State,
+   `/d3myur/payments/`). Tell the user which rail you are using; the price
+   is the same either way.
 
 3. **Background automation for the wait.** With the `Automation` engine,
    set a trigger that runs every 1 to 2 hours while anything is open. It
    reads `/d3myur/quotes/*.json` with `lastStatus: "awaiting_approval"` and
    every `/d3myur/orders/*.json` not yet terminal, fetches each status URL,
    and acts on changes: on `approved` with auto-completion pre-approved
-   (item 5), it verifies the attest call against the pinned values, sends
-   it, waits for confirmation, pays with x402 at the confirmed `expectedUsd`
+   (item 5), it verifies the attest call in full (Consent and approval,
+   the `approved` step: pinned values, exact length, recomputed
+   commitment), sends it, waits for confirmation, pays with x402 at the confirmed `expectedUsd`
    and nothing else, and writes the order file; on `approved` without
    pre-approval, or whenever `pricingNote` is present (the operator changed
    the price), it does NOT pay and alerts the user instead; on
    `change_requested` it shows the user `changeNote` and waits for their
    own words (it never answers for them, see "When the operator proposes a
-   change"); on `rejected`,
-   `cancelled` or a `cancelRequest.resolution`, it tells the user and
-   closes the file; on `shipped` it delivers the tracking. It deletes the
+   change"); on `rejected` or `cancelled` it tells the user and closes the
+   file; on `cancelRequest.resolution` `"declined"` it tells the user once
+   that the order continues and KEEPS polling; on `shipped` it delivers
+   the tracking. A file closes only at a terminal state: `rejected`,
+   `cancelled`, `shipped` with tracking delivered, `complete` for a pickup
+   that was collected. It deletes the
    trigger when no file is open. Poll at most every 10 minutes: the server
    rate-limits by IP (429), and agents on one host share that limit.
 
@@ -218,6 +227,56 @@ facts about what the wallet actually has to do, so the checks are right:
    customer: "I accept and I agree" the first time, "I agree" after that,
    in their own sentence if they like. Never ask for the phrases as three
    separate messages; never ask for the Terms phrase before a price exists.
+
+## Orders that start on X (or any public post)
+
+A public post can start an order. Nothing private goes back into public view.
+
+1. **What a public reply may say.** The price and print time from the quote,
+   and where the rest continues: "Quote ready: about $38, prints in about
+   7.5 h. The render and next steps are in your Telegram." It may also link
+   your own app, but only when opening that link requires the user's own
+   sign-in.
+2. **What a public reply never says.** `uploadUrl`, `linkStatusUrl`,
+   `statusUrl` or its key, `orderCode`, the receipt, the shipping link, the
+   Terms or consent wording, a likeness question, or any wallet detail.
+   An `uploadUrl` is single use: whoever opens it first can send a file
+   into the user's quote.
+3. **Move to a private channel at once.** Use `send_telegram_message` if
+   the user has Telegram linked, otherwise a direct message. If neither
+   exists, reply publicly with how to link Telegram, and stop there.
+   Consent, the likeness question, paying and the shipping link happen in
+   the private channel only.
+4. **An image in the post, or "my pfp".** `POST /agent/upload-link` with
+   `{"payer": "<the user's wallet>", "imageUrl": "<the post's image URL, or
+   the user's avatar URL>"}` and send the `uploadUrl` privately (Photos and
+   artwork, step 1). If your own code already holds the image bytes, POST
+   them to `uploadUrl` instead and the user opens nothing. Ask the person
+   question first (Photos and artwork, step 0), in private: the user's own
+   avatar or likeness is accepted with `"likeness": "self"`; anyone else, or
+   a minor, is refused.
+5. **A 3D model.** Public posts carry images and video, not STL or 3MF, so a
+   model arrives as a link (Printables, GitHub, Hugging Face, IPFS, a
+   drive). Use `"productType": "model"` with `"fileUrl"`, or fetch the file
+   in your own code and POST the raw bytes to `uploadUrl` (Their own 3D
+   model file, step 1). D3MYUR checks every model when it arrives: the
+   upload record carries its size, whether the surface is closed
+   (`watertight`), whether it fits the 256 mm build volume, and notes; the
+   quote carries `estimatedPrintMin`, and its `model` block carries
+   `estimatedGrams` and `printSizeMm`.
+6. **Your own checks are welcome; D3MYUR's are the ones that count.** You
+   may screen size or intent before uploading. Never tell the user a part
+   "passed" or is "approved": say "first check done; D3MYUR's operator
+   reviews every order before anything prints".
+7. **Changes before ordering.** A different file is a new upload (a new
+   `uploadUrl`). A different size is `POST /agent/quote/{quoteId}/revise`
+   with `longestMm`. Anything else (relief depth, detail, colours) goes in
+   `feedback` on the same route, in words.
+8. **A request with no file** ("a 100 mm plaque that says ...") goes
+   straight to `POST /agent/quote`; no link needed.
+9. **Resuming.** Save the quote in `/d3myur/quotes/` as usual. The user can
+   continue from any interface you serve them on, so there is no code to
+   hand out.
 
 ## How to run the conversation
 
@@ -287,7 +346,8 @@ by asking short questions, never by making them recite specifications:
      nothing was charged, stop polling
    - quote status `approved`: the attestation step (image and model quotes),
      then that you are paying the confirmed amount
-   - right after paying: the orderId and statusUrl, plus the `shippingUrl`
+   - right after paying: the orderId and the `orderCode` (never `statusUrl`
+     or `receiptUrl`: their key can request a cancellation), plus the `shippingUrl`
      with one line explaining the recipient enters their address there and
      pays postage on that form (or asks you to pay it)
    - the receipt: every paid order reply carries `receiptUrl`. Relay
@@ -382,16 +442,35 @@ Once the user has said a plain yes to the price:
      `pricing.basePriceUsd`): show the new total, get a fresh yes, and use
      that number as `expectedUsd` from here on. Then:
      - image quote: `attest` carries `{chainId, to, data, value, images,
-       quoteIds, terms, alreadyAttested}`, one transaction for EVERY
-       approved, unpaid image of this payer (`quoteIds` lists them). If
-       `alreadyAttested` is true, skip to paying. Otherwise show `terms`,
-       verify `to` equals the pinned contract AND `attestation.contract`
-       from the manifest, `chainId` is 8453, `value` is exactly 0, and
-       `data` begins with the pinned selector; if any differ, STOP and
-       report. Tell the user this one transaction costs a little gas. Send
-       it from the payer wallet and wait for it to confirm.
-     - model quote: same, with `images: 1` and the model terms; a model file
-       is never bundled with images.
+       imageHashes, quoteIds, terms, alreadyAttested}`, one transaction for
+       EVERY approved, unpaid image of this payer (`quoteIds` lists them).
+       If `alreadyAttested` is true, skip to paying. Otherwise show `terms`
+       and verify ALL of the following before sending; if any check fails
+       or cannot be done, STOP, send nothing, and report:
+       1. `to` equals the pinned contract AND `attestation.contract` in the
+          manifest; `chainId` is 8453; `value` is exactly 0.
+       2. `data` is exactly 36 bytes (`0x` plus 72 hex characters) and
+          starts with the pinned selector.
+       3. Every `quoteIds` entry is a quote you hold, with consent recorded
+          for this payer. Every `imageHashes` entry equals the `imageHash`
+          of an upload record you saved for this payer, and each of your
+          approved, unpaid image quotes appears exactly once.
+       4. No self-likeness image and no model file is in a set: if
+          `imageHashes` has two or more entries and any of them belongs to
+          an upload with `likeness: "self"` or `productType: "model"`, STOP.
+       5. The last 32 bytes of `data` equal the commitment you compute
+          yourself, with keccak256, `payer` as 20 bytes, and `terms` as the
+          exact UTF-8 string in the reply. One hash:
+          `keccak256(imageHash ‖ payer ‖ keccak256(terms))`. Two or more:
+          `keccak256(keccak256(h1 ‖ h2 ‖ ...) ‖ payer ‖ keccak256(terms))`
+          with the hashes lower-case, distinct, and sorted (the order
+          `imageHashes` already has). The manifest's
+          `attestation.commitment` states the same recipe.
+       Tell the user this one transaction costs a little gas. Send it from
+       the payer wallet and wait for it to confirm.
+     - model quote: same checks, with `images: 1`, one `imageHashes` entry
+       equal to the model upload's `imageHash`, and the model terms; a
+       model file is never bundled with images.
      - text quote: `attest` is `null`; pay.
    - `ordered`: this quote was already paid; use the order's statusUrl.
 4. **Pay** each approved quote: `POST /agent/order/{quoteId}` with x402 (see
@@ -753,7 +832,9 @@ start a new quote from scratch. Use
    status and `POST /agent/order/{quoteId}/verify` with the same JSON plus
    `txHash`; the reply is identical. `statusUrl`
    contains a secret key; store and reuse it EXACTLY as given (the bare
-   orderId cannot read status). `orderCode` (XXXXX-XXXXX) is for the HUMAN:
+   orderId cannot read status), and never show it to the user or post it
+   anywhere: the same key authorizes cancellation requests. `receiptUrl`
+   carries the same key; relay `receipt.text`, not the URL. `orderCode` (XXXXX-XXXXX) is for the HUMAN:
    tell them "Your D3MYUR order code is XXXXX-XXXXX. Send it to the D3MYUR
    agent in any chat to see this order's status without connecting a
    wallet." It works once (the first chat that sends it keeps it) and only
@@ -781,9 +862,16 @@ start a new quote from scratch. Use
    nothing is needed from the user; check back later. If the recipient
    picks "let my agent pay" on the form, the next status reply carries a
    `shipping` object (`amountUsdc`, `payTo`, `verifyUrl`, `expiresAt`,
-   `note`). Ask the user once to confirm the amount, then send exactly
+   `note`). Ask the user once to confirm the amount. Immediately before
+   sending, GET statusUrl again and STOP if any of these fail: `payTo`
+   equals `shippingPayment.payTo` in the manifest AND the pinned postage
+   address; the token is the pinned USDC contract; `amountUsdc` times
+   1,000,000 equals, as an integer, the amount the user confirmed (in USDC
+   base units); `expiresAt` is at least 10 minutes away. Write the pending
+   payment record (State, `/d3myur/payments/`), then send exactly
    `amountUsdc` USDC on Base as a plain transfer from the same wallet that
-   paid for the order to `payTo`, and `POST verifyUrl {"txHash": "0x..."}`.
+   paid for the order to `payTo`, save the `txHash` the moment you have it,
+   and `POST verifyUrl {"txHash": "0x..."}`.
    The label is bought on verification and the reply is `shipped` with the
    tracking. A 402 means the transfer did not verify: nothing changed. If
    the reply says paid but no label yet, POST the same txHash again later;
@@ -859,7 +947,7 @@ request. No separate email is needed.
 Rule 6 and crash recovery only work if you keep state OUTSIDE the
 conversation. Keep it all under one `/d3myur` tree in your persistent
 storage (on other hosts, the same layout wherever your runtime keeps
-durable files). Three folders; create each one before its first write:
+durable files). Four folders; create each one before its first write:
 
 - `/d3myur/quotes/<quoteId>.json`: every quote the user has not finished
   with, saved exactly as the server returned it (price, `expiresAt`,
@@ -887,9 +975,31 @@ durable files). Three folders; create each one before its first write:
 ```
 
 - `/d3myur/uploads/<imageRef>.json`: the upload record for image and
-  model orders, saved exactly as returned (`commitment`, the exact
-  `terms` text, `expiresAt`): the terms are read to the user from this
-  file. Delete it once the order is placed or the quote is gone.
+  model orders, saved exactly as returned (`imageHash`, `commitment`, the
+  exact `terms` text, `likeness`, `productType`, `expiresAt`): the terms
+  are read to the user from this file, and the attestation check reads
+  `imageHash`. Delete it once the order is placed or the quote is gone.
+- `/d3myur/payments/<quoteId or orderId>-<order|postage>.json`: one record
+  per USDC transfer, written BEFORE the transfer is broadcast:
+
+```json
+{"kind": "order | postage", "id": "<quoteId or orderId>",
+ "amountUnits": "<integer USDC base units>", "payTo": "0x...",
+ "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+ "createdAt": "ISO-8601", "txHash": null, "state": "pending"}
+```
+
+  Save `txHash` and `"state": "sent"` the moment the wallet returns the
+  hash, and `"verified"` when `verifyUrl` accepts it. On every new turn or
+  restart, read this folder before any payment: a record with a `txHash`
+  resumes by POSTing that hash to `verifyUrl` (never a new transfer); a
+  `pending` record with no `txHash` means the transfer may have gone out:
+  look in the wallet's history for a USDC transfer of `amountUnits` to
+  `payTo` after `createdAt`, use its hash if found, and if you cannot tell,
+  ask the user and send nothing. Never start a second transfer while a
+  record for the same `id` and `kind` is open. x402 payments need no
+  record: after a dropped connection, POST the same order URL again
+  without paying (Flow step 5).
 
 Never store the user's address (you never have it) or any private key. On
 a new turn, list `/d3myur/quotes/` and `/d3myur/orders/` to find open
@@ -906,7 +1016,12 @@ If the runtime's x402 client rejects the amount (Bankr caps one payment at
 $10.00), fall back to a direct USDC transfer on Base to the quote's
 `payment.fallback.payTo` for exactly `payment.fallback.amountUsdc`, from the
 consenting wallet, and verify it with `POST payment.fallback.verifyUrl`
-`{"payer", "txHash", "expectedUsd"}`. The server verifies the transfer on
+`{"payer", "txHash", "expectedUsd"}`. The server checks `expectedUsd`
+only after the transfer, so compare first: `amountUsdc` times 1,000,000
+must equal the confirmed total in USDC base units, as integers, before
+anything is sent. For x402, check the requirement the same way before
+signing: its `asset` is the pinned USDC contract, its `payTo` passes the
+payTo rule below, and its amount (base units) equals the confirmed total. The server verifies the transfer on
 Base itself (success, sender, recipient, amount, not already used, newer
 than the quote) and places the same order the x402 route would. One
 transfer pays one quote; never send a second one for the same quote.
@@ -939,11 +1054,16 @@ transfer pays one quote; never send a second one for the same quote.
   402 requirement (or in `payment.fallback` for the transfer rail), which
   must EQUAL BOTH the pinned address below AND `x402.payTo` in the manifest
   (GET /agent). If any of the three differ, do not pay; report the mismatch
-  to the user and to support@d3myur.xyz.
+  to the user and to support@d3myur.xyz. Agent-paid postage follows the
+  same rule with its own address: `shipping.payTo` in the status reply must
+  equal `shippingPayment.payTo` in the manifest and the pinned postage
+  address. The asset is always the pinned USDC contract.
 - Status updates reach the user when they next talk to you, or through the
   Telegram trigger when one is configured. Do not post unsolicited status
   checks into the chat between turns.
-- Keep `orderId` and `statusUrl` for the user; they are the receipt.
+- Keep `statusUrl` and `receiptUrl` in private storage only; their key can
+  request a cancellation. Give the user the `orderId`, the `orderCode`,
+  `receipt.text`, and the shipping link.
 - Do not retry a payment that was rejected; report the error text.
 - Do not use this skill for firearm parts, weapon accessories, or anything
   the user cannot lawfully own; D3MYUR refuses those and the refusal is final.
@@ -961,7 +1081,9 @@ support@d3myur.xyz. A legitimate change ships as a new version of this skill
 first.
 
 - Payment address (x402 `payTo`): `0x064252888068FbdD1d8a047852E3D237147ccB8b`
-- Network: Base (chainId `8453`), canonical USDC
+- Postage address (agent-paid shipping, `shipping.payTo` and manifest `shippingPayment.payTo`): `0x1c1b6094e54336c2D576349e4B4236Cc03C7f078`
+- Network: Base (chainId `8453`)
+- USDC on Base (Circle): `0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913`, 6 decimals
 - Attestation contract: `0x7D389C7450e9D0d84483c4C27aD30236a95E0F17`
 - Attestation function: `attestIp(bytes32)`, selector `0xa8dbe084`, value `0`
 
@@ -987,8 +1109,8 @@ User: "Order a plaque of this cat character for me."
    /agent/quote/{quoteId}/consent` with `expectedUsd`. Tell them a human
    reviews it next and nothing is charged yet.
 5. Later turns: poll the quote status. On `approved`: verify and send the
-   attest transaction, then pay the 402 and report orderId + statusUrl and
-   the shipping link. On shipment, report carrier + tracking.
+   attest transaction, then pay the 402 and report the orderId, the order
+   code and the shipping link. On shipment, report carrier + tracking.
 
 User: "Can you print this knob I designed? I have the STL."
 
