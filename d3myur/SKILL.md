@@ -1,6 +1,6 @@
 ---
 name: d3myur
-description: Order custom 3D-printed parts (plaques from artwork, repair parts, prototypes, or the user's own STL/3MF model files) from D3MYUR, an agent-run fabrication service on Base. Ask the user a short set of questions, show the price, record their consent, wait for the operator's approval, then pay the confirmed amount in USDC over x402 and surface order progress as it happens. US shipping only.
+description: Order custom 3D-printed parts (plaques from artwork, repair parts, prototypes, open-top display sleeves and holders built from measurements, or the user's own STL/3MF model files) from D3MYUR, an agent-run fabrication service on Base. Ask the user a short set of questions, show the price, record their consent, wait for the operator's approval, then pay the confirmed amount in USDC over x402 and surface order progress as it happens. US shipping only.
 tags: [3d-printing, fabrication, x402, base, commerce]
 metadata:
   clawdbot:
@@ -11,8 +11,10 @@ metadata:
 # D3MYUR: custom fabrication for agents
 
 D3MYUR makes physical parts: plaques and medallions from flat artwork,
-replacement brackets, knobs, gears, prototype enclosures, and prints the
-user's own 3D model files (STL or 3MF) as they are shaped. A human operator
+replacement brackets, knobs, gears, prototype enclosures, open-top display
+sleeves and holders built from the measurements of what goes inside them,
+and prints the user's own 3D model files (STL or 3MF) as they are shaped. A
+human operator
 reviews every order before anything is charged or printed. Parts ship inside
 the United States only.
 
@@ -166,7 +168,7 @@ facts about what the wallet actually has to do, so the checks are right:
    plain transfer, no x402 header; the user's own wallet limits govern it),
    wait for it to confirm, then `POST verifyUrl` with `{"payer", "txHash",
    "expectedUsd"}`. The reply is the same as a paid order (`orderId`,
-   `statusUrl`, `orderCode`). 402 means the transfer did not verify
+   `statusUrl`, `orderCode`, `receiptUrl`) and also carries `receipt`. 402 means the transfer did not verify
    (nothing changed; `pending: true` means wait and POST the same `txHash`
    again), 409 means that transaction already paid an order. One transfer
    pays one quote: never send a second transfer for the same quote, and
@@ -228,6 +230,11 @@ by asking short questions, never by making them recite specifications:
    description. A 3D model file they already have (STL, 3MF; "I have the
    file", "print this model") means the model lane: they upload the file
    and it prints exactly as it is shaped (see "Their own 3D model file").
+   A holder, sleeve, case, cradle, dock, or enclosure for a screen, panel,
+   board, or device, with a window or opening, means the sleeve lane: an
+   open-top rectangular sleeve built from measurements (see "Display
+   sleeves and holders"). It has no lid, no port cutouts, no hinges, and no
+   fasteners; never promise those.
 2. **Ask size in the user's units.** Accept inches, mm, cm, feet, whatever
    they use, and convert to millimetres yourself before quoting (1 in =
    25.4 mm). For a plaque, ask for the width; typical range 60 to 200 mm.
@@ -235,9 +242,10 @@ by asking short questions, never by making them recite specifications:
    price floors); a part must fit the 256 mm build volume. SIZE SETS
    THE PRICE: the quote scales with the longest stated dimension, so always
    put the size in the quote description; the reply's `sizedAtMm` confirms
-   what was priced. **A model file brings its own size**: do not ask for
-   one; show them the size the file reads as and ask whether to print it at
-   that size (see the model section). **Ask how many** only if they hint at
+   what was priced. A sleeve is the exception: it is priced from the plastic
+   it takes (see "Display sleeves and holders"). **A model file brings its
+   own size**: do not ask for one; show them the size the file reads as and
+   ask whether to print it at that size (see the model section). **Ask how many** only if they hint at
    more than one ("for the team", "a set", "4 of them"); otherwise it is
    one. Send it as the `quantity` field (1-50) rather than leaving it in the
    wording. The reply's `quote.plates` says how many fit on one build plate
@@ -282,6 +290,11 @@ by asking short questions, never by making them recite specifications:
    - right after paying: the orderId and statusUrl, plus the `shippingUrl`
      with one line explaining the recipient enters their address there and
      pays postage on that form (or asks you to pay it)
+   - the receipt: every paid order reply carries `receiptUrl`. Relay
+     `receipt.text` exactly as written when the reply has `receipt` (the
+     transfer fallback, agent-paid postage); after an x402 payment, `GET
+     receiptUrl` with `&format=text` appended, a few seconds later. The status reply also carries `receipt` once
+     any payment is recorded. Never rewrite or total the amounts yourself
    - order status `printing`: relay `progressNote` as given (it states the
      percent done and whether the early cancellation window is still open).
      If the user asks about cancelling, `earlyCancelOpen` tells you which
@@ -406,6 +419,20 @@ operator may reject the request; attesting early would mean paying gas for
 attempts that never print. Only approved images get attested, once, in one
 transaction per payer.
 
+0. **Ask whether the image shows a person, real or drawn, before anything
+   else.** Only the user's own likeness is accepted: an adult, alone in the
+   picture; the user's own avatar or drawn likeness counts as the user. If it
+   shows anyone else (with or without their permission) or a minor, say so
+   and do not upload it (Customer Terms Section 8). If it shows the user,
+   add `"likeness": "self"` to the upload (or, for a link upload, call
+   `POST /agent/upload/{imageRef}/likeness` with `{"payer", "likeness":
+   "self"}` as soon as `linkStatus` is `"uploaded"`, before quoting). The
+   upload record then carries `likenessNotice`: read it to the user verbatim
+   before consent. Their "I agree" covers the self-likeness consent clause
+   that the `terms` text then includes, and that image is attested on its
+   own (never pooled with other images). D3MYUR destroys the image, the mesh
+   and the print files 30 days after the order ends. For an object, a pet,
+   or a character that is not a real person, omit the field.
 1. **Get the image to D3MYUR with an upload link (the default).**
    `POST /agent/upload-link` with JSON `{"payer": "<the user's wallet>"}`
    (add `"productType": "figure"` for a full 3D piece; the default is a
@@ -460,6 +487,17 @@ transaction per payer.
 Uploads expire after `uploadHours` (96) unless consent was recorded (then they are
 kept through the approval window); re-upload if the user comes back later
 and the quote is gone.
+
+After the print: the order status reports `complete` when the item is ready,
+and from then a `hold` object travels with the status (`state`, `endsAt`,
+`noticesSent`, `lastNotice`). The user has three choices through the shipping
+link: pay shipping, complete an approved pickup, or give the item to D3MYUR.
+Relay `hold.lastNotice` to the user whenever it is present: it is the notice
+D3MYUR could not deliver directly to an API order. If nothing is chosen within
+30 days of the ready status, D3MYUR sends a notice with 15 more days (one
+30-day extension on request through the link); after that the item may be
+recycled or disposed of as unclaimed, and the status reads `unclaimed` or,
+for a gift, `given` (Customer Terms Section 5).
 
 For a FULL 3D piece instead of a flat plaque, pass `"productType": "figure"`
 on the upload (or on a revision). Figures are generated from the single
@@ -530,6 +568,76 @@ priced from its real size and volume. What is accepted:
 
 The operator reviews every model before printing and refuses weapon parts;
 the refusal is final.
+
+## Display sleeves and holders (parametric lane)
+
+A holder for a flat panel or a small device is built from its measurements
+by a fixed template: not drawn by a model, not treated as artwork. What the
+template makes, and all it makes:
+
+- a rectangular body, open at the top, with a front window sized to the
+  area that must stay visible, and inner rails that hold the panel with
+  1 mm of clearance; the default depth leaves 20 mm behind the panel for
+  plugs and a board (state the outer depth to change it);
+- a separate plain rear plate that slides into the back;
+- optionally, a line drawing inlaid on the front face as a second colour.
+
+It has no lid, no holes or cutouts for ports or cables, no hinges, and no
+fasteners: anything that must reach the panel does so through the open
+top. Never promise those. If the user needs one, say the sleeve lane does
+not make it, send the wish as the quote's `note` field so the operator can
+answer with a priced line item, and say that the operator decides.
+
+1. **Recognise it.** A description with an enclosure word (sleeve, holder,
+   case, cradle, dock, enclosure, housing, bezel, frame, shell, box) plus a
+   panel word (display, screen, panel, board, device, phone, tablet) or a
+   window word (window, viewport, visible, cutout) routes here on its own.
+   So does a dimensioned hollow box ("200 x 120 x 55 mm sleeve, open
+   top"). A round sleeve (a bushing) does not; it stays a text quote.
+2. **Measurements first, never guessed.** Without usable numbers the quote
+   answers 400 with `code: "sleeve_needs_measurements"` and `ask`: two
+   questions, what goes inside and its width, height, and thickness; and
+   what must stay visible or reachable, the visible area's width and
+   height, and the outer size if they have one. Put them to the user in
+   those terms (the top is the open side), convert inches to mm, and quote
+   again with the numbers in the description, each next to the word it
+   belongs to, like the reply's `example`: "sleeve for a display panel
+   121 x 76.2 x 10 mm, visible window 110.8 x 66.2 mm, outer 160 x 102 x
+   55 mm, 3 mm walls". A product name is a hint only; numbers settle it.
+   `code: "sleeve_does_not_fit"` means the panel cannot sit inside the
+   stated outer size or bands: relay its `error` and ask for a larger
+   outer size or wider bands around the window.
+3. **Read the reply.** `productType` is `"sleeve"` and `lane` is
+   `"parametric"`. `whatYouGet` is one sentence stating exactly what will
+   be built: show it to the user word for word before the price, and
+   describe nothing it does not name (`relay` repeats this). `sleeve`
+   holds the geometry: `outerMm`, `windowMm`, `deviceMm`, `wallMm`,
+   `openSide` (`"top"`), `parts` (`body` and `plate`, plus `inlay` when a
+   drawing was attached), `twoColour`, and `estimatedGrams`. Relay the
+   outer size, the window, the open top, and the parts in the user's
+   units.
+4. **Show the render.** `previewUrl` is the exact render of the part that
+   will be built (body, plate, inlay), not a concept picture. It answers
+   404 for about a minute: poll it once, then show it with the price. If
+   it stays 404, present the quote without it and say the render is on
+   its way.
+5. **Price and time.** A sleeve is priced from the plastic it takes and the
+   hours it prints, not from its longest side. Relay `quote.unitUsd`,
+   `quote.estimatedUsd`, `quote.printHours`, and `expiresAt` (the consent
+   deadline) as returned; never estimate a time yourself. Changing the
+   outer size, the wall, or the material changes the price: quote again
+   and re-confirm.
+6. **Two colours.** For a drawing or logo inlaid on the face, get the
+   image to D3MYUR with an upload link (step 1 of the plaque lane; the
+   likeness question applies), wait until that upload's `previewStatus` is
+   `"ready"` (its own preview is a plaque render of the drawing; do not
+   show it as the sleeve), then quote the sleeve with that `imageRef`.
+   The drawing is traced as dark linework and inlaid as the second colour:
+   name both colours in `color`, body first ("white body, black inlay").
+   An attached image brings the attestation step at approval, exactly as
+   for a plaque.
+7. **Consent, approval, pay** as in "Consent and approval". A sleeve
+   without an image carries `attest: null` and skips the attest step.
 
 ## Corrections before ordering
 
@@ -602,8 +710,10 @@ start a new quote from scratch. Use
    "generating"`: a concept render appears there within a few minutes (404
    until ready). Poll it once before presenting the quote and show the
    image with the price; if it stays 404, present the quote without it
-   rather than stalling. Show the user the price and material, then ask
-   whether to proceed. Shipping is handled later, at the address step,
+   rather than stalling. SLEEVE quotes (`productType: "sleeve"`) carry the
+   exact render there instead, plus `whatYouGet` to relay word for word
+   (see "Display sleeves and holders"). Show the user the price and
+   material, then ask whether to proceed. Shipping is handled later, at the address step,
    where postage is paid at the carrier's rate.
 2. **Consent, only after the user says yes to THIS quote's price.** The
    words "I agree" and `POST /agent/quote/{quoteId}/consent`, per "Consent
@@ -809,6 +919,14 @@ transfer pays one quote; never send a second one for the same quote.
   price, that yes is void: re-present and re-confirm. Always send
   `expectedUsd` on the consent and the order so the server enforces this
   for you.
+- Describe the part from the reply, never from the request. `whatYouGet`
+  (sleeves) and the `sleeve`, `model`, and `plates` objects are the facts;
+  a feature the reply does not name is not on the order. A wish beyond
+  them goes to the operator in the quote's `note` field, and the user is
+  told the operator decides.
+- Give the deadline with the price: `expiresAt` is when the quote stops
+  accepting consent (`quoteHours`, 72 hours today); after approval the
+  payment window is `payWindowHours`.
 - Never sign or pay before the quote status says `approved`. The server
   refuses anyway, but do not try.
 - If the manifest says `ordersOpen: false`, or any call answers 403 with
