@@ -2,21 +2,21 @@
 name: x402-bazaar
 description: |
   Check a token before you buy it, and get a guarded swap your own wallet signs, via x402 Bazaar (402.com.tr),
-  on Base, Arbitrum and Solana. token-verdict returns SAFE / CAUTION / AVOID for any token on those chains (honeypot and sell-tax simulation, owner powers,
+  on Base, Ethereum, Arbitrum, Optimism, Solana and 10 more chains. token-verdict returns SAFE / CAUTION / AVOID for any token on those chains (honeypot and sell-tax simulation, owner powers,
   exit liquidity, deployer history) with the reasons and a max safe size. safe-swap runs the verdict, applies your
   rules (minVerdict, maxTradeUsd, allowlist) and returns a swap transaction that pays out only to your wallet.
   Triggers: "is this token safe", "check 0x... before I buy", "rug check", "honeypot check", "swap safely",
-  "buy X but only if it's safe", any buy of a fresh token on Base, Arbitrum or Solana.
+  "buy X but only if it's safe", any buy of a fresh token on Base, Ethereum, Arbitrum or Solana.
   Payments via x402: USDC on Base (or Solana), no API key or account needed.
 ---
 
 # x402 Bazaar
 
-Pre-trade safety for agents on Base, Arbitrum and Solana: check the token, then swap with guards.
+Pre-trade safety for agents on Base, Ethereum, Arbitrum, Solana and 11 more chains: check the token, simulate the bundle (`eth_simulateV1`), then swap with guards.
 
 **Base URL:** `https://402.com.tr`
 **Docs:** `https://402.com.tr/llms.txt` · catalog: `https://402.com.tr/api/catalog`
-**Payment:** x402, USDC on Base mainnet (Solana also accepted), pay-per-call, no account.
+**Payment:** x402 USDC on Base or Solana ($0.03 / $0.04 per call, no account), or zero-gas `x-credit-token` minted from Base x402 or a single Ethereum mainnet USDC/USDT transfer (`/credits/ethereum`, signature-free pre-orders & unused principal refunds supported).
 
 ## Endpoints
 
@@ -24,12 +24,14 @@ Pre-trade safety for agents on Base, Arbitrum and Solana: check the token, then 
 |---|---|---|
 | `GET /api/x402/token-verdict?address=0x…&amountUsd=…` | $0.03 | `verdict` SAFE / CAUTION / AVOID, `confidence`, `headline`, the reasons, `recommendedMaxSizeUsd` |
 | `GET /api/x402/safe-swap?sell=USDC&buy=0x…&amount=10&taker=0x…` | $0.04 | `decision` GO / STOP, every check, and on GO a ready-to-sign `transaction` on Base |
+| `GET /api/x402/eth-token-verdict?address=0x…` | $0.03 | The same verdict for an Ethereum mainnet ERC-20 token |
+| `GET /api/x402/eth-safe-swap?sell=USDC&buy=0x…&amount=50&taker=0x…` | $0.04 | Guarded Ethereum L1 swap (`0x` + `LCX Liberty DEX`, automatic L1 Tether `USDT approve(0)` reset calldata, MEV private-RPC hints & `maxGasPct` guard) |
 | `GET /api/x402/arb-token-verdict?address=0x…` | $0.03 | The same verdict for an Arbitrum token |
 | `GET /api/x402/arb-safe-swap?sell=USDC&buy=ARB&amount=10&taker=0x…` | $0.04 | The same guarded swap on Arbitrum |
 | `GET /api/x402/sol-token-verdict?mint=<SPL mint>` | $0.03 | The same verdict for a Solana SPL token (mint/freeze authority, Token-2022 extensions, Jupiter sellability) |
 | `GET /api/x402/sol-safe-swap?sell=USDC&buy=SOL&amount=10&taker=<solana wallet>` | $0.04 | The same guarded swap on Solana, routed through Jupiter |
 
-safe-swap options (all three chains): `minVerdict` (SAFE, CAUTION or UNKNOWN; default CAUTION), `maxTradeUsd`, `maxSlippageBps`, `allowTokens` (comma-separated allowlist); on Base and Arbitrum also `maxMarketLossPct` (refuse a quote this much worse than independent DexScreener prices).
+safe-swap options: `minVerdict` (`SAFE`, `CAUTION` or `UNKNOWN`; default `CAUTION`), `maxTradeUsd`, `maxSlippageBps`, `maxGasPct` (refuse when network gas exceeds this % of trade USD), `allowTokens` (comma-separated allowlist), and `maxMarketLossPct` on EVM chains. On EVM chains supporting `eth_simulateV1`, `safe-swap` also simulates `[resetApprove(0)?, approve, swap, postBuyTransferProbe]` in one stateful block and returns EIP-5792 atomic `erc5792Batch` calls alongside `transaction`.
 
 Free tier: add `&free=1` for one call per service per day without paying (a preview after that).
 
@@ -96,4 +98,4 @@ With Bankr, use the Bankr-hosted URL above, or ask the agent to call the 402.com
 
 ## Also available
 
-MCP: hosted at `https://402.com.tr/mcp`, or `npx x402-bazaar-mcp`. Framework plugins: `x402-bazaar-agentkit` (npm), `langchain-x402bazaar` and `crewai-x402bazaar` (PyPI).
+MCP: hosted at `https://402.com.tr/mcp` (`/api/mcp`), or `npx x402-bazaar-mcp`. Official packages: `x402-bazaar-verdict`, `x402-bazaar-agentkit`, `plugin-x402-bazaar` (npm), `langchain-x402bazaar` and `crewai-x402bazaar` (PyPI).
