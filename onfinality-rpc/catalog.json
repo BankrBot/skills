@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "slug": "onfinality-rpc",
+  "provider": "OnFinality",
+  "providerUrl": "https://onfinality.io",
+  "logo": "logo.png",
+  "demo": {
+    "title": "check-network.txt",
+    "language": "text",
+    "code": "You: My backend returned 0x14a34 for eth_chainId. Did I connect to Base mainnet?\nBankr: That value is 84532, the chain ID for Base Sepolia. Base mainnet uses 8453 (0x2105). Check your backend RPC URL and verify the chain ID again before comparing balances."
+  },
+  "setup": [
+    "Install the full OnFinality RPC skill from the linked GitHub directory.",
+    "Specify the network, mainnet or testnet, and the data you want to read.",
+    "For live reads, confirm the endpoint and authorize the request. Keep any API key in a server-side secret."
+  ],
+  "install": {
+    "type": "external",
+    "provider": "OnFinality",
+    "command": "install the onfinality-rpc skill from https://github.com/OnFinality-io/agent-plugins/tree/c65ff67a8d3772b47651ab46d5755f2cbda81250/plugins/onfinality-web3/skills/onfinality-rpc",
+    "reference": "https://github.com/OnFinality-io/agent-plugins/tree/c65ff67a8d3772b47651ab46d5755f2cbda81250/plugins/onfinality-web3/skills/onfinality-rpc"
+  }
+}
