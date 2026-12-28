@@ -14,6 +14,15 @@ function display(units, decimals) {
   return digits.slice(0, -decimals) + "." + digits.slice(-decimals);
 }
 
+function checkAvailability(value) {
+  const unusable = ["partial", "degraded", "stale", "expired", "pending", "unavailable", "error"];
+  check(value && value.error == null && value.available !== false &&
+    (value.state === undefined || value.state === "available") &&
+    !unusable.includes(value.freshness) && !unusable.includes(value.status) &&
+    !value.partial && !value.isPartial && !value.stale && !value.degraded && !value.expired &&
+    !value.executable && !value.submitted);
+}
+
 export async function quote(route, input, slippageBps = 50) {
   check(route === "swap" || route === "bridge", "Choose swap or bridge.");
   const swap = route === "swap";
@@ -37,8 +46,11 @@ export async function quote(route, input, slippageBps = 50) {
     body: JSON.stringify({...pair, amount, slippageBps}),
     signal: AbortSignal.timeout(20000)
   });
-  check(response.ok, "Quote unavailable (HTTP " + response.status + ").");
-  const {resource, state, servedAt, data: d} = await response.json();
+  check(response.status === 200, "Quote unavailable (HTTP " + response.status + ").");
+  const envelope = await response.json();
+  checkAvailability(envelope);
+  const {resource, state, servedAt, data: d} = envelope;
+  checkAvailability(d);
   check(state === "available" && d?.submitted === false && d.amount === amount);
   check(Number.isSafeInteger(servedAt) && Math.abs(Date.now() - servedAt) < 30000,
     "Quote response is stale or the clock is incorrect.");
@@ -46,7 +58,8 @@ export async function quote(route, input, slippageBps = 50) {
   const minimumUSDC = display(d.minOut, 6);
   check(BigInt(d.minOut) > 0n && BigInt(d.minOut) <= BigInt(d.outAmount));
   const fee = d.fee;
-  check(Number.isInteger(fee?.bps) && fee.bps >= 0 && fee.bps <= 10000);
+  // Verify the published terms for these two routes. Never deduct the fee again.
+  check(fee?.bps === 40);
   const result = {
     input: input + (swap ? " SOL on Solana" : " USDC on Ethereum"),
     destination: swap ? "Solana" : "Base", expectedUSDC, minimumUSDC,
@@ -56,26 +69,41 @@ export async function quote(route, input, slippageBps = 50) {
   if (swap) {
     check(resource === "agent.solQuote" && d.inputMint === sol && d.outputMint === usdc);
     check(d.slippageBps === slippageBps && d.feeReady === true);
-    check(fee.side === "output" && fee.mint === usdc);
+    const output = BigInt(d.outAmount);
+    check(output < 2n ** 64n && BigInt(d.minOut) >= output * BigInt(10000 - slippageBps) / 10000n);
+    check(fee.side === "output" && fee.mint === usdc && fee.feeBps === fee.bps &&
+      fee.collectionAccountState === "ready" && ["provider", "output-estimate"].includes(fee.amountSource) &&
+      fee.account === "3jxYbKdyyVvnucTBMnUEXGiK6BCJvFHuDUcJx9qUCptA" &&
+      fee.recipient === "Dy1rNjNSqYNtdCj2YqKFLp4uytBXEUW712PGatynn74H");
     result.outputFeeUSDC = display(fee.amount, 6);
+    // Jupiter quotes net output. Allow one base unit of rounding when reconstructing its fee.
+    const difference = BigInt(fee.amount) - output * 40n / 9960n;
+    check(BigInt(fee.amount) > 0n && difference >= -1n && difference <= 1n);
     result.review = origin + "/swap/sol/usdc/";
   } else {
-    check(resource === "agent.bridgeQuote" && d.provider === "debridge" && !d.warning);
+    check(resource === "agent.bridgeQuote" && d.provider === "debridge" &&
+      d.executable === false && (d.warning === null || d.warning === ""));
     check(d.source.chainId === "evm:1" && d.source.address === ethereum && d.source.decimals === 6);
     check(d.destination.chainId === "evm:8453" && d.destination.address === base && d.destination.decimals === 6);
     check(fee.basis === "source-input" && fee.sourceAsset === ethereum && fee.state === "quoted");
+    check(fee.chainId === d.source.chainId && fee.settlementVerified === false &&
+      fee.referralCode === 33127 && fee.recipient?.toLowerCase() === "0x780f073c511c72fd49ead763f75e89a68b3075d9" &&
+      fee.expectedBaseUnits === String(units * 40n / 10000n) && fee.expectedBaseUnits !== "0");
     result.inputFeeUSDC = display(fee.expectedBaseUnits, 6);
     const extra = d.additionalSourceFee;
-    if (extra != null) {
-      check(extra.symbol === "ETH" && extra.decimals === 18);
+    if (extra !== null) {
+      check(extra?.symbol === "ETH" && extra.decimals === 18);
       result.additionalSourceFeeETH = display(extra.amount, 18);
     }
     result.provider = "deBridge";
     result.review = origin + "/bridge/ethereum/usdc/base/usdc/";
   }
-  if (!swap || d.expiresAt != null) {
-    check(Number.isSafeInteger(d.expiresAt) && d.expiresAt > Date.now(), "Missing or expired quote deadline.");
-    result.expiresUTC = new Date(d.expiresAt).toISOString();
+  // An envelope may shorten a quote but cannot replace the bridge provider's deadline.
+  if (!swap) check(d.expiresAt != null, "Missing bridge quote deadline.");
+  const deadlines = [d.expiresAt, envelope.expiresAt].filter(value => value != null);
+  if (deadlines.length) {
+    check(deadlines.every(value => Number.isSafeInteger(value) && value > Date.now()), "Expired or invalid quote deadline.");
+    result.expiresUTC = new Date(Math.min(...deadlines)).toISOString();
   }
   return result;
 }

@@ -32,7 +32,7 @@ Each call sends the fixed asset identities, amount and slippage to the [Bitpont 
 
 - Lead with expected and minimum USDC, the destination network and requested slippage. Label both amounts as estimates.
 - Show the quoted Bitpont fee in USDC and bps, identifying the input or output side. Keep any extra source fee in ETH separate. Do not subtract fees again or assume the quote covers gas.
-- Give the UTC response time and expiry when supplied. If absent, say expiry is unknown. Discard expired estimates. The helper rejects responses that differ from the local clock by 30 seconds or more.
+- Give the UTC response time and the earliest supplied expiry. A bridge needs a provider deadline. If the swap has no deadline, say expiry is unknown. Discard expired estimates. The helper rejects responses that differ from the local clock by 30 seconds or more.
 - Offer the [Solana swap](https://www.bitpont.com/swap/sol/usdc/) or [Ethereum to Base bridge](https://www.bitpont.com/bridge/ethereum/usdc/base/usdc/) page for a fresh review. The page starts a separate quote. No transfer was submitted.
 
-If a request fails, a route is unavailable, or validation fails, give no price. Never silently change the pair, amount or slippage, pay to retry, or reuse an earlier quote.
+If the request or validation fails, give no price. This includes incomplete or stale results, missing bridge cost disclosures, and fees that differ from the reviewed [Bitpont terms](https://www.bitpont.com/fees/). A quoted fee cannot establish collection. Never silently change the pair, amount or slippage, pay to retry, or reuse an earlier quote.
