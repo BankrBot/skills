@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "slug": "carbium",
+  "provider": "Carbium",
+  "providerUrl": "https://carbium.sh",
+  "logo": "logo.svg",
+  "demo": {
+    "title": "carbium-quote.sh",
+    "language": "bash",
+    "code": "# Quote 0.01 SOL to USDC on Solana, no key needed\ncurl -s https://services.carbium.sh -H 'content-type: application/json' \\\n  -d '{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"quote\",\"params\":{\"src_mint\":\"So11111111111111111111111111111111111111112\",\"dst_mint\":\"EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v\",\"amount_in\":\"10000000\",\"slippage_bps\":50}}'\n\n# destAmountOut is what arrives, fee already taken off.\n# Compare it with the quote you have and take whichever returns more."
+  },
+  "setup": [
+    "No key needed for quotes: 30 calls a minute per IP address",
+    "Ask for a quote and compare it with the one your agent already has",
+    "To swap, have a Solana wallet your agent can sign with: Carbium returns an unsigned transaction",
+    "Install `@carbium/sdk` to check the transaction before signing"
+  ],
+  "install": {
+    "type": "bankr",
+    "repoPath": "carbium",
+    "command": "install the carbium skill from https://github.com/BankrBot/skills/tree/main/carbium"
+  }
+}
