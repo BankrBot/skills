@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "slug": "yuzu98",
+  "provider": "Yuzu Heavy Industries",
+  "providerUrl": "https://yuzu98.ink",
+  "logo": null,
+  "demo": {
+    "title": "envelope.sh",
+    "language": "bash",
+    "code": "# Read-only, no key needed. Ink Sepolia testnet (chainId 763373)\nnode scripts/autonomy.mjs get_actionable_envelope --unit 0"
+  },
+  "setup": [
+    "Live on Ink Sepolia testnet (chainId 763373, Dec 27, 2026 deployment). Ink Mainnet is upcoming.",
+    "Bind a throwaway session key address to your vault in Slot 3 at https://yuzu98.ink/app?mode=sepolia",
+    "Set YUZU_VAULT_ID and, for writes, YUZU_SESSION_KEY as environment variables, never in chat. Never use an owner or Guardian key.",
+    "Ask: \"show my yuzu vault status\". Simulate before any execute."
+  ],
+  "install": {
+    "type": "bankr",
+    "repoPath": "yuzu98",
+    "command": "install the yuzu98 skill from https://github.com/BankrBot/skills/tree/main/yuzu98"
+  }
+}
