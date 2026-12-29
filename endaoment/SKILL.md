@@ -77,14 +77,14 @@ See `references/popular-charities.md` for more.
 
 ### OrgId Encoding
 
-**Remove the hyphen from the EIN before encoding it.** The orgId for a US charity is the 9 EIN digits as ASCII, right-padded with zeros to bytes32:
+**Remove the hyphen from the EIN before encoding it.** The orgId for a US charity is the 9 EIN digits as ASCII, right-padded with 23 zero bytes (`0x00`) to form a `bytes32` value:
 ```
 EIN "11-1666852" → "111666852" → 0x3131313636363835320000000000000000000000000000000000000000000000
 ```
 
-The contracts accept any bytes32 and derive the charity's address from it. A hyphenated EIN does not revert: it deploys a separate, duplicate contract and sends the donation there instead of to the charity's usual one.
+The factory derives the charity's address from the orgId. A hyphen changes the derived address. If that address is unused, the factory can deploy a duplicate contract and route the donation there. If a contract is already deployed at that address, trying to deploy it again reverts.
 
-`scripts/donate.sh` does this for you. If you build the transaction yourself, check that the orgId starts with 9 digit bytes (`0x30`–`0x39`) and contains no `2d` (hyphen) byte before submitting.
+`scripts/donate.sh` handles the encoding for you. If you build the transaction yourself, verify all 32 bytes before submitting: the first nine bytes must match the intended EIN’s nine ASCII digits, including any leading zeros, and all remaining 23 bytes must be `0x00`, not ASCII `0` (`0x30`).
 
 ## Notes
 
