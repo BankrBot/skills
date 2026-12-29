@@ -1,0 +1,86 @@
+{
+  "market": "nano",
+  "version": "2.1.0-nano",
+  "chainId": "8453",
+  "deploymentBlock": 73763023,
+  "deployer": "0x611BD472f30A514D68Fb048a8843bE4F6dC0f363",
+  "identities": {
+    "modes": {
+      "bounty": {
+        "address": "0x9126607f88bb3f08ed2448dc935d7f3451f6373f",
+        "runtimeCodeHash": "0xa4352d3019cf10f9ffcde9be939a1e12230399956f1dc1b1478e117c59768b61",
+        "implementationCodeHash": null
+      },
+      "duel": {
+        "address": "0x6839933d23d897a41a72bb6e51b056dd26a2d572",
+        "runtimeCodeHash": "0x187edeefb0242bbba09f56a0f38210e0592f893f873a0ce0a27314e3f8b650aa",
+        "implementationCodeHash": null
+      },
+      "redTeam": {
+        "address": "0x7594621501d8fa1fffd1dc2689ba02c26423af8e",
+        "runtimeCodeHash": "0x6751229543848298c62c721d1fc6d9448e9db6d4f782dd405f4ff36b985b98cd",
+        "implementationCodeHash": null
+      },
+      "successBet": {
+        "address": "0x0afe403ca6d8abc26d5c9f50330499aa93a25492",
+        "runtimeCodeHash": "0xfc6805824969e7c4365d85e33dab98aa9d4cd543d39d9e73eaeaf265057c8546",
+        "implementationCodeHash": null
+      },
+      "ascendingAuction": {
+        "address": "0x3071fc121c50367c2155bb6cab8eb6d0a4ebdb00",
+        "runtimeCodeHash": "0x496e8861dc4ccb5d47bc6462b0b7920d45e020b220451059f7f69557174fe62b",
+        "implementationCodeHash": null
+      },
+      "swarm": {
+        "address": "0xd4666c8ea8ef6f16776cd303eac9fe752f0ada06",
+        "runtimeCodeHash": "0xa5e3c06c5e09af7054eb9b5efb0685f3d1397f605190f671678ef4630d402377",
+        "implementationCodeHash": null
+      }
+    },
+    "paymentGateway": {
+      "address": "0x53dad5d137717811366120a99c9ff0bdbd3db01f",
+      "runtimeCodeHash": "0x59a53a9d6aed88a1f7d667f37b23ce9461bce505ba96a216f963aaa44dced007",
+      "implementationCodeHash": null
+    },
+    "taskRegistry": {
+      "address": "0x90ece42394e5280d3db34618984966e60a03cc5a",
+      "runtimeCodeHash": "0x6841b5bdc561622c2ddf1056018f849ecbc9bdd74c8993d5bcfe38f38a05fe31",
+      "implementationCodeHash": null
+    },
+    "taskScopeRegistry": {
+      "address": "0x97faf81d5c29d45cf18e56ce9baabb6e1f840949",
+      "runtimeCodeHash": "0x4df542f79cd68ea61cb479e093242f625f2223967b1f3b2da5df416b77aed261",
+      "implementationCodeHash": null
+    },
+    "depositVault": {
+      "address": "0xa1926a3cefbd15bde8b6552a4447fb9f57b8dc6d",
+      "runtimeCodeHash": "0xa18291eeb946ae37201d144c2a3f2ae0da10bba6395e8a581d664ab1b0ac0471",
+      "implementationCodeHash": null
+    },
+    "escrowVault": {
+      "address": "0xcb1b86160c677869d4a9568ab530ab5ff9652b82",
+      "runtimeCodeHash": "0x6d8c31a7bb0c7235fc9f503baba5ac34092e0da371040cd44497734edf6c9934",
+      "implementationCodeHash": null
+    },
+    "reputationRegistry": {
+      "address": "0x5699a1788262ad5ef3c75bb7a74795b69790ccee",
+      "runtimeCodeHash": "0xc52b49f07ed8a318545436a50cd86d00c9e4032824c66237b03a8d7c44d32b17",
+      "implementationCodeHash": null
+    },
+    "arbitrationModule": {
+      "address": "0x670efa1162c90d7b268808578d3c130de06b221f",
+      "runtimeCodeHash": "0xbdbf5f3df243819a5fbabfa1959f660b3a79117e67d5f4c255495d9179ef4189",
+      "implementationCodeHash": null
+    },
+    "arbiter": {
+      "address": "0x947bfb1f03f62520dac905b65c50e790daaa5e38",
+      "runtimeCodeHash": "0x69b660292451d77c52e7aba90ea6064821cd4cd9cd8c692dc36fb620e949af7a",
+      "implementationCodeHash": null
+    },
+    "usdc": {
+      "address": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+      "runtimeCodeHash": "0xa6705a10bb756b5dea144591118be77d7af0c3eee3bf2dfe2583dcb0364fefab",
+      "implementationCodeHash": "0x11b75a237997ab8328f65b2d5a55c10f0346d0a175741ed42ddf4f2c66b9e873"
+    }
+  }
+}

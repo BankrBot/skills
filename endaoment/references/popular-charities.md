@@ -2,6 +2,8 @@
 
 Quick reference for well-known 501(c)(3) organizations.
 
+EINs are shown in the usual `XX-XXXXXXX` format. Remove the hyphen before encoding one as an orgId (`scripts/donate.sh` does this for you).
+
 ## Effective Giving
 | Charity | EIN | Focus |
 |---------|-----|-------|

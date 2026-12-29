@@ -5,7 +5,7 @@
 > All endpoints shipped + smoke-tested (2026-06-02). Companion to `bankr-agent-spec.md`.
 
 ## What it is (tell the user)
-"Nexus can run an autonomous trading bot on your account. It hunts funding-rate +
+"Nexus can run an autonomous trading strategy on your account. It hunts funding-rate +
 open-interest edges 24/7 inside hard limits you set. It uses an **order-only key —
 it can trade but never withdraw your funds.** Starts in risk-free PAPER mode; you
 flip it live when you trust it."
