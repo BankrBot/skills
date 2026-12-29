@@ -106,7 +106,7 @@ To attach SL/TP after fill: `POST /set-sl-tp` (see references/trading.md — nev
 
 ## Autonomous Agent
 
-Deploy a bot that trades a funding + OI-divergence confluence signal 24/7 within the
+Deploy a strategy that trades a funding + OI-divergence confluence signal 24/7 within the
 user's risk limits. The key is **order-only — it can trade but NEVER withdraw.**
 Default to **PAPER** (simulated, zero risk). Going **AUTONOMOUS** (live) ALWAYS needs
 explicit user confirmation.
@@ -194,7 +194,7 @@ Reversion Fade** (PRO · fade).
 ⚠️ **Label honestly.** "VALIDATED LEAD" is not "proven"; an experiment is an experiment. Never
 sell a backtest as a guarantee — that honesty IS the brand ("verify, don't trust").
 
-**Don't guess what's winning — READ the live graded record:**
+**Don't guess what's winning — READ the live settled record:**
 - `GET /agents/leaderboard` — top agents ranked by risk-adjusted score from REAL closed trades
   (win rate, net PnL, profit factor, days active). Quote the actual numbers.
 - `GET /agents/standing/:wallet` — one agent's own standing.
