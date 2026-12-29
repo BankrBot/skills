@@ -50,7 +50,7 @@ bankr x402 call "https://zap-usdc-hurdle.fly.dev/v1/usdc-hurdle?pool=0x…" --ma
 bankr x402 call "https://zap-usdc-hurdle.fly.dev/v1/usdc-park?amount_usdc=25000&top=3" --max-payment 0.01
 ```
 
-An initial HTTP `402` is the payment challenge. Require scheme `exact`, network `eip155:8453`, USDC asset `0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913`, and `payTo` `0x03135fFeADDF3E284Cc96F2d5E3AE8CaEcBb8d48`. Amounts in atomic USDC (6 decimals): `20000` ($0.02), `10000` ($0.01), or `30000` ($0.03). If these payment terms change, stop before paying. Never sign a new payment to recover an unknown outcome; re-read the 402 quote or the existing signed request first.
+An initial HTTP `402` is the payment challenge. Require scheme `exact`, network `eip155:8453`, USDC asset `0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913`, and `payTo` `0xaa7aFBDeAB4D33949777d834E201E9D44346c862`. Amounts in atomic USDC (6 decimals): `20000` ($0.02), `10000` ($0.01), or `30000` ($0.03). If these payment terms change, stop before paying. Never sign a new payment to recover an unknown outcome; re-read the 402 quote or the existing signed request first.
 
 ## Free samples
 
