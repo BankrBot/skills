@@ -64,6 +64,7 @@ rule: references/feed-leaderboard.md → "Trader Lab".
 - NEVER construct URLs from relative paths — always use the full URL from the quick reference table.
 - NEVER embed `stopLoss` / `takeProfit` in the `/trade` body — place them via `/set-sl-tp` after fill
 - NEVER store or log the Bankr API key — use it transiently per call, never persist
+- NEVER ask for the Bankr API key without saying what it is: a Wallet & Agent API key can sign and submit for the whole wallet, not only for Nexus, and every flow that needs it (register, deposit, withdraw, settle PnL, thesis register) sends it to the Nexus server (`og.nexustradinglabs.com`). Always recommend a **dedicated, temporary key** created for the action and **revoked right after** at bankr.bot/api-keys — never the user's main key. Only the 30-day trading key is trade-only; the Bankr API key is not.
 - NEVER store, log, echo, or transcribe the session `sig`, a challenge `v2Sig`, or the Lab signature (`labAuth.sig`) — treat them as bearer credentials; keep them in volatile session memory only until they expire, never write them anywhere, never put them in a URL
 - NEVER send the trading session signature as `labAuth` or the reverse — they sign different messages and open different things
 - NEVER save to a Lab (`PUT /lab/:wallet`) from the public `GET /lab/:wallet` view — a save replaces the whole record, so it would delete the user's private calls and notes. Read the full record with `POST /lab/:wallet/read` first; if that read fails, write nothing

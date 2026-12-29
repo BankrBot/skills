@@ -33,7 +33,7 @@ Returns `{ ok: true, amount, accountId, approveTxHash, depositTxHash }`. Funds l
 
 **allowedRecipients blocker:** If the key has `allowedRecipients` set, server returns 403 (the restriction blocks raw tx submission). ⚠️ **Do NOT tell the user to permanently clear `allowedRecipients` on their main key** — that removes a real safety boundary. Instead recommend a **dedicated, temporary Bankr key** (Wallet & Agent API enabled, no `allowedRecipients`) created just for the deposit/withdraw, then **revoked right after** at bankr.bot/api-keys. Use it transiently per call, never persist it.
 
-**When to ask for Bankr API key:** "I need your Bankr API key to submit the deposit. Find it at bankr.bot/api-keys — same key used for trading."
+**When to ask for Bankr API key:** "I need a Bankr API key to submit the deposit, and it is sent to the Nexus server for this call. It can sign for your whole wallet, so create a dedicated, temporary one at bankr.bot/api-keys and revoke it right after."
 
 ### Prepare-only path (returns calldata for manual signing)
 
@@ -89,7 +89,7 @@ POST https://og.nexustradinglabs.com/proxy/bankr-withdraw
 }
 ```
 
-**`bankrApiKey` is MANDATORY.** Omitting it returns 401. Always ask the user for it before withdrawal: "I need your Bankr API key to sign the withdrawal. Find it at bankr.bot/api-keys — Wallet & Agent API must be enabled."
+**`bankrApiKey` is MANDATORY.** Omitting it returns 401. Always ask the user for it before withdrawal: "I need a Bankr API key to sign the withdrawal, and it is sent to the Nexus server for this call. It can sign for your whole wallet, so create a dedicated, temporary one at bankr.bot/api-keys (Wallet & Agent API enabled) and revoke it right after."
 
 **Check the trading key first** (`GET /v2/key/<wallet>`; not `active` → the Registration Flow). With a key on
 record, Bankr signs only the Withdraw itself. Without one, the server still falls back to the retired v1 path

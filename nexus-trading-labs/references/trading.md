@@ -8,7 +8,7 @@ Check any time with `GET https://og.nexustradinglabs.com/v2/key/<wallet>` (publi
 `scope`; never the key).
 
 **Step R1 — Ask for Bankr API key**
-> "Your wallet `<walletAddress>` needs a Nexus trading key (it can trade, it can never withdraw, and it expires in 30 days). I need your Bankr API key to sign its registration — find it at bankr.bot/api-keys (enable 'Wallet & Agent API'). It's used only for this call and never stored."
+> "Your wallet `<walletAddress>` needs a Nexus trading key (it can trade, it can never withdraw, and it expires in 30 days). I need a Bankr API key to sign its registration, and it is sent to the Nexus server for this call. That key can sign for your whole wallet, so create a dedicated, temporary one at bankr.bot/api-keys (enable 'Wallet & Agent API') and revoke it right after. Nexus uses it only for this call and does not store it."
 
 **Step R2 — Register (or renew)**
 ```
@@ -24,7 +24,7 @@ encrypted. Nothing is derived from a signature. Renewing replaces the old key an
 the account afterwards, use the deposit flow (references/deposit-withdraw.md).
 
 If R2 returns EIP-712 blocked error:
-> "Your Bankr API key has 'allowed recipients' restrictions blocking EIP-712 signing. Generate a new key at bankr.bot/api-keys without that restriction."
+> "Your Bankr API key has 'allowed recipients' restrictions blocking EIP-712 signing. Don't clear them on your main key: create a dedicated, temporary key at bankr.bot/api-keys without that restriction, and revoke it right after."
 
 **Step R3 — Retry the original trade immediately.** No user action needed.
 
