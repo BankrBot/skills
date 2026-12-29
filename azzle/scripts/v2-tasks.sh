@@ -38,29 +38,51 @@ case "$COMMAND" in
     ;;
   manifest)
     MARKET="${2:-standard}"
-    if [[ "$MARKET" != "standard" && "$MARKET" != "micro" ]]; then
-      echo "market must be standard or micro (micro must be explicitly selected)" >&2
+    if [[ "$MARKET" != "standard" && "$MARKET" != "micro" && "$MARKET" != "nano" ]]; then
+      echo "market must be standard, micro, or nano (micro and nano must be explicitly selected)" >&2
       exit 2
     fi
     "${INSPECT[@]}" manifest "$MARKET"
     ;;
   verify)
     MARKET="${2:-standard}"
-    if [[ "$MARKET" != "standard" && "$MARKET" != "micro" ]]; then
-      echo "market must be standard or micro (micro must be explicitly selected)" >&2
+    if [[ "$MARKET" != "standard" && "$MARKET" != "micro" && "$MARKET" != "nano" ]]; then
+      echo "market must be standard, micro, or nano (micro and nano must be explicitly selected)" >&2
       exit 2
     fi
     "${INSPECT[@]}" verify "$MARKET"
     ;;
   allow)
-    if [[ -z "${2:-}" || -z "${3:-}" ]]; then
-      echo "usage: v2-tasks.sh allow <target> <calldata>" >&2
+    if [[ "${2:-}" == "nano" ]]; then
+      if [[ -z "${3:-}" || -z "${4:-}" ]]; then
+        echo "usage: v2-tasks.sh allow nano <target> <calldata>" >&2
+        exit 2
+      fi
+      "${INSPECT[@]}" allow-nano "$3" "$4"
+    else
+      if [[ -z "${2:-}" || -z "${3:-}" ]]; then
+        echo "usage: v2-tasks.sh allow <target> <calldata>" >&2
+        exit 2
+      fi
+      "${INSPECT[@]}" allow "$2" "$3"
+    fi
+    ;;
+  nano-approve)
+    if [[ -z "${2:-}" || -z "${3:-}" || -z "${4:-}" ]]; then
+      echo "usage: v2-tasks.sh nano-approve <spender> <amountUsd6> <calldata>" >&2
       exit 2
     fi
-    "${INSPECT[@]}" allow "$2" "$3"
+    "${INSPECT[@]}" nano-approve "$2" "$3" "$4"
+    ;;
+  x402)
+    if [[ -z "${2:-}" || -z "${3:-}" ]]; then
+      echo "usage: v2-tasks.sh x402 <endpoint> <payment-required>" >&2
+      exit 2
+    fi
+    "${INSPECT[@]}" x402 "$2" "$3"
     ;;
   *)
-    echo "usage: v2-tasks.sh open [standard|micro] [limit] | task <v2:standard:N|v2:micro:N> | scope <v2:standard:N|v2:micro:N> | manifest [standard|micro] | verify [standard|micro] | allow <target> <calldata>" >&2
+    echo "usage: v2-tasks.sh open [standard|micro] [limit] | task <v2:standard:N|v2:micro:N> | scope <v2:standard:N|v2:micro:N> | manifest [standard|micro|nano] | verify [standard|micro|nano] | allow <target> <calldata> | allow nano <target> <calldata> | nano-approve <spender> <amountUsd6> <calldata> | x402 <endpoint> <payment-required>" >&2
     exit 2
     ;;
 esac

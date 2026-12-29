@@ -28,6 +28,8 @@ Example: Donate $5 USDC to GiveDirectly:
 ./scripts/donate.sh 27-1661997 5
 ```
 
+The script accepts EINs with or without the hyphen. The contracts do not treat them the same: see [OrgId Encoding](#orgid-encoding) before calling them directly.
+
 ## How It Works
 
 The donate script uses Bankr's arbitrary transaction feature to:
@@ -74,10 +76,15 @@ See `references/popular-charities.md` for more.
 - `deployOrgAndDonate(bytes32,uint256)`: `0xdb9e30cc`
 
 ### OrgId Encoding
-The EIN (e.g., "11-1666852") is encoded as bytes32:
+
+**Remove the hyphen from the EIN before encoding it.** The orgId for a US charity is the 9 EIN digits as ASCII, right-padded with 23 zero bytes (`0x00`) to form a `bytes32` value:
 ```
-"11-1666852" → 0x31312d3136363638353200000000000000000000000000000000000000000000
+EIN "11-1666852" → "111666852" → 0x3131313636363835320000000000000000000000000000000000000000000000
 ```
+
+The factory derives the charity's address from the orgId. A hyphen changes the derived address. If that address is unused, the factory can deploy a duplicate contract and route the donation there. If a contract is already deployed at that address, trying to deploy it again reverts.
+
+`scripts/donate.sh` handles the encoding for you. If you build the transaction yourself, verify all 32 bytes before submitting: the first nine bytes must match the intended EIN’s nine ASCII digits, including any leading zeros, and all remaining 23 bytes must be `0x00`, not ASCII `0` (`0x30`).
 
 ## Notes
 
