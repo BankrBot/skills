@@ -8,20 +8,20 @@ GET https://og.nexustradinglabs.com/feed
 
 Returns `{ feed: [...] }`: three kinds of row.
 
-- **Resolution rows (`resolution: true`)** announce a graded call ("BTC SHORT stopped out, −1R"). No levels:
+- **Resolution rows (`resolution: true`)** announce a settled call ("BTC SHORT stopped out, −1R"). No levels:
   `kind`, `wallet`, `thesisId`, `symbol`, `direction`, `outcome`, `r`, `message`, `createdAt`.
 - **Agent rows (`agent: true`, name "Nexus Agent")** are the autonomous agent's own trades. They are not
-  calls, aren't graded and never count toward a caller's record.
+  calls, aren't settled and never count toward a caller's record.
 - **Call rows** (everything else) = the public calls:
   - `id`, `wallet`, `displayName`, `pfp`, `symbol`, `direction` ("LONG"/"SHORT")
   - `entryPrice`, `stopLoss`, `takeProfit1`, `takeProfit2`, `notes`
   - Exit fields, each absent unless the caller declared it: `exitPlan` (`"SPLIT_50"` or `"SPLIT_50_BE"`),
     `timeStopH` (hours until the call closes on time), `fillWithinH` (hours an unfilled entry stays valid)
   - `createdAt` / `publishedAt` (server clock), `publishMark` (market price read at publish, when present)
-  - **The grade:** `gradedOutcome` ("WIN" / "LOSS", absent while unresolved) and `gradedR` (the R it paid),
+  - **The settlement:** `gradedOutcome` ("WIN" / "LOSS", absent while unresolved) and `gradedR` (the R it paid),
     stamped hourly from public price. Count results from these two fields.
   - `fillState` on an unresolved call: "WORKING" = price hasn't reached the entry yet (no position), "OPEN" = it has.
-  - `status` mirrors the grade on a published call; use `gradedOutcome`, which is the grade itself.
+  - `status` mirrors the settlement on a published call; use `gradedOutcome`, which is the settlement itself.
   - Ignore `actualPnl`, `accountSize` and `positionSize` for any record: the caller types them. `riskReward`
     is caller-written too; the R:R is `(takeProfit1 − entryPrice) / (entryPrice − stopLoss)` from the levels.
 
@@ -110,7 +110,7 @@ leave out, and ignores edits to them.) So every save is read → change → writ
 
 ---
 
-## The Graded Caller Board
+## The Settled Caller Board
 
 The caller board is computed by Nexus's grader, not by the agent. Read it; don't rebuild it.
 
@@ -119,56 +119,56 @@ GET https://og.nexustradinglabs.com/theses/leaderboard
 ```
 
 Returns `{ leaderboard, emerging, criteria }`:
-- `leaderboard`: callers with **5+ graded calls AND a positive average R**, top 25, already in rank order.
-  Each entry: `rank`, `wallet`, `displayName`, `calls` (graded calls), `hitRate` (%), `avgR`, `totalR`,
+- `leaderboard`: callers with **5+ settled calls AND a positive average R**, top 25, already in rank order.
+  Each entry: `rank`, `wallet`, `displayName`, `calls` (settled calls), `hitRate` (%), `avgR`, `totalR`,
   `score`, `expectancy` (`{ expectancy, profitFactor, … }` in R), `meritRank`, plus `discipline`,
   `calibration`, `regimeEdge`, `contrarian`, `rSeries`.
-- `emerging`: callers with 1–4 graded calls. Each: `wallet`, `calls`, `hitRate`, `avgR`, `totalR`,
+- `emerging`: callers with 1–4 settled calls. Each: `wallet`, `calls`, `hitRate`, `avgR`, `totalR`,
   `callsToQualify`, `displayName`, `pfp` (up to 15). **Unranked**: list them as emerging, never number them.
 - `criteria`: `{ minCalls, grading, discipline, regime }`. `criteria.grading` explains, in plain text, how
-  every call is graded. Quote it when a user asks how ranking works.
+  every call is settled. Quote it when a user asks how ranking works.
 
 **Order = the array order (`rank`).** `score` is sample-adjusted expectancy in R, not hit rate. Don't
 re-sort by hit rate or anything else.
 
-**An empty `leaderboard` is a real answer**, not an outage: nobody currently clears 5 graded calls with a
+**An empty `leaderboard` is a real answer**, not an outage: nobody currently clears 5 settled calls with a
 positive average R. Say "No verified callers yet." (the app's own label for the empty board), then offer
 `emerging` if it has rows. Never fill the gap with a ranking of your own.
 
-**`meritRank`** is earned from the graded record only. `null` = unranked, so show nothing. Never invent
+**`meritRank`** is earned from the settled record only. `null` = unranked, so show nothing. Never invent
 a tier.
 
 | Rank | Needs |
 |---|---|
-| ▪ Signal | 5+ graded calls, average R above zero |
-| ◆ Sharp | 15+ graded calls, 50%+ hit rate, average R ≥ 0.5 |
-| ✦ Apex | 30+ graded calls, 55%+ hit rate, average R ≥ 1.0 |
+| ▪ Signal | 5+ settled calls, average R above zero |
+| ◆ Sharp | 15+ settled calls, 50%+ hit rate, average R ≥ 0.5 |
+| ✦ Apex | 30+ settled calls, 55%+ hit rate, average R ≥ 1.0 |
 
-### One trader's graded record
+### One trader's settled record
 
 ```
 GET https://og.nexustradinglabs.com/theses/process/:wallet
 ```
 
 `{ wallet, calls, hitRate, avgR, totalR, meritRank, expectancy, calibration, contrarian, regime,
-regimeEdges, discipline }` for any wallet, ranked or not: every graded public call, the same record
-the board ranks on. `calls: 0` (with `note`) = no graded call yet. Say "no graded calls yet", not
+regimeEdges, discipline }` for any wallet, ranked or not: every settled public call, the same record
+the board ranks on. `calls: 0` (with `note`) = no settled call yet. Say "no settled calls yet", not
 "0% win rate".
 
 ### How to state a record
 
-- **A hit rate never goes out alone.** Always pair it with the average R and the graded call count:
-  "28 graded calls · 36% hit · +0.05R avg". A 36% hit rate can be profitable and a 70% one can lose.
-- Under 5 graded calls, give the count and say it's too few to rank on.
-- Say "graded from public price", never "verified": these are numbers from Nexus's API (SKILL.md safety
-  rules). The grade is recomputable from public candles; `criteria.grading` says how.
+- **A hit rate never goes out alone.** Always pair it with the average R and the settled call count:
+  "28 settled calls · 36% hit · +0.05R avg". A 36% hit rate can be profitable and a 70% one can lose.
+- Under 5 settled calls, give the count and say it's too few to rank on.
+- Say "settled from public price", never "verified": these are numbers from Nexus's API (SKILL.md safety
+  rules). The settlement is recomputable from public candles; `criteria.grading` says how.
 
 ### Retired: Rep Score
 
 Earlier versions of this guide had agents compute a "Rep Score" from the feed (hit rate plus a bonus
-for the R:R the caller *planned*). It isn't graded: it rewards wide planned targets that never hit, and
+for the R:R the caller *planned*). It isn't settled: it rewards wide planned targets that never hit, and
 it read self-set statuses. Nexus removed it from the app on 2026-10-16. **Don't compute it.** When a user
-asks for a Rep Score, answer with the graded record above.
+asks for a Rep Score, answer with the settled record above.
 
 ---
 
@@ -190,7 +190,7 @@ getThesis(uint256 thesisId) → ThesisData
 Price encoding: `Math.round(price * 1e6)` — e.g. BTC at $65,432.10 → `65432100000` (contract uses 6 decimal scaling, NOT 8)
 
 `getTraderStats` counts the outcomes callers report themselves through `closeThesis`. It is not the
-grade: never rank on it or quote it as a record. The graded record is `/theses/process/:wallet`.
+settlement: never rank on it or quote it as a record. The settled record is `/theses/process/:wallet`.
 
 Registering emits ONE event from the registry with the thesis id as topic 1 and the trader (`msg.sender`) as
 topic 2. Read it by that layout, not by an event-signature hash.
@@ -201,7 +201,7 @@ topic 2. Read it by that layout, not by an event-signature hash.
 
 > ⚠️ **Copying is NOT auto-trading.** This flow saves a *thesis* (a plan) to the user's lab — it does **not** place an order. NEVER chain a copied thesis straight into `/trade`/`/agent` without an explicit user confirmation for that specific position.
 >
-> **On reputation signals:** the graded caller board (`/theses/leaderboard`) grades outcomes **objectively against public Orderly price** (first-touch TP-vs-SL on public OHLC, recomputable by anyone), not self-reported PnL. That's the strongest signal here. Even so, treat ANY single number (a merit rank, a board position, a graded record) as a **cross-check only, never the sole automated gate** before risking capital: a record can still be gamed by wash trading or coordinated publishing. `getTraderStats()` is self-reported and not a signal at all. Always require operator sign-off before opening a position derived from a third party's call.
+> **On reputation signals:** the settled caller board (`/theses/leaderboard`) settles outcomes **objectively against public Orderly price** (first-touch TP-vs-SL on public OHLC, recomputable by anyone), not self-reported PnL. That's the strongest signal here. Even so, treat ANY single number (a merit rank, a board position, a settled record) as a **cross-check only, never the sole automated gate** before risking capital: a record can still be gamed by wash trading or coordinated publishing. `getTraderStats()` is self-reported and not a signal at all. Always require operator sign-off before opening a position derived from a third party's call.
 
 1. `GET https://og.nexustradinglabs.com/feed` → find the call by trader / symbol / direction (a call
    row, not a `resolution` or `agent` row)
@@ -216,9 +216,9 @@ topic 2. Read it by that layout, not by an event-signature hash.
    - `symbol`, `direction`, `entryPrice`, `stopLoss`, `takeProfit1`, `takeProfit2` from the source.
    - Every exit field the source has, with the exact same value: `exitPlan` (`"SPLIT_50"` or
      `"SPLIT_50_BE"`), `timeStopH`, `fillWithinH`. Leave out any the source doesn't have; never add,
-     change or convert one. A copy that drops one is graded as a different trade:
-     - `exitPlan`: without it, only TP1 is graded. Entry 100, stop 90, TP1 120, TP2 140, price hits TP1
-       and then the stop: a `"SPLIT_50"` source grades +0.5R, a copy without `exitPlan` +2R.
+     change or convert one. A copy that drops one is settled as a different trade:
+     - `exitPlan`: without it, only TP1 is settled. Entry 100, stop 90, TP1 120, TP2 140, price hits TP1
+       and then the stop: a `"SPLIT_50"` source settles +0.5R, a copy without `exitPlan` +2R.
        `"SPLIT_50_BE"` moves the second half's stop to the entry at TP1, then trails it; `takeProfit2` is
        optional with it.
      - `timeStopH`: the source closes at that many hours if neither target nor stop was hit. A copy without
@@ -250,8 +250,8 @@ topic 2. Read it by that layout, not by an event-signature hash.
 
 ## Publish a Thesis On-Chain
 
-Two ways. Both put the SAME call in `/feed`, built from what the chain holds, and both are graded the
-same way (below). Registering is optional: a call saved through `PUT /lab/:address` is graded too.
+Two ways. Both put the SAME call in `/feed`, built from what the chain holds, and both are settled the
+same way (below). Registering is optional: a call saved through `PUT /lab/:address` is settled too.
 
 ### A. Through Nexus (we encode, Bankr submits)
 
@@ -328,14 +328,14 @@ within 6 hours), 202 `pending` (not mined yet, try again), 503 `chain_unreadable
 Simulate first (`eth_call` with the same calldata from the wallet): a call the registry rejects reverts
 there for free.
 
-**How a call is graded.** First touch on public Orderly price bars (1-minute bars for calls posted since
+**How a call is settled.** First touch on public Orderly price bars (1-minute bars for calls posted since
 November 13, 2026; 1-hour bars for earlier calls): TP1 before the stop = WIN at the R of the posted
 levels; stop first (or both in one bar) = LOSS, −1R. An entry away from the market rests until a bar
 reaches it. A bar can move with no trades in it, so this checks price bars, not that a trade printed
-there. A `takeProfit2` on its own is a note; it is NOT graded.
+there. A `takeProfit2` on its own is a note; it is NOT settled.
 
 **Split exit (optional).** Declares half closed at TP1 and half at TP2, both on the ORIGINAL stop (no
-move to breakeven). Graded total = 0.5·R1 + 0.5·R2 if the runner reaches TP2, or 0.5·R1 − 0.5 if the
+move to breakeven). Settled total = 0.5·R1 + 0.5·R2 if the runner reaches TP2, or 0.5·R1 − 0.5 if the
 runner is stopped (WIN when the total is above zero); the call stays PENDING until the runner closes.
 Requires `takeProfit2` beyond `takeProfit1`. It is declared ON-CHAIN, as `#SPLIT_50` in the registered
 notes: route A adds it when you pass `"exitPlan": "SPLIT_50"`; with route B put it in `notes` yourself.
@@ -350,7 +350,7 @@ declares it with the field `exitPlan: "SPLIT_50"` at first publish.
 GET https://og.nexustradinglabs.com/theses/status/:wallet
 ```
 
-No key. Returns the wallet's PUBLIC calls that are still open, newest first, plus the last 10 graded:
+No key. Returns the wallet's PUBLIC calls that are still open, newest first, plus the last 10 settled:
 
 ```
 {
@@ -377,17 +377,17 @@ No key. Returns the wallet's PUBLIC calls that are still open, newest first, plu
 - `state` comes from the hourly grader: **WORKING** = price hasn't reached the entry (no position) ·
   **OPEN** = live · **RUNNER** = a split call whose TP1 half closed, runner still open · **UNCHECKED**
   = not stamped yet (posted in the last hour).
-- `live` is the Orderly mark at `markAt`, **not a grade**. Normally ≤20 s old. If Orderly can't be
+- `live` is the Orderly mark at `markAt`, **not a settlement**. Normally ≤20 s old. If Orderly can't be
   read, the last read is reused for up to 2 minutes with `marksStale: true`; past that there are no
   marks (`marksAvailable: false`, every `live` is `null`). Check `markAgeSec` before acting on a distance. `levels.*.pct` = how far each
   level is from the mark, signed; `levels.*.r` = that distance in units of the call's risk. `moveR` (open
-  calls) = the position's move in R. A mark through the entry is a fill only once the hourly grade says so.
-- Poll it every few minutes to rotate: a call leaves `calls` when it's graded and appears in `recent`.
+  calls) = the position's move in R. A mark through the entry is a fill only once the hourly settlement says so.
+- Poll it every few minutes to rotate: a call leaves `calls` when it's settled and appears in `recent`.
 
 **Alerts.** The owner gets a notification when a resting order fills (`call_fill`), when a split call's
-TP1 half closes (`call_tp1`) and when a call is graded (`call_resolved`). They land in
+TP1 half closes (`call_tp1`) and when a call is settled (`call_resolved`). They land in
 the wallet's notification list (`POST /notifications/:wallet`, signed, below), on phones with Nexus alerts on, and in Telegram if
-linked. All of them come from the hourly grading pass, so expect up to an hour's delay; for anything
+linked. All of them come from the hourly settlement pass, so expect up to an hour's delay; for anything
 faster, poll `/theses/status`.
 
 ---
@@ -405,7 +405,7 @@ signature (`labAuth`, see "Trader Lab") in the JSON body, never in the URL. `GET
 returns nothing (401 `sign_to_read`). An unsigned or wrongly signed read answers 401 `sign_to_read`;
 an unsigned mark-read or delete answers 401 `sign_to_save` and changes nothing.
 
-Nexus writes notifications itself (graded calls, fills, copies, replies). An agent can't send one.
+Nexus writes notifications itself (settled calls, fills, copies, replies). An agent can't send one.
 Unread rows have no `readAt`: filter them yourself.
 
 ---
@@ -444,17 +444,17 @@ Returns `{ wallets: string[], fromCache: bool }` — all wallets that have ever 
 
 **"Show me the top 5 callers"** (or "…by Rep Score")
 → GET https://og.nexustradinglabs.com/theses/leaderboard → first 5 of `leaderboard`, in order → for each: name or
-short wallet, `meritRank`, "N graded calls · H% hit · ±R avg". Empty `leaderboard` → "No verified callers yet
-(5 graded calls with a positive average R needed)", then list `emerging`. Rep Score is retired: say so in one line.
+short wallet, `meritRank`, "N settled calls · H% hit · ±R avg". Empty `leaderboard` → "No verified callers yet
+(5 settled calls with a positive average R needed)", then list `emerging`. Rep Score is retired: say so in one line.
 
 **"Who has the highest win rate?"**
-→ GET https://og.nexustradinglabs.com/theses/leaderboard → answer from the graded entries, each with its average R
+→ GET https://og.nexustradinglabs.com/theses/leaderboard → answer from the settled entries, each with its average R
 and call count beside the hit rate, and say the board is ordered by expectancy, not hit rate. Never rank callers
 from `/feed` statuses.
 
 **"What's 0xabc…'s record?"**
-→ GET https://og.nexustradinglabs.com/theses/process/0xabc… → "N graded calls · H% hit · ±R avg", plus `meritRank`
-if not null. `calls: 0` → "no graded calls yet".
+→ GET https://og.nexustradinglabs.com/theses/process/0xabc… → "N settled calls · H% hit · ±R avg", plus `meritRank`
+if not null. `calls: 0` → "no settled calls yet".
 
 **"Copy the #1 trader's latest active BTC thesis with 2% of my $10k stack"**
 → GET /theses/leaderboard → top entry's wallet (empty board → say so, stop) → find its PERP_BTC_USDC call in /feed
