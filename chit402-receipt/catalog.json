@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "slug": "chit402-receipt",
+  "provider": "Chit402",
+  "providerUrl": "https://www.chit402.com",
+  "logo": "logo.svg",
+  "demo": {
+    "title": "chit402-receipt-flow.sh",
+    "language": "bash",
+    "code": "# 1) Read the 402 terms (no payment yet, no redirects)\ncurl -sS --max-redirs 0 -D - -o /dev/null -X POST https://api.chit402.com/v1/chat/completions \\\n  -H 'Content-Type: application/json' \\\n  -d '{\"model\":\"xfuel/auto\",\"messages\":[{\"role\":\"user\",\"content\":\"Say hi in five words.\"}]}' \\\n  | grep -i '^payment-required:' | cut -d' ' -f2 | tr -d '\\r' | base64 -d \\\n  | jq '.accepts[] | select(.network == \"eip155:8453\") | {scheme, network, asset, amount, payTo}'\n# check: exact, eip155:8453, USDC 0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913,\n#        payTo 0x23f713411c30BBd9A989c9cbC22EB0b55F7f7334, amount \"2000\" ($0.002) and within your caps\n\n# 2) With the user's go-ahead, the Bankr wallet signs once and resends with PAYMENT-SIGNATURE (--max-redirs 0)\n# 3) Read verify_url from the 200 response: x-xfuel-verify-url or body.xfuel.verify_url\n\n# 4) Check the receipt with the pinned verifier (exit 0 = VERIFIED_PUBLIC)\nnpx -y chit402-verify@0.5.2 https://api.chit402.com/receipt/<id>\n\n# 5) Or offline, from a saved copy of the public receipt\ncurl -sS \"https://api.chit402.com/receipt/<id>?format=json\" -o receipt.json\nnpx -y chit402-verify@0.5.2 receipt.json --offline"
+  },
+  "setup": [
+    "No API key needed for the public door, POST https://api.chit402.com/v1/chat/completions",
+    "Fund the Bankr agent wallet with USDC on Base",
+    "Set spend caps before paying: CHIT_MAX_USD_PER_CALL (default 0.10) and CHIT_MAX_USD_SESSION (default 1.00)",
+    "Before signing, check the Base terms: exact, eip155:8453, USDC, payTo 0x23f713411c30BBd9A989c9cbC22EB0b55F7f7334, amount within caps; no redirects",
+    "Check any receipt with the pinned verifier: npx -y chit402-verify@0.5.2 <verify_url> (add --offline for a saved receipt.json)",
+    "Weekly book for the owner: https://www.chit402.com/book"
+  ],
+  "install": {
+    "type": "bankr",
+    "repoPath": "chit402-receipt",
+    "command": "install the chit402-receipt skill from https://github.com/BankrBot/skills/tree/main/chit402-receipt"
+  }
+}
