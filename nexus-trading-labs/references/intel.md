@@ -114,16 +114,17 @@ Never call it arbitrage.
 GET /intel/table
 ```
 
-A large reply (100 KB+): filter it in code and print only what was asked. Use `rows` (the most-held plain markets,
-largest open interest first) and `venue` (markets listed only under a venue name, traded by their full `symbol`).
-Ignore `hero` and `inspect`. `leftOut` = how many thinner markets aren't in either list.
+A large reply (100 KB+): filter it in code and print only what was asked. The markets are split over three lists: `rows`
+(the most-held plain markets, largest open interest first), `venue` (markets listed only under a venue name) and `others`
+(the thinner rest; `leftOut` is how many). **Rank across all three** for anything market-wide. Ignore `hero` and `inspect`.
+Where a row has a `symbol` (`PERP_SPY_USDC_mythos`), print and trade it by that full `symbol`, never the bare coin.
 
-Per row: `coin`, `price`, `change24hPct`, `oiUsd`, `volUsd` (24h, USD), `funding8hPct`, `fundingPeriodH`.
+Per row: `coin`, `symbol` (venue listings only), `price`, `change24hPct`, `oiUsd`, `volUsd` (24h, USD), `funding8hPct`, `fundingPeriodH`.
 
 `funding8hPct` is scaled to 8h so rows compare. **To print a market's real payment, turn it back into its own period:**
 
 ```javascript
-const { rows, unread, builtAt } = await (await fetch("https://og.nexustradinglabs.com/intel/table")).json()
+const { rows, venue, others, unread, builtAt } = await (await fetch("https://og.nexustradinglabs.com/intel/table")).json()
 const funding = (r) => {
   if (r.funding8hPct == null || !r.fundingPeriodH) return "funding unread"
   const each = (r.funding8hPct * r.fundingPeriodH) / 8
@@ -131,7 +132,8 @@ const funding = (r) => {
   return `${who} ${Math.abs(each).toFixed(4)}% every ${r.fundingPeriodH}h`
 }
 const top = rows.slice(0, 5)
-const highest = rows.filter(r => r.funding8hPct != null)
+const name = (r) => r.symbol ?? r.coin
+const highest = [...rows, ...venue, ...others].filter(r => r.funding8hPct != null)
   .sort((a, b) => Math.abs(b.funding8hPct) - Math.abs(a.funding8hPct)).slice(0, 3)
 ```
 
@@ -143,8 +145,9 @@ BTC · $49,195 · +0.5% · OI $10.8M · longs pay 0.0099% every 8h
 ETH · $1,576.70 · +1.2% · OI $2.2M · longs pay 0.0057% every 8h
 
 LARGEST FUNDING RATES
-S · shorts pay 0.0433% every 4h
-ZEC · shorts pay 0.0155% every 8h
+ORDER · shorts pay 0.0604% every 4h
+MON · shorts pay 0.0464% every 4h
+PERP_SKHYNIX_USDC_mythos · shorts pay 0.0506% every 8h
 
 Open interest and volume are Nexus's own order book (Orderly), not the whole market.
 ```

@@ -32,7 +32,27 @@ Returns `{ at, coin, items, sources, unread }`. Per item:
 
 **"What's happening in the market?"** → the 5 to 8 newest, grouped by `category`.
 
-**"Any news on ETH?"** → `?coin=ETH`. Empty → "No story in the last 48h names ETH."
+**"Any news on ETH?"** → `?coin=ETH`. If `items` is empty, check `unread` before you answer:
+
+| `items: []` and | Say |
+|---|---|
+| `unread` is empty: every source was read | "No story in the last 48h names ETH." |
+| some sources unread | "No matching stories in the sources I could read. CoinDesk was unavailable." |
+| every source unread, or the request failed | "The news feed couldn't be read just now." |
+
+```javascript
+const newsUrl = "https://og.nexustradinglabs.com/intel/news?coin="
+const emptyNews = ({ sources, unread }, coin) => {
+  if (!sources?.length || !unread || unread.length >= sources.length) return "The news feed couldn't be read just now."
+  if (!unread.length) return `No story in the last 48h names ${coin}.`
+  const names = unread.length > 1 ? `${unread.slice(0, -1).join(", ")} and ${unread.at(-1)} were` : `${unread[0]} was`
+  return `No matching stories in the sources I could read. ${names} unavailable.`
+}
+const coinNews = async (coin) => {
+  const d = await fetch(newsUrl + coin).then(r => r.ok ? r.json() : {}).catch(() => ({}))
+  return d.items?.length ? d.items : emptyNews(d, coin)
+}
+```
 
 **"This morning" / "today" / "past few days"** → filter `publishedAt` to 6h / 24h / 48h. The feed keeps 48h: say so if
 they ask for more.
