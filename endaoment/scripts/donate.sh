@@ -38,6 +38,11 @@ AMOUNT_HEX=$(printf '%064x' "$AMOUNT_WEI")
 # Encode EIN as bytes32 (remove hyphens/spaces, digits only)
 # IMPORTANT: Endaoment uses EIN WITHOUT hyphens (e.g., "111666852" not "11-1666852")
 EIN_CLEAN=$(echo "$EIN" | tr -d ' -')
+# The factory accepts any bytes32, so a malformed EIN would deploy a wrong contract instead of reverting
+if [[ ! "$EIN_CLEAN" =~ ^[0-9]{9}$ ]]; then
+  echo "❌ Invalid EIN: $EIN (expected 9 digits, e.g. 11-1666852 or 111666852)" >&2
+  exit 1
+fi
 EIN_HEX=$(echo -n "$EIN_CLEAN" | xxd -p)
 ORG_ID="${EIN_HEX}$(printf '%0*d' $((64 - ${#EIN_HEX})) 0)"
 
