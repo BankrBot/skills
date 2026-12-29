@@ -16,7 +16,8 @@ test("preserve exact units and reject unusable bridge results", async t => {
   let change = () => {};
   t.mock.method(globalThis, "fetch", async (url, opts) => {
     assert.equal(url, "https://www.bitpont.com/api/v1/agent/bridge/quote");
-    const {amount, from, to} = JSON.parse(opts.body);
+    const {amount, from, to, slippageBps} = JSON.parse(opts.body);
+    assert.equal(slippageBps, 50);
     assert.equal(amount, "9007199254740993");
     const data = {
       amount, submitted: false, provider: "debridge", expiresAt: Date.now() + 20000,
@@ -39,7 +40,12 @@ test("preserve exact units and reject unusable bridge results", async t => {
   assert.equal(clean.additionalSourceFeeETH, undefined);
   change = d => d.additionalSourceFee = {amount: "1000000000000000", symbol: "ETH", decimals: 18};
   assert.equal((await read()).additionalSourceFeeETH, "0.001000000000000000");
-  for (change of [d => d.destination.chainId = "evm:10", d => d.submitted = true,
+  change = d => d.slippageBps = 50;
+  assert.equal((await read()).requestedSlippageBps, 50);
+  for (change of [d => d.slippageBps = 100, d => d.slippageBps = "50",
+    d => d.outAmount = String(2n ** 256n),
+    d => d.additionalSourceFee = {amount: String(2n ** 256n), symbol: "ETH", decimals: 18},
+    d => d.destination.chainId = "evm:10", d => d.submitted = true,
     d => d.expiresAt = Date.now() - 1, d => d.minOut = "0", d => d.minOut = d.amount,
     d => d.fee.expectedBaseUnits = "36028797018962", d => d.fee.bps = 0,
     d => d.fee.recipient = d.source.address, d => d.fee.chainId = "evm:8453",
@@ -93,6 +99,7 @@ test("show a swap's output fee separately and reject stale or mismatched estimat
     d => d.fee.recipient = d.inputMint, d => d.fee.collectionAccountState = "missing",
     (d, e) => e.servedAt -= 40000, (d, e) => e.state = "partial",
     (d, e) => e.partial = true, (d, e) => e.freshness = "stale", d => d.degraded = true,
+    d => d.success = false, (d, e) => e.ok = false,
     (d, e) => e.error = {code: "unavailable"}, d => d.expiresAt = Date.now() - 1]) {
     await assert.rejects(read());
   }

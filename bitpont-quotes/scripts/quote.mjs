@@ -10,6 +10,7 @@ function check(ok, message = "Unrecognized quote. No estimate available.") {
 
 function display(units, decimals) {
   check(typeof units === "string" && /^[0-9]{1,78}$/.test(units));
+  check(BigInt(units) < 2n ** 256n);
   const digits = units.padStart(decimals + 1, "0");
   return digits.slice(0, -decimals) + "." + digits.slice(-decimals);
 }
@@ -17,6 +18,7 @@ function display(units, decimals) {
 function checkAvailability(value) {
   const unusable = ["partial", "degraded", "stale", "expired", "pending", "unavailable", "error"];
   check(value && value.error == null && value.available !== false &&
+    value.ok !== false && value.success !== false &&
     (value.state === undefined || value.state === "available") &&
     !unusable.includes(value.freshness) && !unusable.includes(value.status) &&
     !value.partial && !value.isPartial && !value.stale && !value.degraded && !value.expired &&
@@ -83,6 +85,8 @@ export async function quote(route, input, slippageBps = 50) {
   } else {
     check(resource === "agent.bridgeQuote" && d.provider === "debridge" &&
       d.executable === false && (d.warning === null || d.warning === ""));
+    // A provider can omit the echo, but a conflicting tolerance invalidates the preview.
+    check(d.slippageBps === undefined || d.slippageBps === slippageBps);
     check(d.source.chainId === "evm:1" && d.source.address === ethereum && d.source.decimals === 6);
     check(d.destination.chainId === "evm:8453" && d.destination.address === base && d.destination.decimals === 6);
     check(fee.basis === "source-input" && fee.sourceAsset === ethereum && fee.state === "quoted");
