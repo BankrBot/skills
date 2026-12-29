@@ -1,0 +1,26 @@
+{
+  "version": "2.1.0-nano",
+  "chainId": "8453",
+  "x402Version": 2,
+  "scheme": "exact",
+  "network": "eip155:8453",
+  "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+  "payTo": "0x185eaa3565a5e16403ae6883a55424bf05818a37",
+  "resourceOrigin": "https://www.azzle.org/x402/",
+  "maxTimeoutSeconds": 60,
+  "maxRetries": 1,
+  "sessionSpendCapUsd6": "1000000",
+  "endpoints": {
+    "azzle-nano-open-tasks": { "maxAmountUsd6": "10000", "methods": ["GET"] },
+    "azzle-nano-task": { "maxAmountUsd6": "10000", "methods": ["GET"] },
+    "azzle-nano-task-scope": { "maxAmountUsd6": "10000", "methods": ["GET"] },
+    "azzle-nano-quote-tier": { "maxAmountUsd6": "10000", "methods": ["GET"] },
+    "azzle-nano-deposit-balance": { "maxAmountUsd6": "10000", "methods": ["GET"] },
+    "azzle-nano-reputation": { "maxAmountUsd6": "50000", "methods": ["GET"] },
+    "azzle-nano-deposit-usdc": { "maxAmountUsd6": "100000", "methods": ["GET", "POST"] },
+    "azzle-nano-post-task": { "maxAmountUsd6": "150000", "methods": ["GET", "POST"] },
+    "azzle-nano-submit": { "maxAmountUsd6": "100000", "methods": ["GET", "POST"] },
+    "azzle-nano-settle": { "maxAmountUsd6": "100000", "methods": ["GET", "POST"] }
+  },
+  "notes": "Reviewed Nano x402 payment terms. Load asset and payTo from this pin. Confirm each payment unless an explicit user-defined capped autopay policy is already in force. Reject redirects or challenges that change network, token, payee, amount, or resource. Bound retries and total session spend."
+}
