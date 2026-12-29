@@ -2,6 +2,8 @@
 
 Bankr Skills equip builders with plug-and-play tools to build more powerful agents.
 
+English | [简体中文](README.zh-CN.md)
+
 ## Install
 
 ```
