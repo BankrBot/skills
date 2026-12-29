@@ -72,8 +72,8 @@ for users who don't want to fade a strong trend. Set via config, e.g.
 
 ## Strategy presets (one-line deploys)
 
-> The strategies on Nexus's public /proof page are not these presets. To start one of those by its name, on Paper or as a Dry
-> run, use references/strategy-start.md.
+> The strategies on Nexus's public /proof page are not these presets. To start one of those by its name (Paper or Dry run by
+> call; Assisted or Live through the /proof copy sheet), use references/strategy-start.md.
 
 Curated configs the user can name directly. Apply the preset's `config` on
 `activate`/`mode`, keeping the user's chosen mode (default PAPER — presets do NOT set

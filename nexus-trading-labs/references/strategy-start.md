@@ -1,17 +1,29 @@
-# Start a Strategy by Name (Paper or Dry Run)
+# Start a Strategy by Name (Paper, Dry Run, Assisted, or Live)
 
-Switch the user's agent onto one of Nexus's own strategies with one call. No settings to fill in, no trading key, no real
-orders. Base URL: `https://og.nexustradinglabs.com`.
+Switch the user's agent onto one of Nexus's own strategies by its name. Base URL: `https://og.nexustradinglabs.com`.
+Paper and Dry run start with one call, no trading key, no real orders. Assisted and Live are open too (below), through the
+app's copy sheet and the live-agent gates, never through this start call.
 
-| | Paper | Dry run |
-|---|---|---|
-| What it does | makes simulated trades and keeps a record of them | runs a live agent's checks on real prices and the real order book, then stops before sending |
-| Real orders | never | never |
-| Record | yes: closed trades, after fees and funding | none: a log of what it would have done |
-| Good for | seeing how the strategy does | seeing what would stop or allow a real trade |
+| | Paper | Dry run | Assisted | Live |
+|---|---|---|---|---|
+| What it does | makes simulated trades and keeps a record of them | runs a live agent's checks on real prices and the real order book, then stops before sending | real money: signals only, it opens nothing new and manages what is open; the user places each order | real money: the agent opens and manages trades itself |
+| Real orders | never | never | only the user's own | yes, the agent's |
+| Record | yes: closed trades, after fees and funding | none: a log of what it would have done | the settled record | the settled record |
+| Good for | seeing how the strategy does | seeing what would stop or allow a real trade | staying in control of every entry | hands-off, inside set limits |
 
-**This can't go live.** These strategies run on Paper and Dry run only. If the user asks for live, say so and offer one of the
-two. Never quietly start Paper in place of a live request, and never rebuild the strategy by hand to get around it.
+**Assisted and Live are open for the /proof strategies** (the registered reads and Basis fade), through the copy sheet on
+/proof or Tweak in Nexus into Auto. The start-by-name call below takes Paper and Dry run only, by design: it has no way to
+say live, and asking it for live is refused, never turned into Paper. For Assisted or Live, walk the user through the copy
+sheet, or use the live-agent path in SKILL.md ("Live activation gate"): registered trading key, caps, kill switch, and an
+explicit user "GO LIVE" confirmation for Live. Never arm Live on your own initiative, and never rebuild the strategy by hand
+to get around a refusal.
+
+Still Paper and Dry run only, refused live: the OI divergence 4h strategy, Level reclaim, the wide stop, and fixed-risk
+sizing. Name them plainly if the user asks; offer Paper or Dry run for those.
+
+**Daily loss limit:** the app's go-live box scales the default to the account, so a small account can go live. A preset or
+API config that sends an explicit $1,000 limit needs about $1,050 free on Orderly and is refused (409) below that: lower
+the limit with the user instead of retrying the same number.
 
 ---
 
@@ -63,7 +75,7 @@ Stop at 1.2× the 4h ATR (that is 1R). It closes at 1.5R. Closed after 168h at t
 |---|---|
 | `unknown_strategy` 404, `which_strategy` 400, `strategy_required` 400 | offer names from `options` and ask. Never pick for the user |
 | `strategy_stopped` 409 | that strategy no longer runs: offer another from `options` |
-| `paper_and_dry_only` 409 | live isn't enabled for it: offer Paper or Dry run |
+| `paper_and_dry_only` 409 | this call takes Paper or Dry run only. For Assisted or Live use the /proof copy sheet or the live-agent path; for the four holdouts above, offer Paper or Dry run |
 | `agent_is_live` 409 | their agent is trading real money. Never stop it yourself to make room: ask |
 | `trade_open` 409 | the agent holds a trade: try again once it closes |
 | `coin_not_offered` 400 | offer the coins in `coins` |
@@ -83,7 +95,7 @@ No answer at all → read `GET /agent/<walletAddress>` before you send it again:
 GET /agent/<walletAddress>        // public, no signature
 ```
 
-- `config.mode`: `PAPER` or `dry_run`. Print "Paper" or "Dry run", never the raw word. `config.read` = the strategy's id
+- `config.mode`: `PAPER`, `dry_run`, `ASSISTED`, or `AUTONOMOUS`. Print "Paper", "Dry run", "Assisted", or "Live", never the raw word. `config.read` = the strategy's id
   (missing on the two Basis fade setups and on an agent with the user's own settings).
 - `state.active`: on or off. `state.stopping` = switching off.
 - `state.current_position`: its open simulated trade (`symbol`, `direction`, `entry_price`, `pnl_percent`), or `null`.
@@ -117,5 +129,6 @@ margin. Say this if the user asks whether live would do the same.
 - **Another size or other coins:** call `/start` again with everything the user wants, not only the change: what you leave out goes
   back to the strategy's own. If `coin_not_offered` names a delisted coin the user never picked, leave it out and send again.
 - **Stop:** `DELETE /agent/<walletAddress>` with `{ session }`. Print `message`. A Paper or Dry run agent opens nothing new, lets
-  an open simulated trade reach its own exit, then switches off.
-- **Stop now:** `POST /agent/<walletAddress>/kill` with `{ session }`: closes the open simulated trade and switches off.
+  an open simulated trade reach its own exit, then switches off. On Assisted or Live, warn first: stopping leaves an open
+  real position unmanaged, offer KILL.
+- **Stop now:** `POST /agent/<walletAddress>/kill` with `{ session }`: closes the open trade and switches off.
