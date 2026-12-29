@@ -1,9 +1,8 @@
 # AZZLE V2 onboarding for Bankr agents
 
-Use this checklist before the first write in a session. For Azzle Nano (USDC),
-also load `references/base-8453-nano-pinned.json` and
-`references/nano-signing-allowlist.json`, require task ids `v2:nano:N`, and
-check live `paymentGateway.intakePaused()` before any USDC deposit.
+Use this checklist before the first write in a session. If the user asked for
+Azzle Nano (USDC), skip the V2 factory/finalization branch and follow
+**Nano onboarding** below. Nano task ids are only `v2:nano:N`.
 
 ## 1. Detect the wallet and network
 
@@ -203,6 +202,37 @@ evidence. Wait for a mined successful receipt and verify the dispute event and
 `DISPUTED` transition. Apply the same decode, receipt, event, and state gates
 to `claim`, `cancel`, and `expire`; do not begin a follow-up action until the
 prior transition is verified.
+
+## Nano onboarding
+
+Use this branch only when the user explicitly asked for Azzle Nano. Do not
+require V2 `version == "2.0.0"`, `factory`, `bundleHash`, or `finalizedTx`.
+
+1. Detect the Bankr wallet and require Base `8453`.
+2. Load:
+   - `references/base-8453-nano-pinned.json`
+   - `references/base-8453-nano-identities.json`
+   - `references/nano-signing-allowlist.json`
+   - `references/x402-nano-payments.json`
+3. Require pin `version == "2.1.0-nano"`, `market == "nano"`, `chainId == "8453"`,
+   and the reviewed `deploymentBlock` and `deployer`.
+4. Before every Nano approval, write, or x402 payment, run
+   `./scripts/v2-tasks.sh verify nano`. Stop if runtime/implementation code
+   hashes, `paymentGateway.validateGraph()`, or graph bindings fail.
+5. Before any deposit or post, disclose that Bankr Nano dispute signing is
+   disabled. Do not sign arbiter or dispute-opening calls.
+6. Check live `paymentGateway.intakePaused()` before offering a USDC deposit.
+7. Install `@azzle/agents` only after the user approves `references/sdk-pin.json`.
+   If a builder returns `approve(..., MaxUint256)`, reject that batch and replace
+   the approval with the exact confirmed USDC amount and pinned spender. Verify
+   the replacement with `./scripts/v2-tasks.sh nano-approve`.
+8. For x402, validate the live challenge with
+   `./scripts/v2-tasks.sh x402 <endpoint> <payment-required>`, confirm the
+   payment separately from any later Nano write, and enforce the pinned retry
+   and session-spend bounds.
+9. Decode every Nano write with `./scripts/v2-tasks.sh allow nano <target> <calldata>`,
+   show the confirmation template, obtain explicit user confirmation, then wait
+   for a mined successful receipt and verify state.
 
 ## Confirmation template
 

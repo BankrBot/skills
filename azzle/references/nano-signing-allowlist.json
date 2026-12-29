@@ -72,5 +72,5 @@
       "claim(address)"
     ]
   },
-  "notes": "Nano signing allowlist. Resolve targets from base-8453-nano-pinned.json (paymentGateway, taskRegistry, modes.*, external.usdc). Never copy addresses into prose. Disputes go through arbiter in the pin; pause guardian is external.treasurySafe."
+  "notes": "Nano signing allowlist. Resolve targets from base-8453-nano-pinned.json (paymentGateway, taskRegistry, modes.*, external.usdc). Never copy addresses into prose. Bankr Nano dispute signing is disabled in this skill revision: do not sign arbiter, openDispute, openCase, or openModeCase calls. Disclose that limitation before any deposit or post. Pause guardian is external.treasurySafe."
 }

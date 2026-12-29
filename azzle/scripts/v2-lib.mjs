@@ -474,4 +474,226 @@ export function compareManifestToPin(loaded, pin) {
   return true;
 }
 
+const NANO_MODE_KEYS = ["bounty", "duel", "redTeam", "successBet", "ascendingAuction", "swarm"];
+const NANO_IDENTITY_KEYS = [
+  "paymentGateway",
+  "taskRegistry",
+  "taskScopeRegistry",
+  "depositVault",
+  "escrowVault",
+  "reputationRegistry",
+  "arbitrationModule",
+  "arbiter",
+  ...NANO_MODE_KEYS.map((mode) => `modes.${mode}`),
+  "usdc",
+];
+const MAX_UINT256 = (1n << 256n) - 1n;
+
+export function loadNanoPin() {
+  const pin = readJson(join(ROOT, "references", "base-8453-nano-pinned.json"));
+  if (pin.version !== "2.1.0-nano" || String(pin.chainId) !== "8453" || pin.market !== "nano") {
+    fail("nano pin is not Azzle Nano on Base");
+  }
+  if (!pin.deploymentBlock || !pin.deployer || !pin.paymentGateway || !pin.taskRegistry || !pin.external?.usdc) {
+    fail("nano pin is missing deploymentBlock, deployer, paymentGateway, taskRegistry, or external.usdc");
+  }
+  return pin;
+}
+
+export function loadNanoIdentities() {
+  return readJson(join(ROOT, "references", "base-8453-nano-identities.json"));
+}
+
+export function loadNanoAllowlist() {
+  return readJson(join(ROOT, "references", "nano-signing-allowlist.json"));
+}
+
+export function loadNanoX402Pin() {
+  return readJson(join(ROOT, "references", "x402-nano-payments.json"));
+}
+
+export function nanoAddressOf(pin, key) {
+  if (key === "usdc") return pin.external.usdc;
+  if (key.includes(".")) return key.split(".").reduce((current, part) => current?.[part], pin);
+  return pin[key];
+}
+
+function nanoIdentityAt(identities, key) {
+  if (key.startsWith("modes.")) return identities.identities?.modes?.[key.slice("modes.".length)];
+  return identities.identities?.[key];
+}
+
+async function ethCallAddr(address, signature, addrArg) {
+  const data = `${selector(signature)}${asAddr(addrArg).slice(2).padStart(64, "0")}`;
+  const result = await rpc("eth_call", [{ to: address, data }, "latest"]);
+  if (!result || result === "0x") fail(`${signature} reverted or returned empty at ${address}`);
+  return result;
+}
+
+async function requireAddrView(label, address, signature, expected) {
+  const result = await ethCall(address, signature);
+  if (!eqAddr(wordAddr(result, 0), expected)) fail(`${label} does not match the Nano pin`);
+}
+
+export async function snapshotNanoIdentities(pin = loadNanoPin()) {
+  const identities = { modes: {} };
+  for (const key of NANO_IDENTITY_KEYS) {
+    const address = asAddr(nanoAddressOf(pin, key));
+    const record = {
+      address,
+      runtimeCodeHash: await getCodeHash(address),
+      implementationCodeHash: await getImplementationHash(address),
+    };
+    if (key.startsWith("modes.")) identities.modes[key.slice("modes.".length)] = record;
+    else identities[key] = record;
+  }
+  return {
+    market: pin.market,
+    version: pin.version,
+    chainId: pin.chainId,
+    deploymentBlock: pin.deploymentBlock,
+    deployer: pin.deployer,
+    identities,
+  };
+}
+
+export async function verifyNanoPinFromBase() {
+  const pin = loadNanoPin();
+  const expected = loadNanoIdentities();
+  const chainId = Number(await rpc("eth_chainId", []));
+  if (chainId !== 8453) fail(`Base RPC chainId ${chainId} is not 8453`);
+  if (expected.market !== pin.market || expected.version !== pin.version || String(expected.chainId) !== String(pin.chainId)) {
+    fail("nano identity pin market/version/chainId mismatch");
+  }
+  for (const field of ["deploymentBlock", "deployer"]) {
+    if (String(expected[field]).toLowerCase() !== String(pin[field]).toLowerCase()) {
+      fail(`nano identity pin ${field} does not match the reviewed deployment pin`);
+    }
+  }
+  for (const key of NANO_IDENTITY_KEYS) {
+    const address = asAddr(nanoAddressOf(pin, key));
+    const pinned = nanoIdentityAt(expected, key);
+    if (!pinned || !eqAddr(pinned.address, address)) fail(`nano identity pin missing ${key}`);
+    const runtimeCodeHash = await getCodeHash(address);
+    if (runtimeCodeHash !== pinned.runtimeCodeHash) fail(`runtime code hash mismatch at ${key}`);
+    const implementationCodeHash = await getImplementationHash(address);
+    if ((implementationCodeHash || null) !== (pinned.implementationCodeHash || null)) {
+      fail(`implementation code hash mismatch at ${key}`);
+    }
+  }
+  const graphOk = await ethCall(pin.paymentGateway, "validateGraph()");
+  if (wordUint(graphOk, 0) !== 1n) fail("paymentGateway.validateGraph() did not return true");
+  await requireAddrView("paymentGateway.asset()", pin.paymentGateway, "asset()", pin.external.usdc);
+  await requireAddrView("paymentGateway.custodyVault()", pin.paymentGateway, "custodyVault()", pin.depositVault);
+  await requireAddrView("paymentGateway.guardian()", pin.paymentGateway, "guardian()", pin.external.treasurySafe);
+  await requireAddrView("taskRegistry.deposits()", pin.taskRegistry, "deposits()", pin.depositVault);
+  await requireAddrView("taskRegistry.escrow()", pin.taskRegistry, "escrow()", pin.escrowVault);
+  await requireAddrView("taskRegistry.reputation()", pin.taskRegistry, "reputation()", pin.reputationRegistry);
+  await requireAddrView("taskRegistry.scopeRegistry()", pin.taskRegistry, "scopeRegistry()", pin.taskScopeRegistry);
+  await requireAddrView("taskRegistry.arbitration()", pin.taskRegistry, "arbitration()", pin.arbitrationModule);
+  await requireAddrView("depositVault.asset()", pin.depositVault, "asset()", pin.external.usdc);
+  await requireAddrView("depositVault.gateway()", pin.depositVault, "gateway()", pin.paymentGateway);
+  await requireAddrView("depositVault.registry()", pin.depositVault, "registry()", pin.taskRegistry);
+  await requireAddrView("escrowVault.asset()", pin.escrowVault, "asset()", pin.external.usdc);
+  await requireAddrView("escrowVault.registry()", pin.escrowVault, "registry()", pin.taskRegistry);
+  await requireAddrView("arbitrationModule.registry()", pin.arbitrationModule, "registry()", pin.taskRegistry);
+  await requireAddrView("arbitrationModule.escrow()", pin.arbitrationModule, "escrow()", pin.escrowVault);
+  await requireAddrView("arbiter.registry()", pin.arbiter, "registry()", pin.taskRegistry);
+  await requireAddrView("arbiter.module()", pin.arbiter, "module()", pin.arbitrationModule);
+  await requireAddrView("arbiter.usdc()", pin.arbiter, "usdc()", pin.external.usdc);
+  for (const mode of NANO_MODE_KEYS) {
+    const modeAddress = asAddr(pin.modes[mode]);
+    await requireAddrView(`modes.${mode}.registry()`, modeAddress, "registry()", pin.taskRegistry);
+    await requireAddrView(`modes.${mode}.arbiter()`, modeAddress, "arbiter()", pin.arbiter);
+    await requireAddrView(`modes.${mode}.usdc()`, modeAddress, "usdc()", pin.external.usdc);
+    await requireAddrView(`modes.${mode}.vault()`, modeAddress, "vault()", pin.depositVault);
+    const allowed = await ethCallAddr(pin.taskRegistry, "modeAllowed(address)", modeAddress);
+    if (wordUint(allowed, 0) !== 1n) fail(`taskRegistry.modeAllowed(${mode}) did not return true`);
+  }
+  return { market: pin.market, pin, allowlist: loadNanoAllowlist() };
+}
+
+export function resolveNanoAllowTarget(target) {
+  const key = String(target || "").trim();
+  if (key.startsWith("modes.")) return key.slice("modes.".length);
+  return key;
+}
+
+export function requireNanoAllowedCall(allowlist, target, data) {
+  return requireAllowedCall(allowlist, resolveNanoAllowTarget(target), data);
+}
+
+export function nanoSpenderAddresses(pin) {
+  return [pin.paymentGateway, ...NANO_MODE_KEYS.map((mode) => pin.modes[mode])].map((value) => asAddr(value));
+}
+
+export function decodeUsdcApprove(data) {
+  const hex = String(data || "").toLowerCase();
+  if (!hex.startsWith("0x") || hex.length !== 2 + 8 + 128) fail("USDC approve calldata is malformed");
+  if (hex.slice(0, 10) !== selector("approve(address,uint256)")) fail("calldata is not USDC approve(address,uint256)");
+  return {
+    spender: `0x${hex.slice(10 + 24, 10 + 64)}`,
+    amount: BigInt(`0x${hex.slice(10 + 64)}`),
+  };
+}
+
+export function requireExactNanoApproval(pin, data, spender, amountUsd6) {
+  const decoded = decodeUsdcApprove(data);
+  const expectedSpender = asAddr(spender);
+  const expectedAmount = BigInt(amountUsd6);
+  if (expectedAmount <= 0n) fail("exact Nano approval amount must be greater than zero");
+  if (decoded.amount === MAX_UINT256) fail("reject unlimited USDC approval; replace with the exact confirmed amount");
+  if (!eqAddr(decoded.spender, expectedSpender)) fail("USDC approval spender does not match the confirmed pinned spender");
+  if (!nanoSpenderAddresses(pin).some((allowed) => eqAddr(allowed, expectedSpender))) {
+    fail("USDC approval spender is not a pinned Nano paymentGateway or mode");
+  }
+  if (decoded.amount !== expectedAmount) fail("USDC approval amount is not the exact confirmed USDC-6 amount");
+  return decoded;
+}
+
+function decodePaymentRequired(raw) {
+  const value = String(raw || "").trim();
+  if (!value) fail("x402 challenge is missing");
+  if (value.startsWith("{")) return JSON.parse(value);
+  const json = Buffer.from(value, "base64").toString("utf8");
+  return JSON.parse(json);
+}
+
+export function requireNanoX402Challenge(endpoint, rawChallenge) {
+  const pin = loadNanoX402Pin();
+  const nanoPin = loadNanoPin();
+  const terms = pin.endpoints?.[endpoint];
+  if (!terms) fail(`x402 endpoint ${endpoint} is not in the reviewed Nano payment pin`);
+  const challenge = decodePaymentRequired(rawChallenge);
+  if (Number(challenge.x402Version) !== Number(pin.x402Version)) fail("x402 challenge version mismatch");
+  const accepts = Array.isArray(challenge.accepts) ? challenge.accepts : [];
+  if (accepts.length !== 1) fail("x402 challenge must present exactly one reviewed payment option");
+  const offer = accepts[0];
+  if (offer.scheme !== pin.scheme) fail("x402 scheme mismatch");
+  if (offer.network !== pin.network) fail("x402 network mismatch");
+  if (!eqAddr(offer.asset, pin.asset) || !eqAddr(offer.asset, nanoPin.external.usdc)) fail("x402 asset mismatch");
+  if (!eqAddr(offer.payTo, pin.payTo)) fail("x402 payee mismatch");
+  const amount = BigInt(offer.amount);
+  if (amount <= 0n) fail("x402 amount must be greater than zero");
+  if (amount > BigInt(terms.maxAmountUsd6)) fail(`x402 amount exceeds the pinned ceiling for ${endpoint}`);
+  if (Number(offer.maxTimeoutSeconds) > Number(pin.maxTimeoutSeconds)) fail("x402 timeout exceeds the reviewed bound");
+  const resourceUrl = String(challenge.resource?.url || "");
+  const expectedUrl = `${pin.resourceOrigin}${endpoint}`;
+  if (resourceUrl !== expectedUrl && !resourceUrl.startsWith(`${expectedUrl}?`)) {
+    fail("x402 resource URL does not match the pinned endpoint");
+  }
+  return {
+    ok: true,
+    endpoint,
+    network: offer.network,
+    asset: offer.asset,
+    payTo: offer.payTo,
+    amountUsd6: amount.toString(),
+    maxAmountUsd6: String(terms.maxAmountUsd6),
+    resourceUrl,
+    maxRetries: pin.maxRetries,
+    sessionSpendCapUsd6: String(pin.sessionSpendCapUsd6),
+  };
+}
+
 export { keccak256, selector };

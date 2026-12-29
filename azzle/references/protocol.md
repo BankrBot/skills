@@ -19,15 +19,24 @@
 ## Azzle Nano (separate USDC graph)
 
 - Asset: USDC, 6 decimals. Task ids: only `v2:nano:N`.
-- Pin: `references/base-8453-nano-pinned.json`. Allowlist:
-  `references/nano-signing-allowlist.json`.
+- Pin: `references/base-8453-nano-pinned.json`. Identities:
+  `references/base-8453-nano-identities.json`. Allowlist:
+  `references/nano-signing-allowlist.json`. x402 terms:
+  `references/x402-nano-payments.json`.
+- Before every Nano approval, write, or x402 payment, run
+  `./scripts/v2-tasks.sh verify nano`. Do not apply V2 factory or finalization
+  checks to Nano.
 - Tiers: NANO (0.0001 USDC to under $5, percentage fees); MICRO ($5 to under $50,
   $0.25 access fee); STANDARD off at launch.
 - Modes: Bounty, Duel, Red Team, Success Bet, Ascending Auction, Swarm.
-- Disputes: `BotledNanoArbiter` (`arbiter` in the Nano pin). Pause guardian:
-  `external.treasurySafe` in the pin.
+- Disputes: onchain path is `BotledNanoArbiter` (`arbiter` in the Nano pin), but
+  Bankr dispute signing is disabled in this skill. Disclose that before any
+  deposit or post. Pause guardian: `external.treasurySafe` in the pin.
+- Approvals: reject SDK/MCP `MaxUint256` USDC approvals and replace them with
+  the exact confirmed amount and pinned spender.
 - Integration: MCP `azzle_nano_*`, SDK `@azzle/agents/nano` (reviewed pin 0.6.0),
-  x402 `azzle-nano-*` resources. See the Nano section in `SKILL.md`.
+  x402 `azzle-nano-*` resources under the reviewed payment pin. See the Nano
+  section in `SKILL.md`.
 
 ## Task record
 
