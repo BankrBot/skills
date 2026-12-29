@@ -36,19 +36,13 @@ In the replies, each alert has `id`, `coin`, `level`, `dir` (`above` / `below`),
 - Prices are checked every 5 minutes against each 1-minute high and low, so a quick touch still counts, but the message can
   arrive a few minutes late. Say so if the user needs it to the second.
 
-**`labAuth`** is the wallet's Lab signature, not the trading session. Sign this exact text with `sign_message`, and send
-`"labAuth": { "ts": <ts>, "sig": "0x…" }` in the body:
+**`labAuth`** is the wallet's Lab signature, not the trading session. The exact text to sign, the body format and the consent rule are
+in references/feed-leaderboard.md → "The Lab signature (`labAuth`)". Follow that section for every call here, reading the list included:
 
-```
-Nexus Lab: sign in with this wallet
-Lets Nexus save and open your calls, notes and profile, post your comments, reactions and takes, and update your follows, notifications, phone alerts, Telegram link and desk membership.
-Address: <the wallet address, all lowercase>
-Timestamp: <ts>
-No funds move. No trades. Valid 24 hours.
-```
-
-`ts` = now, in milliseconds: the same number in the text and in `labAuth`. Five lines joined by `\n`, nothing after the last one.
-Reuse it for up to 23 hours. Treat it like the session: never log it, show it or put it in a URL.
+- Reuse a `labAuth` the user already agreed to, for this same wallet, while it is under 23 hours old.
+- Otherwise show the wallet, what it opens and that it lasts 24 hours, and wait for a clear yes before `sign_message`. Asking to see
+  or set an alert is not that yes.
+- If they decline, stop: sign nothing, and say no alert was read or changed.
 
 ---
 
@@ -93,6 +87,6 @@ You'll get one message, in the app and on Telegram. It doesn't place any order.
 | `too_many` 409 | 20 are waiting: ask which one to remove |
 | `busy` 409, `lock_unavailable` 503 | nothing changed: try once more |
 | `not_found` 404 | that `id` is gone: read the list again |
-| `sign_to_save` 401 | check the text and `ts`, sign once more, retry once |
+| `sign_to_save` or `sign_to_read` 401 | read `reason` and fix the cause. A new signature needs the user's yes again (above). Retry once; if they decline, stop |
 
 If it still fails, say no alert is set. Never say one is waiting unless the reply shows it.

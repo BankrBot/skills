@@ -82,8 +82,8 @@ Stop at 1.2× the 4h ATR (that is 1R). It closes at 1.5R. Closed after 168h at t
 | `cant_run` 400, `unknown_field` 400, `bad_coins` 400 | fix the value it names, with the user |
 | `kill_pending` 409 | a KILL is still closing a trade: wait a minute |
 | `agent_unread` 503 | try once more in a minute |
-| `session_required` 401 | sign a new session, retry once |
-| `walletSig_required` 401 | the body had no `session`: add it. Never sign the old message instead |
+| `session_required` 401 | the session is missing, expired or ended: sign a new one (SKILL.md, "CRITICAL"), retry once. Refused again → stop and say so |
+| `walletSig_required` 401 | the endpoint is out of date: stop and tell the user. Don't retry, and never sign `nexus-trading-key-v1` |
 
 No answer at all → read `GET /agent/<walletAddress>` before you send it again: it may have started.
 
@@ -98,8 +98,20 @@ GET /agent/<walletAddress>        // public, no signature
 - `config.mode`: `PAPER`, `dry_run`, `ASSISTED`, or `AUTONOMOUS`. Print "Paper", "Dry run", "Assisted", or "Live", never the raw word. `config.read` = the strategy's id
   (missing on the two Basis fade setups and on an agent with the user's own settings).
 - `state.active`: on or off. `state.stopping` = switching off.
-- `state.current_position`: its open simulated trade (`symbol`, `direction`, `entry_price`, `pnl_percent`), or `null`.
-  Always call it simulated.
+- `state.current_position`: the agent's open position (`symbol`, `direction`, `entry_price`, `pnl_percent`), or `null`. Read
+  `config.mode` before you describe it:
+
+  | `config.mode` | Position open | `null` |
+  |---|---|---|
+  | `PAPER` | "Simulated ETH long": no real money in it | "No simulated trade open" |
+  | `dry_run` | "Hypothetical ETH long": what it would hold, nothing was sent | "No hypothetical trade open" |
+  | `ASSISTED` | real money: confirm it first (below), then "Real ETH long, confirmed" | "The agent reports no open position", then check the account (below) |
+  | `AUTONOMOUS` | real money: confirm it first (below), then "Real ETH long, confirmed" | "The agent reports no open position", then check the account (below) |
+  | missing, or anything else | "The agent reports an ETH long. I couldn't verify its mode, so it may be real money" | "The agent reports no open position. I couldn't verify its mode" |
+
+  **Confirm real exposure** with `POST /positions` (references/trading.md, needs the session). Report what the account holds. If
+  that read fails or disagrees with `current_position`, give both facts and say the real position is unverified. Never call an
+  Assisted or Live position simulated, and never say the account is flat from `current_position: null` alone.
 - `state.skip_log[]`: up to 50 lines, newest first: `{ at, kind, coin, side, text, detail, pnl }`. `text` is a finished sentence.
   `kind: "skip"` = a trade it passed on, and why. On a dry run, `open`, `add`, `trim` and `close` = what it would have done.
   Empty = nothing logged yet, not a fault.
@@ -129,6 +141,6 @@ margin. Say this if the user asks whether live would do the same.
 - **Another size or other coins:** call `/start` again with everything the user wants, not only the change: what you leave out goes
   back to the strategy's own. If `coin_not_offered` names a delisted coin the user never picked, leave it out and send again.
 - **Stop:** `DELETE /agent/<walletAddress>` with `{ session }`. Print `message`. A Paper or Dry run agent opens nothing new, lets
-  an open simulated trade reach its own exit, then switches off. On Assisted or Live, warn first: stopping leaves an open
-  real position unmanaged, offer KILL.
+  an open simulated trade reach its own exit, then switches off. On Assisted, Live or a mode you couldn't verify, warn first: stopping leaves an open
+  real position unmanaged. Offer KILL.
 - **Stop now:** `POST /agent/<walletAddress>/kill` with `{ session }`: closes the open trade and switches off.

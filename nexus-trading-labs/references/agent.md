@@ -110,7 +110,8 @@ marked ⚡ also need the going-live challenge (`nonce`, `v2Sig`).
 | "Deploy the Blue-Chip Confluence preset (paper)" | `POST /agent/{addr}/bankr/activate` `{mode:"PAPER", config:{…preset…}, session}` (see Strategy presets) |
 | "Turn on the market regime filter" | `POST /agent/{addr}/bankr/activate` `{mode:<current>, config:{respectRegime:true}, session}` |
 | "Run Quiet reclaim on paper" / any Nexus strategy by name | `POST /agent/{addr}/start` `{strategy, mode:"paper", session}` (references/strategy-start.md) |
-| "Do a dry run" | a named strategy: the same call with `mode:"dry run"`. Their own settings: `POST /agent/{addr}/bankr/mode` `{mode:"dry_run", session}` |
+| "Start Quiet reclaim as a dry run" (a strategy the agent isn't on yet) | `POST /agent/{addr}/start` `{strategy, mode:"dry run", session}` (references/strategy-start.md). Settings left out use the strategy's own |
+| "Switch my agent to dry run" / "do a dry run" with an agent already set up, named strategy or own settings | wait until `state.current_position` is `null`, then `POST /agent/{addr}/bankr/mode` `{mode:"dry_run", session}`. Coins, margin and leverage stay. Never `/start` here: it resets whatever you leave out |
 | "Tell me when BTC hits 60k" | a price alert, not the agent: references/price-alerts.md |
 | "How's my agent?" | `GET /agent/{addr}` → format `state` (public read, no sig) |
 | "Fund my agent $50" | `POST /deposit/prepare` `{wallet, amount:50, accountId}` → sign+submit, then suggest capital (below) |
@@ -130,6 +131,8 @@ credential that can leak into logs/proxies until it expires). Never set `capital
 "With $52 free, I'd run ~$30/trade so margin keeps a buffer."
 
 ## Status formatter (from `GET /agent/{addr}` → `state`)
+Say what the position is from `config.mode`: simulated (Paper), hypothetical (Dry run), real once confirmed (Assisted, Live), or
+unverified. Rules and empty states: references/strategy-start.md → "Check on it".
 ```
 🟢 {mode} · {active ? "ON" : "OFF"}
 {current_position ? "in {dir} {symbol} @ {entry}, {pnl_percent}%" : "flat — waiting on a confluence signal"}

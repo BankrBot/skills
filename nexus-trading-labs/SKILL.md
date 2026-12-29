@@ -53,7 +53,8 @@ holds a position) = still live: tell the user, and register again once that's cl
 
 **Saving to a user's Lab (calls, notes, profile, copying a call) and posting comments or reactions need a
 SECOND signature, `labAuth`**, over a different message, valid 24h. The 24h trading session signature does not work there. Message, body format and the read → change → write
-rule: references/feed-leaderboard.md → "Trader Lab".
+rule: references/feed-leaderboard.md → "Trader Lab". **Ask before signing or renewing `labAuth`:** show the wallet, what it opens and the 24h
+duration, and wait for a yes. "Do not ask the user for a signature" above is about the trading session only.
 
 ---
 
