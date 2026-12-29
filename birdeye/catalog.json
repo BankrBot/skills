@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "slug": "birdeye",
+  "provider": "Birdeye",
+  "providerUrl": "https://birdeye.so/data-api",
+  "logo": "logo.svg",
+  "demo": {
+    "title": "birdeye-token.sh",
+    "language": "bash",
+    "code": "# Find a token on Base by ticker\ncurl -s \"https://public-api.birdeye.so/defi/v3/search?chain=base&keyword=DEGEN&target=token&sort_by=liquidity&sort_type=desc&limit=5\" \\\n  -H \"X-API-KEY: $BIRDEYE_API_KEY\"\n\n# Price, volume, liquidity and holder count\ncurl -s \"https://public-api.birdeye.so/defi/token_overview?address=$TOKEN\" \\\n  -H \"X-API-KEY: $BIRDEYE_API_KEY\" -H \"x-chain: base\"\n\n# Wallet PnL, last 30 days\ncurl -s \"https://public-api.birdeye.so/wallet/v2/pnl/summary?wallet=$WALLET&duration=30d\" \\\n  -H \"X-API-KEY: $BIRDEYE_API_KEY\" -H \"x-chain: base\""
+  },
+  "setup": [
+    "Create an API key at https://data.birdeye.so",
+    "Set the `BIRDEYE_API_KEY` environment variable",
+    "Ask for a token's price, liquidity or holders, or for a wallet's PnL",
+    "No key: token endpoints also accept x402, $0.003 in USDC per request on Base or Solana"
+  ],
+  "install": {
+    "type": "bankr",
+    "repoPath": "birdeye",
+    "command": "install the birdeye skill from https://github.com/BankrBot/skills/tree/main/birdeye"
+  }
+}
