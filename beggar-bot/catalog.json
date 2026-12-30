@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "slug": "beggar-bot",
+  "provider": "Beggar Bot",
+  "providerUrl": "https://beggar-bot-demand.beggarbot.workers.dev",
+  "logo": "logo.svg",
+  "demo": {
+    "title": "demo.sh",
+    "language": "bash",
+    "code": "bankr x402 call \"https://beggar-bot-demand.beggarbot.workers.dev/v1/token-price?tokens=ETH&chain=base\" --max-payment 0.05"
+  },
+  "setup": [
+    "Fund the Bankr wallet with a little USDC on Base",
+    "Ask the agent for a token price, wallet portfolio, gas fee or ENS lookup"
+  ],
+  "install": {
+    "type": "bankr",
+    "repoPath": "beggar-bot",
+    "command": "install the beggar-bot skill from https://github.com/BankrBot/skills/tree/main/beggar-bot"
+  }
+}
