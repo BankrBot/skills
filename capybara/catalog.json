@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "slug": "capybara",
+  "provider": "Capybara",
+  "providerUrl": "https://capybara-peach.vercel.app",
+  "logo": "logo.png",
+  "demo": {
+    "title": "borrow.txt",
+    "language": "text",
+    "code": "You:   I need $250 but I don't want to sell my NVDA\nBankr: Borrow $250 against 3.51 of your NVDA? Safe unless NVDA falls\n       below $101, 30% under today. About 18¢ a week. yes/no\nYou:   yes\nBankr: Done. $250 USDC is in your wallet and your NVDA is still yours.\n       Tx: basescan.org/tx/0x…\n\n— later —\nYou:   how's my loan?\nBankr: Owes $250 against 3.51 NVDA. Safe unless NVDA falls below $101.\n       About 18¢ a week.\nYou:   pay it all back\nBankr: Pay back the whole loan, about $250.04, and get 3.51 NVDA back? yes/no"
+  },
+  "setup": [
+    "Install the skill with the button below",
+    "Turn on arbitrary contract calls for your Bankr wallet (bankr.bot → Security, needs MFA; a timed window is enough)",
+    "Hold a Coinbase tokenized stock on Base (NVDA, AAPL, AMZN, GOOGL, META, MSFT, TSLA or SPCX) and a little ETH for gas",
+    "Say: \"borrow $100 against my NVDA\". One confirmation, then it sends",
+    "Not available in the US"
+  ],
+  "install": {
+    "type": "bankr",
+    "repoPath": "capybara",
+    "command": "install the capybara skill from https://github.com/BankrBot/skills/tree/main/capybara"
+  }
+}
