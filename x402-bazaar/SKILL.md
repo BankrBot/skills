@@ -61,6 +61,23 @@ bankr wallet swap --from USDC --to <TOKEN> --amount <SIZE> --chain base
 
 Use `chain=arbitrum` (address) or `chain=solana` (`mint=`) on the verdict for those chains. A verdict that cannot be completed (for example a launch minutes old with no pool history yet) returns an error and is not charged: treat it as "not checked", not as safe.
 
+### Coinbase tokenized stocks on Base (NVDAc, AAPLc, TSLAc...)
+
+Not offered to US persons, nor in some countries. Ask the user to confirm that they may hold them before any buy.
+
+| Endpoint | Price | What it returns |
+|---|---|---|
+| `GET /api/x402/stock-quote-check?symbol=NVDA&amountUsd=100` | $0.03 | OK / CAUTION / STOP: the price you would pay against the stock's reference price, and whether that reference is frozen |
+| `GET /api/x402/stock-safe-swap?sell=USDC&buy=NVDA&amount=25&taker=0x…&notUsPerson=1` | $0.05 | `decision` GO / STOP with every check, and on GO a ready-to-sign transaction that pays out only to `taker` |
+
+`quoteOut` on stock-quote-check takes the number of shares your own route quotes, so you can check a Bankr quote before you accept it:
+
+1. Get a quote only, and send nothing.
+2. Call stock-quote-check with `amountUsd` and `quoteOut` from that quote.
+3. STOP: do not buy. CAUTION: show the user the reason and ask. OK: show the user the final quote and ask before sending.
+
+Set `notUsPerson=1` only when the user has said so themselves. Never fill it in for them. An answer is a snapshot: check again if the quote changes.
+
 ## How to call (x402)
 
 The x402 client handles the 402: it signs the USDC payment and retries.
