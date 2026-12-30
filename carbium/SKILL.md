@@ -10,7 +10,7 @@ Ask Carbium's router what a Solana swap returns, compare it with the quote you a
 - **Endpoint**: `POST https://services.carbium.sh` (JSON-RPC 2.0, one call per request)
 - **Key**: none needed for 30 calls a minute per IP address. With a key, send it as `x-api-key`.
 - **Chain**: Solana only
-- **Router fee**: 0.05 %, already inside the quoted amount. `platformFee` in the answer names the rate and the amount.
+- **Router fee**: 0.05 % or less, by the pair, already inside the quoted amount. SOL and USDC pay 0.02 %, USDC and USDT nothing. `platformFee` in the answer names the rate and the amount. Without a fee it is missing.
 
 ## Usage Examples
 
@@ -31,27 +31,27 @@ curl -s https://services.carbium.sh -H 'content-type: application/json' \
 | `amount_in` | Input in base units, as a string: `10000000` is 0.01 SOL. |
 | `slippage_bps` | 0 to 5000. 50 is 0.5 %. |
 
-An answer to the call above, from 28 December 2026 (`routePlan` left out):
+An answer to the call above, from 30 December 2026 (`routePlan` left out):
 
 ```json
 {
   "jsonrpc": "2.0",
   "result": {
     "srcAmountIn": "10000000",
-    "destAmountOut": "594028",
-    "minAmountOut": "591057",
+    "destAmountOut": "606380",
+    "minAmountOut": "603348",
     "slippageBps": 50,
     "swapMode": "BaseIn",
     "inputMint": "So11111111111111111111111111111111111111112",
     "outputMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
-    "quoteId": "4d8f1a2772a14767e7e628f66e9da317",
-    "platformFee": { "amount": "5000", "feeBps": 5, "mint": "So11111111111111111111111111111111111111112" }
+    "quoteId": "4391d7e19e921eebb7dc0ef99f8ab366",
+    "platformFee": { "amount": "2000", "feeBps": 2, "mint": "So11111111111111111111111111111111111111112" }
   },
   "id": 1
 }
 ```
 
-- `destAmountOut` is what arrives, in base units of the output mint, with the router fee already taken off. Do not subtract it again. Here: 0.594028 USDC.
+- `destAmountOut` is what arrives, in base units of the output mint, with the router fee already taken off. Do not subtract it again. Here: 0.606380 USDC.
 - `minAmountOut` is the least the swap accepts.
 - `quoteId` is valid for 30 seconds.
 - If `partial` is `true`, only `srcAmountIn` of your amount would be swapped.
