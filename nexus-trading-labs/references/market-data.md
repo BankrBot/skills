@@ -18,9 +18,12 @@ Use before placing a trade when the user asks "what's BTC at?" or to size a posi
 GET https://og.nexustradinglabs.com/funding-rate?symbol=BTC
 ```
 
-Returns `{ symbol, fundingRate, fundingRatePct, nextFundingTime, estFundingRate }`.
+Returns `{ symbol, fundingRate, fundingRatePct, fundingIntervalHours, fundingSummary, nextFundingTime, estFundingRate }`, among others.
 
-High positive funding → longs pay shorts → bearish signal. High negative → shorts pay longs → bullish signal. Check this before sizing a leveraged position.
+Positive = longs pay shorts. Negative = shorts pay longs. It is charged every `fundingIntervalHours` hours, which differs by market: read it
+from the reply, never assume 8h. `null` = the interval is unread.
+
+Funding is a cost or an income of holding, not a signal. How to describe it: references/intel.md → "Describe, never predict".
 
 ---
 

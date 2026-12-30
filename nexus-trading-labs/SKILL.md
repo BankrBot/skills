@@ -320,8 +320,9 @@ agent has checked the chain itself:
 | Update own profile | `PUT https://og.nexustradinglabs.com/profile/:wallet` | labAuth (in body) |
 | Caller board (graded) | `GET https://og.nexustradinglabs.com/theses/leaderboard` | public |
 | One trader's graded record | `GET https://og.nexustradinglabs.com/theses/process/:wallet` | public |
-| Market intel | `GET https://api-evm.orderly.org/v1/public/futures` | public |
-| Crypto news | rss2json proxy (see references/news.md) | public |
+| Every market: price, open interest, funding | `GET https://og.nexustradinglabs.com/intel/table` (more reads: references/intel.md) | public |
+| News headlines | `GET https://og.nexustradinglabs.com/intel/news` | public |
+| Strategy paper records | `GET https://og.nexustradinglabs.com/signals/story` | public |
 
 ---
 
@@ -332,5 +333,6 @@ agent has checked the chain itself:
 - **references/agent.md** — deploy/arm/fund/kill the autonomous agent, mode flips (PAPER/ASSISTED/AUTONOMOUS), status formatting, safety gates
 - **references/feed-leaderboard.md** — public feed, the Lab signature (`labAuth`) + saving to a Lab, thesis copy flow, on-chain registry, the graded caller board + records, notifications, comments
 - **references/market-data.md** — mark price, funding rate, 24h stats, error codes, retry logic, rate limits, testnet
-- **references/intel.md** — market intelligence: pull live OI, funding rates, regime signals from Orderly public API
-- **references/news.md** — pull latest crypto/macro news via RSS feeds before framing a trade or answering market questions
+- **references/intel.md** — public Nexus market reads: one coin, every market, funding and open interest by exchange, tracked wallets, economic calendar. Descriptions, never signals
+- **references/news.md** — recent crypto/macro headlines from `GET /intel/news`, and what to say when a source is unread
+- **references/strategy-records.md** — every Nexus strategy's public paper record, losing ones included
