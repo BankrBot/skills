@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "slug": "base-rooms-buddies",
+  "provider": "Base Rooms",
+  "providerUrl": "https://baserooms.io",
+  "logo": "logo.svg",
+  "demo": {
+    "title": "buddies.sh",
+    "language": "bash",
+    "code": "# Live mint price and how many are left\ncurl -s https://baserooms.io/api/buddies/price | jq '{price, minted, remaining}'\n\n# How is buddy #249?\ncurl -s \"https://baserooms.io/api/buddies/progress?ids=249\" | jq '.progress[\"249\"] | {level, title, form, mood, needs, nextStage}'\n\n# What did it do today on its island?\ncurl -s https://world.baserooms.io/buddies/249 | jq -r '.log[] | \"\\(.at) \\(.text)\"'"
+  },
+  "setup": [
+    "Nothing to set up to look up a buddy, the mint price or the Buddiverse",
+    "To connect your buddy: baserooms.io → My Buddies → Brain → Bankr, then add https://baserooms.io/mcp under Connections → Custom MCPs in Bankr with the key it gives you",
+    "Ask \"how is my buddy?\" or \"check my Base Rooms workspace\""
+  ],
+  "install": {
+    "type": "bankr",
+    "repoPath": "base-rooms-buddies",
+    "command": "install the base-rooms-buddies skill from https://github.com/BankrBot/skills/tree/main/base-rooms-buddies"
+  }
+}
