@@ -51,19 +51,23 @@ if [ -n "$ENS" ]; then
 fi
 
 # Create registration file
-cat > "$OUTPUT_FILE" << EOF
-{
-  "type": "https://eips.ethereum.org/EIPS/eip-8004#registration-v1",
-  "name": "$NAME",
-  "description": "$DESCRIPTION",
-  "image": "$IMAGE",
-  "services": $SERVICES,
-  "x402Support": $X402,
-  "active": true,
-  "registrations": [],
-  "supportedTrust": ["reputation"]
-}
-EOF
+jq -n \
+  --arg name "$NAME" \
+  --arg description "$DESCRIPTION" \
+  --arg image "$IMAGE" \
+  --argjson services "$SERVICES" \
+  --argjson x402 "$X402" \
+  '{
+    type: "https://eips.ethereum.org/EIPS/eip-8004#registration-v1",
+    name: $name,
+    description: $description,
+    image: $image,
+    services: $services,
+    x402Support: $x402,
+    active: true,
+    registrations: [],
+    supportedTrust: ["reputation"]
+  }' > "$OUTPUT_FILE"
 
 echo "=== SUCCESS ===" >&2
 echo "Created: $OUTPUT_FILE" >&2

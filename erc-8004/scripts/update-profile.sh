@@ -36,12 +36,12 @@ echo "Chain: $CHAIN" >&2
 echo "" >&2
 
 # Encode setAgentURI(uint256,string) calldata
-# Function selector: 0x862440e2 (setAgentURI(uint256,string))
+# Function selector: 0x0af28bd3 (setAgentURI(uint256,string))
 CALLDATA=$(node -e "
 const agentId = BigInt('$AGENT_ID');
 const uri = '$NEW_URI';
 
-const selector = '0x862440e2';
+const selector = '0x0af28bd3';
 
 // uint256 agentId (32 bytes)
 const id = agentId.toString(16).padStart(64, '0');
@@ -50,10 +50,11 @@ const id = agentId.toString(16).padStart(64, '0');
 const offset = '0000000000000000000000000000000000000000000000000000000000000040';
 
 // String length
-const len = uri.length.toString(16).padStart(64, '0');
+const byteLength = Buffer.byteLength(uri, 'utf8');
+const len = byteLength.toString(16).padStart(64, '0');
 
 // String data (UTF-8 bytes, padded to 32-byte boundary)
-const data = Buffer.from(uri, 'utf8').toString('hex').padEnd(Math.ceil(uri.length / 32) * 64, '0');
+const data = Buffer.from(uri, 'utf8').toString('hex').padEnd(Math.ceil(byteLength / 32) * 64, '0');
 
 console.log(selector + id + offset + len + data);
 ")

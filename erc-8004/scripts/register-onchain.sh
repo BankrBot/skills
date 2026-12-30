@@ -53,8 +53,9 @@ CALLDATA=$(node -e "
 const uri = '$DATA_URI';
 const selector = '0xf2c298be';
 const offset = '0000000000000000000000000000000000000000000000000000000000000020';
-const len = uri.length.toString(16).padStart(64, '0');
-const data = Buffer.from(uri, 'utf8').toString('hex').padEnd(Math.ceil(uri.length / 32) * 64, '0');
+const byteLength = Buffer.byteLength(uri, 'utf8');
+const len = byteLength.toString(16).padStart(64, '0');
+const data = Buffer.from(uri, 'utf8').toString('hex').padEnd(Math.ceil(byteLength / 32) * 64, '0');
 console.log(selector + offset + len + data);
 ")
 
