@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "slug": "ozmium",
+  "provider": "Ozmium",
+  "providerUrl": "https://ozmium.org",
+  "logo": "logo.png",
+  "demo": {
+    "title": "ozmium.sh",
+    "language": "bash",
+    "code": "# Morpho vaults on Base with net APY and size: $0.001, refused above $0.002\nbankr x402 call \"https://ozmium.org/v1/earn/vaults\" --max-payment 0.002\n\n# An unsigned deposit of 100 USDC into one of them: $0.01, refused above $0.02\nbankr x402 call \"https://ozmium.org/v1/tx/earn/deposit\" -X POST --max-payment 0.02 \\\n  -d '{\"vault\":\"0x...\",\"assets\":\"100000000\",\"owner\":\"0x...\"}'"
+  },
+  "setup": [
+    "Keep a little USDC on Base in the wallet your agent pays from. One dollar pays for about 1,000 reads or 100 transactions.",
+    "Ask, for example: \"Which Morpho USDC vaults on Base have the highest APY, and how large are they?\"",
+    "Check every transaction before you sign it."
+  ],
+  "install": {
+    "type": "bankr",
+    "repoPath": "ozmium",
+    "command": "install the ozmium skill from https://github.com/BankrBot/skills/tree/main/ozmium"
+  }
+}
