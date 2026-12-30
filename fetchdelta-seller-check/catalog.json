@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "slug": "fetchdelta-seller-check",
+  "provider": "FetchDelta",
+  "providerUrl": "https://fetchdelta.com",
+  "logo": "logo.svg",
+  "demo": {
+    "title": "Check a public payout without paying",
+    "language": "bash",
+    "code": "# From the installed skill folder. No wallet, key or payment.\nnode scripts/preview.mjs fetchdelta.com 0x788aa4a08da3025c5b5a68be80752ca244e73158"
+  },
+  "setup": [
+    "Use Node.js 22+ in the skill folder. No dependencies or account.",
+    "Compare a public API host with payTo from an existing Base USDC quote. Only the host is sent to FetchDelta. Stop on mismatch or missing coverage.",
+    "Use the free result for payout checks. A separate 0.05 USDC report on repeat senders requires explicit approval and a compatible x402 client. No payment code is included."
+  ],
+  "install": {
+    "type": "bankr",
+    "repoPath": "fetchdelta-seller-check",
+    "command": "install the fetchdelta-seller-check skill from https://github.com/BankrBot/skills/tree/main/fetchdelta-seller-check"
+  }
+}
