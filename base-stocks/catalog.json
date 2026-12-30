@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "slug": "base-stocks",
+  "provider": "base-stocks",
+  "providerUrl": "https://base-stocks-web.vercel.app",
+  "logo": "logo.svg",
+  "demo": {
+    "title": "demo.sh",
+    "language": "bash",
+    "code": "node scripts/base-stocks.mjs price NVDA\nnode scripts/base-stocks.mjs quote buy 0.01\nnode scripts/base-stocks.mjs plan buy 0.01 --wallet 0xYourBankrWallet"
+  },
+  "setup": [
+    "Install the skill",
+    "In Bankr, switch on \"Enable arbitrary contract calls\"",
+    "Hold USDC and about 0.00003 ETH for gas in your Bankr wallet on Base",
+    "Ask: what's NVDA worth? or buy 0.01 bMAG7 with USDC"
+  ],
+  "install": {
+    "type": "bankr",
+    "repoPath": "base-stocks",
+    "command": "install the base-stocks skill from https://github.com/BankrBot/skills/tree/main/base-stocks"
+  }
+}
