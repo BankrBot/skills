@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96" role="img" aria-labelledby="title">
+  <title id="title">Token Evidence</title>
+  <rect width="96" height="96" rx="18" fill="#101416"/>
+  <rect x="21" y="21" width="54" height="54" rx="4" fill="none" stroke="#bafa83" stroke-width="3.3" transform="rotate(45 48 48)"/>
+  <path d="M48 31 65 48 48 65 31 48Z" fill="#bafa83"/>
+</svg>
