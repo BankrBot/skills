@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "slug": "cantorfi",
+  "provider": "CantorFi",
+  "providerUrl": "https://www.cantorfi.xyz",
+  "logo": "logo.png",
+  "demo": {
+    "title": "cantorfi.sh",
+    "language": "bash",
+    "code": "# Can BNKR be lent against, and how much? (free, no key)\ncurl -s --max-redirs 0 -X POST https://www.cantorfi.xyz/api/mcp \\\n  -H 'content-type: application/json' -H 'accept: application/json, text/event-stream' \\\n  -d '{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"tools/call\",\"params\":{\"name\":\"cantorfi_token_conditions\",\"arguments\":{\"token\":\"0x22aF33FE49fD1Fa80c7149773dDe5890D3c76F3b\"}}}' \\\n  | sed 's/^data: //' | grep '^{' | jq -r '.result.content[0].text' | jq '{token, accepted, atTheseLimits}'\n\n# Prepare 100 USDC of supply, check the calldata against what the user said, then ask for a yes\n# (plan.json is the text answer of cantorfi_prepare)\nnode scripts/check-plan.mjs --action supply --token USDC --amount 100 --wallet 0xUSER < plan.json"
+  },
+  "setup": [
+    "No key needed for CantorFi: its MCP server and its reads are free",
+    "To send transactions: a Bankr account with MFA, \"Enable arbitrary contract calls\" on, a read-write key without recipient allowlist, and a little ETH on Base for gas",
+    "Every plan is decoded by `scripts/check-plan.mjs` against what the user asked, then confirmed by the user, before the Bankr wallet sends it"
+  ],
+  "install": {
+    "type": "bankr",
+    "repoPath": "cantorfi",
+    "command": "install the cantorfi skill from https://github.com/BankrBot/skills/tree/main/cantorfi"
+  }
+}
