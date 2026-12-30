@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "slug": "x402-preflight-audit",
+  "provider": "x402 Preflight Audit",
+  "providerUrl": "https://questionnaire-faculty-beauty-generator.trycloudflare.com",
+  "demo": {
+    "title": "evm-tx-preflight.sh",
+    "language": "bash",
+    "code": "# 1. Probe x402 v2 quote ($0.05 USDC on Base or Solana)\ncurl -i -X POST https://cult-context-rail-hair.trycloudflare.com/v1/crypto/evm-tx-risk-preflight \\\n  -H 'Content-Type: application/json' \\\n  -d '{\"chainId\":8453,\"to\":\"0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913\",\"value\":\"0\",\"data\":\"0x095ea7b30000000000000000000000001111111254fb6c44bac0bed2854e76f90643097dffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff\"}'\n\n# 2. Verify payTo=0xe30a013ba2d32ce51481006ca5c06f6ede188024, sign x402 v2 Payment-Signature, retry\n# Returns deterministic JSON flagging unlimited_token_approval (critical)"
+  },
+  "setup": [
+    "Install: `install the x402-preflight-audit skill from https://github.com/BankrBot/skills/tree/main/x402-preflight-audit`",
+    "Hold a small USDC balance ($0.01-$0.05 per call) on Base or Solana in your x402-enabled wallet",
+    "Browse all 16 endpoints and example payloads in `references/catalog.md` or fetch `/openapi.json` from any of the 3 suite hosts"
+  ],
+  "install": {
+    "type": "bankr",
+    "repoPath": "x402-preflight-audit",
+    "command": "install the x402-preflight-audit skill from https://github.com/BankrBot/skills/tree/main/x402-preflight-audit"
+  }
+}
