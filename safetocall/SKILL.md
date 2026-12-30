@@ -59,7 +59,9 @@ Run the check before the `/wallet/submit` (swap, approval or deposit) that touch
 | `caution` | At least one listed check raised a warning signal (see `reason` and `verdict_signals`). |
 | `stop` | A strong warning signal: a code or control change queued to execute within 48 hours (or executable now), a code change in the last 24 hours, unverified source code on an upgradeable contract, or (tokens) a simulated sell or transfer that fails or is taxed heavily. |
 
-The verdict is one of those three words (answer schema `safetocall/v0.2`). Any other value, or an answer without a non-empty `not_checked[]` list, is malformed: treat it as caution or worse and never report it as `no_flags_found`. A token answer is `no_flags_found` when `token.checks_passed` is true. `scripts/check.sh` prints a `MALFORMED` line and exits with code 3 in those cases.
+The verdict is one of those three words (answer schema `safetocall/v0.2`). Any other value, or an answer without a non-empty `not_checked[]` list, is malformed: treat it as caution or worse and never report it as `no_flags_found`. `scripts/check.sh` prints a `MALFORMED` line and exits with code 3 in those cases.
+
+Decide on the top-level `verdict` only. For a token, `no_flags_found` also requires `token.checks_passed: true`, but `token.checks_passed: true` alone never means `no_flags_found`: a recent code change or a queued change of the contract can still make the verdict `caution` or `stop`.
 
 Also in the answer: `reason`, `checked_at_block`, `evidence[]` (`{label, what, url}` explorer links, `label` equals `what`), `control` (who can change it), `pending_changes.operations[]` (queued timelock operations with ETA), `code_history`, `verdict_signals[]`, `unknowns[]` (`{field, reason}` for what could not be determined), `not_checked[]` (what this answer did not check; never empty), `billing.tier` (`x402`, `free` or `internal`) and `signature` (EIP-191 by the service key). Full field list: [references/reading-the-answer.md](references/reading-the-answer.md).
 
