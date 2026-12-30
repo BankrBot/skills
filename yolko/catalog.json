@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "slug": "yolko",
+  "provider": "Yolko",
+  "providerUrl": "https://yolko.xyz",
+  "logo": "logo.svg",
+  "demo": {
+    "title": "yolko",
+    "language": "text",
+    "code": "@bankrbot mint 1 of 0x… on Yolko, pay with ETH\n\n> Minted 🎉 Your card is on its way · basescan.org/tx/0x…"
+  },
+  "setup": [
+    "Install: `install the yolko skill from https://github.com/BankrBot/skills/tree/main/yolko`",
+    "No API key and no environment variables. In your Bankr security settings turn on MFA and contract calls; for redeem also Allow NFT transfers",
+    "Say: `what can I mint on Yolko`, `mint 2 of 0x… on Yolko`, `redeem Yolko 0x… #7`, `claim my Yolko earnings` or `create a Yolko collection`"
+  ],
+  "install": {
+    "type": "bankr",
+    "repoPath": "yolko",
+    "command": "install the yolko skill from https://github.com/BankrBot/skills/tree/main/yolko"
+  }
+}
