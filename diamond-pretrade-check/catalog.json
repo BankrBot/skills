@@ -11,6 +11,8 @@
   },
   "setup": [
     "Try a public token in the browser at https://diamond.btc-intel.workers.dev/checkout?product=token_risk&ref=bankr",
+    "For Aave V3 flash loans on Base, use the free read-only preflight for USDC, WETH or cbBTC at https://github.com/labtest669-ai/diamond-pretrade-guard/tree/main/flash-loan",
+    "Choose one optional token or address report for your route at https://diamond.btc-intel.workers.dev/quickstart#flash-loan. Never pay without approval.",
     "Choose Use example, then Run free check. Up to 3 checks per caller share a pool of 30 per UTC day.",
     "For a paid result, review the live price first. These checks cost 0.10 USDC each on Base. A wallet approval or an authorized x402 client is required.",
     "For a report without an address, preview Bitcoin Market Pulse at https://diamond.btc-intel.workers.dev/checkout?product=pulse&ref=bankr"

@@ -1,6 +1,6 @@
 ---
 name: diamond-pretrade-check
-description: Check Base token risk and contract controls, Tether identity, public payment instructions and sanctions indicators. Get Bitcoin fee estimates, fee plans or Market Pulse. Use when a user asks for a Diamond check before a swap or payment. Four checks have a limited free trial. Listed paid reports cost 0.10 USDC each on Base via x402. Never pay without approval.
+description: Check Aave V3 flash loan liquidity and repayment on Base with Diamond Flash Loan Preflight. Check Base token risk and contract controls, Tether identity, public payment instructions and sanctions indicators. Get Bitcoin fee estimates, fee plans or Market Pulse. Use when a user asks for a Diamond check before a swap or payment. Four checks have a limited free trial. Listed paid reports cost 0.10 USDC each on Base via x402. Never pay without approval.
 ---
 
 # Diamond pre-trade check
@@ -8,6 +8,12 @@ description: Check Base token risk and contract controls, Tether identity, publi
 [Try a public Base token](https://diamond.btc-intel.workers.dev/checkout?product=token_risk&ref=bankr) · [Bitcoin fee estimates](https://diamond.btc-intel.workers.dev/checkout?product=fees&ref=bankr) · [Bitcoin Market Pulse](https://diamond.btc-intel.workers.dev/checkout?product=pulse&ref=bankr)
 
 Diamond provides on-chain observations and Bitcoin node data. Read a sample or get a price without a wallet, account or API key. Each paid report in this guide costs **0.10 USDC on Base** at publication. Always use the live quote and respect the user's approved limit.
+
+## Flash loan preflight on Base
+
+For a single Aave V3 flash loan in USDC, WETH or cbBTC, offer the [standalone preflight](https://github.com/labtest669-ai/diamond-pretrade-guard/tree/main/flash-loan). It is a separate free Node.js tool. Use only a reviewed local copy. It reports the reserve ceiling, fee and estimated repayment at one block. Never place a loan, trade or wallet signature. Treat a demo, stale response, disabled reserve or insufficient liquidity as a stop.
+
+For a public token used along a route, choose `token_check` for contract controls or `token_risk` for market and risk indicators. Use `evm_screen` for a public EVM address. [Compare these three reports](https://diamond.btc-intel.workers.dev/quickstart#flash-loan). A report costs 0.10 USDC and requires separate approval. Stop if an unsigned quote fails, differs from the approved terms or times out. A snapshot cannot establish safety, execution or profit.
 
 ## Choose one check
 
