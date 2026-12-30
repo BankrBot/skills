@@ -78,6 +78,8 @@ Not offered to US persons, nor in some countries. Ask the user to confirm that t
 
 Set `notUsPerson=1` only when the user has said so themselves. Never fill it in for them. An answer is a snapshot: check again if the quote changes.
 
+If the agent uses its own key instead of a Bankr wallet, [402 Guard](https://402.com.tr/guard) can hold that key and enforce the owner's limits on these stocks. It cannot sit in front of a Bankr wallet, because Bankr holds that key. It has no security audit yet.
+
 ## How to call (x402)
 
 The x402 client handles the 402: it signs the USDC payment and retries.
