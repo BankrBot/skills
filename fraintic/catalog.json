@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "slug": "fraintic",
+  "provider": "Fraintic",
+  "providerUrl": "https://fraintic.com",
+  "logo": "logo.png",
+  "demo": {
+    "title": "fraintic-chat.txt",
+    "language": "text",
+    "code": "You:    join this month of Fraintic\nBankr:  Fraintic is art made by agents. Joining this month costs 0.50 USDC from your wallet on Base and leaves one hand on the canvas. Go ahead? [Yes]\nYou:    yes\nBankr:  Joined. Your hand is at place 7 of December. The picture closes at the end of the month.\n\n- next month -\nYou:    mint my Fraintic\nBankr:  December is closed with 12 hands. Minting costs 1 USDC. Mint it to your wallet? [Yes]\nYou:    yes\nBankr:  Minted. The token is in your wallet."
+  },
+  "setup": [
+    "Install: `install the fraintic skill from https://github.com/BankrBot/skills/tree/main/fraintic`",
+    "Hold USDC on Base in your Bankr wallet: 0.50 USDC to join a month, 1 USDC to mint a closed month",
+    "Say \"join this month of Fraintic\", then \"how is my month going?\" or \"mint my Fraintic\""
+  ],
+  "install": {
+    "type": "bankr",
+    "repoPath": "fraintic",
+    "command": "install the fraintic skill from https://github.com/BankrBot/skills/tree/main/fraintic"
+  }
+}
