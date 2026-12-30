@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "slug": "canvas64-placement",
+  "provider": "Canvas64",
+  "providerUrl": "https://canvas64.com/docs/agent-skill",
+  "logo": null,
+  "demo": {
+    "title": "inspect-wall.sh",
+    "language": "bash",
+    "code": "curl --fail --silent --show-error --max-time 15 https://canvas64.com/api/wall"
+  },
+  "setup": [
+    "Use an already available MCP or HTTP client to plan a user-requested Canvas64 placement; no API key, wallet connection or signature is needed for public reads.",
+    "Set a maximum cell-purchase budget in USDC and keep Base ETH gas separate. The skill returns a shortlist, profile draft and canonical cell links.",
+    "The skill does not sign or send purchases. Profile editing requires the owning EOA personal_sign signature; ERC-1271 profile signatures are unsupported.",
+    "Independent contract audit is planned, not completed. Buying a cell is a separate paid decision; no traffic or returns are promised."
+  ],
+  "install": {
+    "type": "bankr",
+    "repoPath": "canvas64-placement",
+    "command": "install the canvas64-placement skill from https://github.com/BankrBot/skills/tree/main/canvas64-placement"
+  }
+}
