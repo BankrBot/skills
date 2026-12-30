@@ -43,7 +43,21 @@ signature** (`labAuth`). Since 2026-09-27 an unsigned write is refused (401) and
 
 ### The Lab signature (`labAuth`)
 
-A second signature, separate from the 24h trading session signature. Sign this exact text with `sign_message`:
+A second signature, separate from the 24h trading session signature.
+
+**Get consent before you sign or renew it.** It opens far more than the one thing the user asked for.
+
+1. Holding a `labAuth` the user already agreed to, for this same wallet, under ~23 hours old? Reuse it. Don't ask again.
+2. Otherwise show this and wait for a clear yes:
+   > To do this I need a Nexus Lab signature from <wallet address>. For 24 hours it lets me read and save your private calls and
+   > notes, change your profile, post comments, reactions and takes, and change your follows, notifications, phone alerts, Telegram
+   > link and desk membership. It can't move funds or trade. OK to sign?
+3. Only after the yes, call `sign_message`. The request itself ("what alerts do I have?") is not the yes.
+4. The user declines or doesn't answer → stop. Sign nothing, and tell them nothing was read or changed.
+
+The same rule covers every renewal: an expired signature, and a `sign_to_save` or `sign_to_read` retry.
+
+Sign this exact text with `sign_message`:
 
 ```
 Nexus Lab: sign in with this wallet
@@ -58,7 +72,7 @@ No funds move. No trades. Valid 24 hours.
 - Five lines joined by a single `\n` (the second line is one long line), no trailing newline, no extra
   spaces. One changed character and the signature won't match.
 - Send it in the JSON body, never in the URL: `"labAuth": { "ts": 1792130000000, "sig": "0x…" }`.
-- It lasts 24 hours. Sign once per session and reuse it; sign again when it is more than ~23 hours old.
+- It lasts 24 hours. Reuse it; when it is more than ~23 hours old, ask again before you renew it.
   A `ts` more than 5 minutes in the future is refused.
 - It is NOT the trading session signature (and never the retired `nexus-trading-key-v1` signature), and they are never interchangeable. The session opens trading; `labAuth` only opens the Lab record. Never send one where the other is asked for.
 - Treat it like the session signature: session memory only, never logged, echoed or stored. It opens the user's
@@ -74,14 +88,14 @@ No funds move. No trades. Valid 24 hours.
 
 | `reason` | What it means | Fix |
 |---|---|---|
-| `missing` | no `labAuth` in the body | sign the message above |
+| `missing` | no `labAuth` in the body | send the one you hold, or get consent and sign |
 | `malformed` | `ts` isn't a whole number, or `sig` isn't `0x` hex | send `ts` as a number of ms, `sig` as `sign_message` returned it |
-| `expired` | signed more than 24 hours ago | sign again with a fresh `ts` |
+| `expired` | signed more than 24 hours ago | get consent, then sign again with a fresh `ts` |
 | `future` | `ts` is more than 5 minutes ahead of the server | use the current time in ms |
 | `wrong_signer` | the signature doesn't recover to the address in the URL | right wallet? address lowercased in the message? text exactly as above? |
-| `resign` | signed over the older text (without "desk membership"), on a route that only takes the current one | sign the text above again |
+| `resign` | signed over the older text (without "desk membership"), on a route that only takes the current one | get consent, then sign the text above |
 
-Fix the cause once and retry once. Never loop, never fall back to an unsigned write, and never save from
+Fix the cause once and retry once. Any new signature needs consent first (above). Never loop, never fall back to an unsigned write, and never save from
 the public view to get around it. If it still fails, tell the user nothing was saved.
 
 ### A save replaces the whole record
@@ -207,7 +221,7 @@ topic 2. Read it by that layout, not by an event-signature hash.
    row, not a `resolution` or `agent` row)
 2. Ask the user: account size (USDC), risk % (e.g. 2%), optional max loss cap
 3. Compute position size: `accountSize * riskPct / (entry - sl)` (longs); adjust for shorts
-4. Get the user's Lab signature (`labAuth`, see "The Lab signature" above), or reuse one under ~23h old
+4. Reuse the user's Lab signature (`labAuth`) if it is under ~23h old, or get their consent and sign one ("The Lab signature" above)
 5. `POST /lab/:userWallet/read` with `{ labAuth }` → the user's FULL record. Anything but 200 → stop,
    write nothing, tell the user.
 6. Build the copy as a NEW call:

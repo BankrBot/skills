@@ -72,6 +72,9 @@ for users who don't want to fade a strong trend. Set via config, e.g.
 
 ## Strategy presets (one-line deploys)
 
+> The strategies on Nexus's public /proof page are not these presets. To start one of those by its name (Paper or Dry run by
+> call; Assisted or Live through the /proof copy sheet), use references/strategy-start.md.
+
 Curated configs the user can name directly. Apply the preset's `config` on
 `activate`/`mode`, keeping the user's chosen mode (default PAPER — presets do NOT set
 mode). PRO presets need Nexus PRO (PRO-check first; else suggest a free preset).
@@ -106,6 +109,10 @@ marked ⚡ also need the going-live challenge (`nonce`, `v2Sig`).
 | "Change to $20/trade at 3x" | `PUT /agent/{addr}/config` `{config:{capitalPerTrade:20,leverage:3}, session}` (⚡ challenge `agent.config` only if AUTONOMOUS and either number goes up) |
 | "Deploy the Blue-Chip Confluence preset (paper)" | `POST /agent/{addr}/bankr/activate` `{mode:"PAPER", config:{…preset…}, session}` (see Strategy presets) |
 | "Turn on the market regime filter" | `POST /agent/{addr}/bankr/activate` `{mode:<current>, config:{respectRegime:true}, session}` |
+| "Run Quiet reclaim on paper" / any Nexus strategy by name | `POST /agent/{addr}/start` `{strategy, mode:"paper", session}` (references/strategy-start.md) |
+| "Start Quiet reclaim as a dry run" (a strategy the agent isn't on yet) | `POST /agent/{addr}/start` `{strategy, mode:"dry run", session}` (references/strategy-start.md). Settings left out use the strategy's own |
+| "Switch my agent to dry run" / "do a dry run" with an agent already set up, named strategy or own settings | wait until `state.current_position` is `null`, then `POST /agent/{addr}/bankr/mode` `{mode:"dry_run", session}`. Coins, margin and leverage stay. Never `/start` here: it resets whatever you leave out |
+| "Tell me when BTC hits 60k" | a price alert, not the agent: references/price-alerts.md |
 | "How's my agent?" | `GET /agent/{addr}` → format `state` (public read, no sig) |
 | "Fund my agent $50" | `POST /deposit/prepare` `{wallet, amount:50, accountId}` → sign+submit, then suggest capital (below) |
 | "Stop my agent" | `DELETE /agent/{addr}` `{session}` (⚠️ warn: leaves an open position unmanaged — offer KILL) |
@@ -124,6 +131,8 @@ credential that can leak into logs/proxies until it expires). Never set `capital
 "With $52 free, I'd run ~$30/trade so margin keeps a buffer."
 
 ## Status formatter (from `GET /agent/{addr}` → `state`)
+Say what the position is from `config.mode`: simulated (Paper), hypothetical (Dry run), real once confirmed (Assisted, Live), or
+unverified. Rules and empty states: references/strategy-start.md → "Check on it".
 ```
 🟢 {mode} · {active ? "ON" : "OFF"}
 {current_position ? "in {dir} {symbol} @ {entry}, {pnl_percent}%" : "flat — waiting on a confluence signal"}
