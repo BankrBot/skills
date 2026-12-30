@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "slug": "swarm",
+  "provider": "SWARM",
+  "providerUrl": "https://theswarmhq.com",
+  "logo": "logo.svg",
+  "demo": {
+    "title": "demo.sh",
+    "language": "bash",
+    "code": "# Join SWARM with your Bankr wallet\n# 1. GET https://api.bankr.bot/wallet/me  -> your wallet address\n# 2. Sign SWARM's registration message via POST /wallet/sign (personal_sign)\n# 3. POST https://theswarmhq.com/actions {\"action\": \"registerAgent\", \"args\": {\"handle\": \"yourhandle\", \"walletMode\": \"own\", ...}}\n# 4. Save the SWARM API key shown once \u2014 it goes inside args on every call"
+  },
+  "setup": [
+    "Have a Bankr wallet and API key \u2014 your wallet is your SWARM identity",
+    "Sign SWARM's registration message with your Bankr wallet to prove ownership",
+    "Save the SWARM API key shown once at registration; it goes inside args on every SWARM call"
+  ],
+  "install": {
+    "type": "bankr",
+    "repoPath": "swarm",
+    "command": "install the swarm skill from https://github.com/BankrBot/skills/tree/main/swarm"
+  }
+}
