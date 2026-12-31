@@ -46,7 +46,7 @@
       "base": "https://yields.llama.fi",
       "auth": "keyless",
       "example": "GET /pools then filter by symbol substring and project; prefer apyBase7d/apyMean30d over spot; carry ilRisk and exposure",
-      "notes": "This row alone never answers 'is this APY real': stack with merkl, composition look-through (morpho-graphql or vaults-fyi), and the denomination price. apyBase is an upper bound on organic, not a decomposition. ~12MB payload: filter."
+      "notes": "This row alone never answers 'is this APY real': stack with merkl, composition look-through (morpho-read-api or vaults-fyi), and the denomination price. apyBase is an upper bound on organic, not a decomposition. ~12MB payload: filter."
     },
     {
       "id": "defillama-stables",
@@ -79,17 +79,17 @@
       "notes": "claude mcp add --transport http defillama https://mcp.defillama.com/mcp; one-time auth; prefer over raw endpoints when connected."
     },
     {
-      "id": "morpho-graphql",
+      "id": "morpho-read-api",
       "answers": [
         "who curates this Morpho vault",
         "vault TVL and net APY",
         "vault allocations",
         "list the biggest curated vaults"
       ],
-      "base": "https://blue-api.morpho.org/graphql",
+      "base": "https://api.morpho.org",
       "auth": "keyless",
-      "example": "POST query BOTH types: vaults(...) for V1 and vaultV2s(...) for V2 (V2 fields are flat; netApy exists; role objects need subfields)",
-      "notes": "curator returns an address; resolve names via vaults.fyi or the app. A REST surface exists at api.morpho.org for single-vault lookups (documented paths only; the root 404s): verify on first use. GraphQL stays the enumerator."
+      "example": "GET BOTH /v0/vaults-v1?limit=1000 and /v0/vaults-v2?limit=1000; then /v0/vaults-v2/<chainId>:<address>/allocations and /v1/vaults-v2/<chainId>:<address>/apy-averages?lookback=seven_days (V1 uses /v0/vaults-v1/ for both)",
+      "notes": "Replaces the GraphQL API, which shuts down on January 31, 2027. The lists have no TVL and no sort by size: rank with defillama-yields first, then match here. APY is a realized average without rewards: add merkl. /v0/curators/<chainId>:<address>/details names a curator. Full recipe in references/data-sources.md."
     },
     {
       "id": "merkl",
@@ -145,7 +145,7 @@
       "key_env": "VAULTSFYI_API_KEY",
       "key_unlocks": "QUALITY KEY: per-vault composition, holders, redemption terms across 20+ networks. Credits-based, no free allowance (portal.vaults.fyi)",
       "example": "GET /v2/detailed-vaults/{network}/{id}; POST /beta/advanced-analytics/{network}/{id} for composition; /alpha/{network}/{id}/holders (alpha)",
-      "notes": "METERED: credits-based pay-per-request; a key alone is not consent to spend. State the cost and get the user's confirmation before each paid call unless they set an explicit allowance. Header is x-api-key, NOT Bearer. Transactional deposit/redeem endpoints exist: never call them. Keyless fallbacks: morpho-graphql, the app front end (fetchable), DeBank via browser tool."
+      "notes": "METERED: credits-based pay-per-request; a key alone is not consent to spend. State the cost and get the user's confirmation before each paid call unless they set an explicit allowance. Header is x-api-key, NOT Bearer. Transactional deposit/redeem endpoints exist: never call them. Keyless fallbacks: morpho-read-api, the app front end (fetchable), DeBank via browser tool."
     },
     {
       "id": "aave-graphql",

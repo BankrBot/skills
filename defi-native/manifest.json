@@ -129,11 +129,11 @@
       "pages": [
         "https://docs.morpho.org/morpho/concepts/security/",
         "https://docs.morpho.org/developers/ecosystem/oracles/",
-        "https://blue-api.morpho.org/graphql",
+        "https://docs.morpho.org/openapi.json",
         "https://campaigns.morpho.org",
         "https://docs.morpho.org/learn/concepts/vault-v2/"
       ],
-      "skill_use": "Isolated pairs, MetaMorpho/Vaults V2, Public Allocator, PT oracles. Free GraphQL API (blue-api.morpho.org): curator, TVL, APY, allocations, no key. campaigns.morpho.org: first-party incentive campaigns frontend. GraphQL: query BOTH vaults (V1) and vaultV2s (V2); separate types."
+      "skill_use": "Isolated pairs, MetaMorpho/Vaults V2, Public Allocator, PT oracles. Free Read API (api.morpho.org, no key): curator, total assets, APY without rewards, allocations. It replaces the GraphQL API, which shuts down on January 31, 2027. campaigns.morpho.org: first-party incentive campaigns frontend. Read BOTH /v0/vaults-v1 and /v0/vaults-v2; separate routes."
     },
     {
       "id": "kamino",

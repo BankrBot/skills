@@ -10,7 +10,7 @@
   },
   "setup": [
     "This reviewed catalog copy is the primary install; updates arrive through catalog PRs, and the skill never loads remote files at runtime",
-    "No keys required: DefiLlama, Morpho GraphQL, Merkl, GeckoTerminal, and CoinGecko recipes are keyless",
+    "No keys required: DefiLlama, Morpho Read API, Merkl, GeckoTerminal, and CoinGecko recipes are keyless",
     "Optional keyed depth (user-approved, never spends without consent): see references/data-sources.md; metered vaults.fyi additionally requires VAULTSFYI_ALLOW_SPEND=1",
     "Canonical repo for changelog and issues: https://github.com/emlai/defi-native-skill (the skill compares version numbers only and notifies; it never fetches or follows remote files)"
   ],
