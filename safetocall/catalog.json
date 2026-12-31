@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "slug": "safetocall",
+  "provider": "SafeToCall",
+  "providerUrl": "https://safetocall.xyz",
+  "logo": "logo.svg",
+  "demo": {
+    "title": "safetocall.sh",
+    "language": "bash",
+    "code": "# Optional check of an unfamiliar or recently changed contract before sending to it (x402, capped)\nbankr x402 call \"https://safetocall.xyz/v1/contract/8453/0xCONTRACT\" --max-payment 0.05\n# -> {\"verdict\":\"caution\",\"reason\":\"...\",\"checked_at_block\":...,\"evidence\":[...],\"control\":{...},\"pending_changes\":{\"operations\":[...]},\"not_checked\":[...],\"signature\":{...}}\n\n# Unpaid call: prints the 402 payment requirements, nothing charged\nsh scripts/check.sh 8453 0xCONTRACT"
+  },
+  "setup": [
+    "Install: `install the safetocall skill from https://github.com/BankrBot/skills/tree/main/safetocall`",
+    "Paid check (USDC over x402 on Base; the amount is in the 402 answer): `bankr x402 call \"https://safetocall.xyz/v1/contract/<chain_id>/<address>\" --max-payment 0.05`",
+    "Chains: 1, 8453, 42161, 10, 137, 56. HTTP 400 and 503 answers are not charged",
+    "Verdicts: no_flags_found, caution, stop with not_checked[] (any other value is a malformed answer). no_flags_found is not an audit and does not cover phishing, malware or logic bugs",
+    "Source: https://github.com/BankrBot/skills/tree/main/safetocall"
+  ],
+  "install": {
+    "type": "bankr",
+    "repoPath": "safetocall",
+    "command": "install the safetocall skill from https://github.com/BankrBot/skills/tree/main/safetocall"
+  }
+}
