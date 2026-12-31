@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "slug": "satswap",
+  "provider": "SATSWAP",
+  "providerUrl": "https://satswap.globalbtc.workers.dev",
+  "logo": "logo.png",
+  "demo": {
+    "title": "satswap.sh",
+    "language": "bash",
+    "code": "# 1. Price: no key, moves nothing\ncurl -s \"https://satswap.globalbtc.workers.dev/v1/price?sell=USDC&buy=ETH&amount=10\"\n\n# 2. Prepare an unsigned swap for your wallet\ncurl -s -X POST https://satswap.globalbtc.workers.dev/v1/prepare \\\n  -H 'content-type: application/json' \\\n  -d '{\"sell\":\"USDC\",\"buy\":\"ETH\",\"amount\":\"10\",\"taker\":\"0xYOUR_WALLET\"}' > response.json\n\n# 3. Check it against what you agreed to. Submit only on OK\nnode scripts/verify.mjs request.json response.json"
+  },
+  "setup": [
+    "No key or account needed",
+    "Turn on MFA and \"Enable arbitrary contract calls\" (bankr.bot, Security), and hold a little ETH on Base for gas",
+    "Fee: 0.05%, taken only if the swap succeeds. Builders can add their own fee of up to 0.5%",
+    "Submit a swap only after `scripts/verify.mjs` prints OK"
+  ],
+  "install": {
+    "type": "bankr",
+    "repoPath": "satswap",
+    "command": "install the satswap skill from https://github.com/BankrBot/skills/tree/main/satswap"
+  }
+}
