@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "slug": "base-rooms",
+  "provider": "Base Rooms",
+  "providerUrl": "https://baserooms.io",
+  "logo": "logo.svg",
+  "demo": {
+    "title": "check-before-you-buy.sh",
+    "language": "bash",
+    "code": "# Every tool, its inputs and price (free)\ncurl -s https://baserooms.io/.well-known/x402 | jq -r '.items[] | \"\\(.tool)  \\(.accepts[0].price)\"'\n\n# Is this token safe? See the terms first (free): Base USDC 0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913, amount 10000\nURL=\"https://os.baserooms.io/api/x402/token_safety?token=0x91bFD7025306c77170ED002c92F6a4716758FBa3\"\ncurl -s -D - -o /dev/null \"$URL\" | grep -i '^payment-required:' | cut -d' ' -f2 | tr -d '\\r' | base64 -d | jq '.accepts'\n\n# Terms match and you agree to pay: $0.01, no account\nbankr x402 call \"$URL\" --max-payment 0.01"
+  },
+  "setup": [
+    "No account or API key: calls are paid in USDC on Base, $0.002 to $0.02 each",
+    "Keep a little USDC on Base in the Bankr wallet",
+    "Ask \"is this token safe?\" with a contract address, and say yes to the price"
+  ],
+  "install": {
+    "type": "bankr",
+    "repoPath": "base-rooms",
+    "command": "install the base-rooms skill from https://github.com/BankrBot/skills/tree/main/base-rooms"
+  }
+}
