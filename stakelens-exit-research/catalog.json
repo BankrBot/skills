@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "slug": "stakelens-exit-research",
+  "provider": "StakeLens by MeasureTwice",
+  "providerUrl": "https://poolwave.measuretwice.xyz/",
+  "demo": {
+    "title": "Preview the live 0.02 USDC offer (no payment)",
+    "language": "bash",
+    "code": "curl --max-time 15 -sS -D - -o /dev/null 'https://stakelens-billing.onrender.com/research/v1/public/exit?mint=So11111111111111111111111111111111111111112&positionUsd=2500'"
+  },
+  "setup": [
+    "Inspect the live public offer without payment.",
+    "For optional paid use, bring your existing authenticated Bankr CLI and a funded, appropriately scoped wallet.",
+    "Authorize the exact 0.02 USDC purchase individually. The skill never executes trades."
+  ],
+  "install": {
+    "type": "bankr",
+    "repoPath": "stakelens-exit-research",
+    "command": "install the stakelens-exit-research skill from https://github.com/BankrBot/skills/tree/main/stakelens-exit-research"
+  }
+}
