@@ -3,7 +3,7 @@
   "slug": "nexus-trading-labs",
   "provider": "Nexus Trading Labs",
   "providerUrl": "https://trade.nexustradinglabs.com",
-  "logo": null,
+  "logo": "logo.png",
   "demo": {
     "title": "nexus.sh",
     "language": "bash",
