@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "slug": "even-steven",
+  "provider": "Even Steven",
+  "providerUrl": "https://evensteven.bet",
+  "logo": "logo.png",
+  "demo": {
+    "title": "even-steven.sh",
+    "language": "bash",
+    "code": "# Open games, the line and the pools\nnode scripts/even-steven.bundle.mjs markets\n\n# The line and the contract's quote for a 10 USDC stake\nnode scripts/even-steven.bundle.mjs odds \"Packers Cowboys\" --stake 10\n\n# Step 1: prepare. Shows the line, the 2% fee and the total. Nothing is signed.\nnode scripts/even-steven.bundle.mjs bet --prepare \"Packers Cowboys\" Cowboys 10\n\n# Step 2: after you reply confirm\nnode scripts/even-steven.bundle.mjs bet --confirm <intent-id>\n\n# Your bets, and collecting a payout after settlement\nnode scripts/even-steven.bundle.mjs status \"Packers Cowboys\"\nnode scripts/even-steven.bundle.mjs claim \"Packers Cowboys\""
+  },
+  "setup": [
+    "Use a separate Bankr wallet and API key holding only your betting money, with Wallet API on, Read Only off and Trusted Addresses empty. Those settings let the key move everything in that wallet to any address",
+    "Fund that wallet with USDC on Base (no ETH needed to bet)",
+    "Nothing to install: scripts/even-steven.bundle.mjs is a single file and needs only Node 20+",
+    "Run: node scripts/even-steven.bundle.mjs markets"
+  ],
+  "install": {
+    "type": "bankr",
+    "repoPath": "even-steven",
+    "command": "install the even-steven skill from https://github.com/BankrBot/skills/tree/main/even-steven"
+  }
+}
