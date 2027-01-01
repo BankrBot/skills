@@ -4,7 +4,7 @@
 //   node scripts/check.mjs 0x<40 hex> [--chain base|robinhood]   check one contract (both chains if none is named)
 //   node scripts/check.mjs NVDA [--chain base|robinhood]         the issuer's own contracts for a ticker or company
 //
-// It calls the public read-only Proof of Stock API (https://proofofstock.xyz, no key) and prints a short verdict in
+// It calls the public read-only Proof of Stock API (https://proofofstock.com, no key) and prints a short verdict in
 // fixed words. It never prints the raw JSON: a token that is not on the issuer's list has a symbol and a name its
 // creator chose, and they are not allowed into the agent's context. What it prints about such a token comes from
 // the issuer's list (the symbol it imitates, the issuer's own address), never from the token itself.
@@ -12,7 +12,7 @@
 
 import { pathToFileURL } from 'node:url'
 
-const API = 'https://proofofstock.xyz'
+const API = 'https://proofofstock.com'
 const CHAINS = ['base', 'robinhood']
 const ISSUER = { base: 'Coinbase', robinhood: 'Robinhood' }
 const ADDRESS = /^0x[0-9a-fA-F]{40}$/
@@ -30,15 +30,26 @@ const short = (a) => (ADDRESS.test(a || '') ? a.toLowerCase() : '?')
 function parse (argv) {
   const args = argv.slice()
   let chain = null
+  let usd = null
+  const weaker = args.includes('--weaker')
+  if (weaker) args.splice(args.indexOf('--weaker'), 1)
+  const u = args.indexOf('--buy')
+  if (u >= 0) {
+    const v = String(args[u + 1] || '')
+    if (!/^\d{1,6}(\.\d{1,2})?$/.test(v) || !(Number(v) > 0)) return { error: '--buy takes an amount in US dollars, such as --buy 50' }
+    usd = Number(v); args.splice(u, 2)
+  }
+  if (weaker && usd === null) return { error: '--weaker goes only with --buy' }
   if (args.filter((a) => a === '--chain' || a.startsWith('--chain=')).length > 1) return { error: 'give --chain once' }
   const i = args.indexOf('--chain')
   if (i >= 0) { chain = String(args[i + 1] || '').toLowerCase(); args.splice(i, 2) }
   const j = args.findIndex((a) => a.startsWith('--chain='))
   if (j >= 0) { chain = args[j].slice('--chain='.length).toLowerCase(); args.splice(j, 1) }
-  if (args.some((a) => a.startsWith('--'))) return { error: 'the only option is --chain base or --chain robinhood' }
+  if (args.some((a) => a.startsWith('--'))) return { error: 'the options are --chain base or robinhood, --buy <dollars> and --weaker' }
   const q = args.join(' ').trim()
   if (chain !== null && !CHAINS.includes(chain)) return { error: 'chain must be base or robinhood' }
-  if (ADDRESS.test(q)) return { kind: 'address', q: q.toLowerCase(), chains: chain ? [chain] : CHAINS }
+  if (usd !== null && !(ADDRESS.test(q) && chain)) return { error: '--buy needs the exact contract address and --chain' }
+  if (ADDRESS.test(q)) return { kind: 'address', q: q.toLowerCase(), chains: chain ? [chain] : CHAINS, usd, weaker }
   if (TICKER.test(q) && !q.startsWith('0x')) return { kind: 'ticker', q, chain }
   return { error: q.startsWith('0x') ? 'address must be 0x followed by 40 hex characters' : 'give a contract address (0x + 40 hex) or a ticker' }
 }
@@ -55,6 +66,33 @@ async function getJson (fetchImpl, path, timeoutMs) {
   } catch (_) {
     return { status: 0, body: null }
   } finally { clearTimeout(t) }
+}
+
+// check_before_buy's words are closed lists. Anything outside the shape below is not printed: the answer is data from a
+// server, and a token that is not listed carries text its creator chose.
+const DECISIONS = ['allow', 'deny', 'unknown']
+const WORD = /^[a-z][a-z0-9_]{1,40}$/
+const NUM = (v) => (typeof v === 'number' && Number.isFinite(v) && v > 0 ? v : null)
+const words = (list) => list.filter((w) => typeof w === 'string' && WORD.test(w)).slice(0, 12)
+
+/** check_before_buy's answer as fixed words, and the exit code: 0 only for allow. */
+function buyLines (r, usd, weaker) {
+  const b = r && r.body
+  if (!r || r.status !== 200 || !b || !DECISIONS.includes(b.decision) || !Array.isArray(b.rules)) {
+    const why = r && (r.status === 429 || r.status === 402) ? 'rate limited, try again in a minute' : 'the buy check could not be made'
+    return { code: 3, lines: [`Buy check: UNAVAILABLE (${why}). Do not treat this as allowed.`] }
+  }
+  const failed = words(b.rules.filter((x) => x && x.ok === false).map((x) => x.rule))
+  const unchecked = words(b.rules.filter((x) => x && x.ok !== true && x.ok !== false).map((x) => x.rule))
+  // An "allow" beside a failed or unchecked rule contradicts itself: read it the cautious way.
+  const decision = b.decision === 'allow' && (failed.length || unchecked.length) ? 'unknown' : b.decision
+  const lines = [`Buy check for $${usd}: ${decision.toUpperCase()}${weaker ? ' (weaker check, asked for with --weaker)' : ''}.`]
+  if (failed.length) lines.push(`  failed: ${failed.join(', ')}`)
+  if (unchecked.length) lines.push(`  could not be checked: ${unchecked.join(', ')}`)
+  const q = b.quote
+  if (q && NUM(q.tokens_out) && NUM(q.effective_price_usd)) lines.push(`  quote just now: about ${q.tokens_out} tokens at $${q.effective_price_usd.toFixed(2)} each. It expires within seconds.`)
+  lines.push(decision === 'allow' ? '  Allow is not an order: the user still confirms the trade.' : '  Do not buy on this answer. Tell the user which rules are above.')
+  return { code: decision === 'allow' ? 0 : decision === 'deny' ? 1 : 3, lines }
 }
 
 /** One chain's /verify answer as fixed words. */
@@ -116,6 +154,13 @@ export async function run (argv, { fetchImpl = globalThis.fetch, print = (s) => 
   print(`Proof of Stock: ${head} for ${p.q}`)
   for (const r of results) for (const l of r.lines) print(l)
   print(`Passport and proof: ${API}/?chain=${p.chains.find((c, k) => results[k].state === 'listed') || p.chains[0]}&address=${p.q}`)
+  // The buy check is asked only about a contract the issuer lists: for any other the answer above already says not to.
+  if (p.usd !== null) {
+    if (head !== 'ISSUER-LISTED') { print(`Buy check: not asked, the contract is not issuer-listed on ${p.chains[0]}.`); return states.includes('unavailable') && !states.includes('impostor') && !states.includes('delisted') ? 3 : 1 }
+    const buy = buyLines(await getJson(fetchImpl, `/api/check_before_buy?chain=${p.chains[0]}&token=${p.q}&usd=${p.usd}${p.weaker ? '&strict=false' : ''}`, Math.max(timeoutMs, 30000)), p.usd, p.weaker)
+    for (const l of buy.lines) print(l)
+    return buy.code
+  }
   print('This is a registry check, not advice. It never approves a trade by itself.')
   // 0 only when every chain checked answered and the contract is listed: a listing on one chain while the other could
   // not be read is not a clean yes (outside review, 21.11). Name the chain with --chain to check just one.

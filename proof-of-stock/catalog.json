@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "slug": "proof-of-stock",
   "provider": "Proof of Stock",
-  "providerUrl": "https://proofofstock.xyz",
+  "providerUrl": "https://proofofstock.com",
   "logo": "logo.svg",
   "demo": {
     "title": "check-before-buy.txt",
@@ -13,7 +13,8 @@
     "Install the skill with the button below",
     "Say: \"is 0x… the real NVIDIA token?\" to check a contract",
     "Say: \"which contract is Coinbase's TSLA?\" to get the issuer's own address before you buy",
-    "No key, no wallet: the check is read-only"
+    "Say: \"check a $50 buy of that contract on Base\" for allow, deny or unknown with a live quote",
+    "No key, no wallet: the checks are read-only"
   ],
   "install": {
     "type": "bankr",
