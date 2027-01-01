@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "slug": "analyzer-finance",
+  "provider": "Analyzer Finance",
+  "providerUrl": "https://analyzer.finance/agents/",
+  "logo": "logo.png",
+  "demo": {
+    "title": "token-check.sh",
+    "language": "bash",
+    "code": "# Free: live products and prices across 9 chains\ncurl -s https://analyzer.finance/api/v1/agent-sales/products\n\n# $0.02 over x402 (Base, Solana & 7 more chains): check a token before a swap\n# GET https://analyzer.finance/api/v1/agent-sales/x402/token-security?chain=base&token_address=0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913&channel=directory"
+  },
+  "setup": [
+    "No account and no API key. Pay per call in USDC/stablecoins over x402 v2 across 9 mainnet chains (including Base, Solana, Arc and X Layer).",
+    "Start with the free catalog, product list, preflight checks and real samples, or buy a prepaid credit pack ($5/$25/$100)."
+  ],
+  "install": {
+    "type": "bankr",
+    "repoPath": "analyzer-finance",
+    "command": "install the analyzer-finance skill from https://github.com/BankrBot/skills/tree/main/analyzer-finance"
+  }
+}
