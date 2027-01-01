@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "slug": "keel-indicators",
+  "provider": "Keel",
+  "providerUrl": "https://usekeel.io/indicators",
+  "logo": "logo.png",
+  "demo": {
+    "title": "keel-indicators.sh",
+    "language": "bash",
+    "code": "# 1. Free: price the call (the latest 4h RSI of the 20 most traded Hyperliquid perps)\ncurl -s \"https://usekeel.io/indicators/v1/quote?indicator=rsi&universe=top:20&tf=4h\" | jq '{price_usd, cells}'\n# -> {\"price_usd\": \"0.10\", \"cells\": 20}: tell the user the price and ask before paying\n\n# 2. Free: check the terms before paying, redirects off\nURL=\"https://usekeel.io/indicators/v1/rsi?universe=top:20&tf=4h\"\ncurl -s --max-redirs 0 -D - -o /dev/null \"$URL\" | grep -i '^payment-required:' | cut -d' ' -f2 | tr -d '\\r' | base64 -d | jq '{resource: .resource.url, terms: (.accepts[0] | {scheme, network, asset, amount, payTo})}'\n# check: exact, eip155:8453, USDC 0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913, amount 100000 ($0.10),\n# payTo 0xfF8731D9B2a72A07461D922af25806DD0d86E168, resource https://usekeel.io/indicators/v1/rsi\n\n# 3. Paid, only after the user's yes: Bankr pays from your wallet, capped at the quote\nbankr x402 call \"$URL\" --max-payment 0.10\n# -> {\"meta\": {...}, \"data\": [{\"coin\": \"BTC\", \"value\": ..., \"bar\": \"...\"}, ...]}: sort by value"
+  },
+  "setup": [
+    "Install the skill with the button below",
+    "Hold a little USDC on Base in your Bankr wallet: a latest value costs $0.01 for one coin and $0.01 per coin up to $0.10 for many; every price is quoted free before you pay",
+    "Ask for an indicator on Hyperliquid perps: \"RSI for BTC on the 4h\", \"which of the top 50 perps are oversold\", \"ETH's daily ATR over the last year\"",
+    "No Keel account or API key: each call is paid on its own with x402 (USDC on Base). Every indicator is listed at https://usekeel.io/indicators"
+  ],
+  "install": {
+    "type": "bankr",
+    "repoPath": "keel-indicators",
+    "command": "install the keel-indicators skill from https://github.com/BankrBot/skills/tree/main/keel-indicators"
+  }
+}
