@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "slug": "relay-exit-preview",
+  "provider": "Relay Desk",
+  "providerUrl": "https://relay-desk-x402.tetsukusmoto.chatgpt.site/exit",
+  "logo": null,
+  "demo": {
+    "title": "coverage.sh",
+    "language": "bash",
+    "code": "bankr prompt \"Use relay-exit-preview once for 100 native USDC to DAI on Base with a nominal loss limit of 50 basis points. I authorize sharing these two example numbers with Relay Desk for this free preview only. Show both pools and the observation time if verified. Never sign, pay or trade.\""
+  },
+  "setup": [
+    "Install relay-exit-preview in a host with a trusted clock and a plain HTTPS client that can disable credentials, redirects, retries and automatic payments.",
+    "Supply a whole native USDC amount and a nominal loss limit in basis points, each between 1 and 10000. Approve sending these two numbers to Relay Desk.",
+    "The preview is free. It requires no Relay Desk account, API key, wallet or funds. It reports pool coverage only. It cannot determine the DAI proceeds or test your limit."
+  ],
+  "install": {
+    "type": "bankr",
+    "repoPath": "relay-exit-preview",
+    "command": "install the relay-exit-preview skill from https://github.com/BankrBot/skills/tree/main/relay-exit-preview"
+  }
+}
