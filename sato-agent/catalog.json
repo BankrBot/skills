@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "slug": "sato-agent",
+  "provider": "Sato Hub",
+  "providerUrl": "https://satohub.ai/kit",
+  "logo": "logo.png",
+  "demo": {
+    "title": "compare-chains.sh",
+    "language": "bash",
+    "code": "# Compare the installed kit’s capabilities by chain\nsato-agent chains --json"
+  },
+  "setup": [
+    "Follow https://github.com/satohubai/sato-agent/tree/v0.7.2#quickstart to install the CLI separately. Stop before wallet setup.",
+    "Confirm `sato-agent` is on the agent’s PATH. No wallet setup is needed for this lookup.",
+    "Ask which chains support both swaps and x402 payments."
+  ],
+  "install": {
+    "type": "bankr",
+    "repoPath": "sato-agent",
+    "command": "install the sato-agent skill from https://github.com/BankrBot/skills/tree/main/sato-agent"
+  }
+}
