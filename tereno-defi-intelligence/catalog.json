@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "slug": "tereno-defi-intelligence",
+  "provider": "Tereno",
+  "providerUrl": "https://www.tereno.xyz",
+  "logo": "logo.png",
+  "demo": {
+    "title": "tereno-preflight.sh",
+    "language": "bash",
+    "code": "# 1. Free discovery: check existing reusable work and live pricing first\ncurl -s -X POST \"https://www.tereno.xyz/api/v1/work/discovery?via=bankr\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"subject\":\"0x<BASE_TOKEN_ADDRESS>\",\"objective\":\"check exit viability and launch risk on Base\"}'\n\n# 2. Paid pre-execution exit simulation via Bankr x402 (USDC on Base/Polygon, indicative $0.02-$0.07)\n#    Verify host https://www.tereno.xyz, scheme exact, USDC, payTo 0xfbF218ACCBb0D57fc4E8fc3E2A885C910c4C9e94, amount <= $0.10.\n#    Always cap with --max-payment and omit -y so payment confirmation remains active:\nbankr x402 call \"https://www.tereno.xyz/api/v1/capabilities/token.launch.guard/invoke?address=0x<BASE_TOKEN_ADDRESS>&via=bankr\" \\\n  --max-payment 0.10\n\n# 3. Counterparty & sanctions screening (chain-agnostic, indicative $0.01-$0.06):\nbankr x402 call \"https://www.tereno.xyz/api/v1/capabilities/entity.evidence/invoke?via=bankr\" \\\n  -X POST -d '{\"query\":\"Circle Internet Group\"}' --max-payment 0.10"
+  },
+  "setup": [
+    "Install the canonical skill: `npx skills add tereno-xyz/skills --skill tereno-defi-intelligence` (or in Bankr chat: `install the tereno-defi-intelligence skill from https://github.com/tereno-xyz/skills/tree/66a09cf91e65cf6de9ee27cf90a97a3ca3f26613/skills/tereno-defi-intelligence`)",
+    "No account or API key required for x402 pay-per-use calls or 1 free daily check over remote MCP (`https://www.tereno.xyz/api/mcp?via=bankr`)",
+    "Paid calls only target `https://www.tereno.xyz/api/v1/capabilities/*/invoke` (`scheme: exact`, USDC on Base `eip155:8453` or Polygon `eip155:137`, `payTo: 0xfbF218ACCBb0D57fc4E8fc3E2A885C910c4C9e94`, hard ceiling `$0.10`; disable redirects on custom clients)",
+    "Always inspect live price first via free `/api/v1/quotes` or `/api/v1/work/discovery`, cap with `--max-payment 0.10`, and never blind-retry a timed-out payment without reconciling first",
+    "Canonical source (pinned v1.2.0): https://github.com/tereno-xyz/skills/tree/66a09cf91e65cf6de9ee27cf90a97a3ca3f26613/skills/tereno-defi-intelligence"
+  ],
+  "install": {
+    "type": "external",
+    "provider": "Tereno",
+    "command": "npx skills add tereno-xyz/skills --skill tereno-defi-intelligence",
+    "reference": "https://github.com/tereno-xyz/skills/tree/66a09cf91e65cf6de9ee27cf90a97a3ca3f26613/skills/tereno-defi-intelligence"
+  }
+}
