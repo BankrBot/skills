@@ -35,6 +35,7 @@ test("preserve exact units and reject unusable bridge results", async t => {
   });
   const read = () => quote("bridge", "9007199254.740993");
   const clean = await read();
+  assert.equal(clean.review, "https://www.bitpont.com/bridge/ethereum/usdc/base/usdc/#bridgeTicket");
   assert.equal(clean.minimumUSDC, "8900000000.000000");
   assert.equal(clean.inputFeeUSDC, "36028797.018963");
   assert.equal(clean.additionalSourceFeeETH, undefined);
@@ -82,6 +83,7 @@ test("show a swap's output fee separately and reject stale or mismatched estimat
   });
   const read = () => quote("swap", "0.01");
   const x = await read();
+  assert.equal(x.review, "https://www.bitpont.com/swap/sol/usdc/#swap-workspace");
   assert.equal(x.expectedUSDC, "0.561096");
   assert.equal(x.minimumUSDC, "0.558291");
   assert.equal(x.outputFeeUSDC, "0.002253");

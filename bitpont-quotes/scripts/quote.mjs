@@ -81,7 +81,7 @@ export async function quote(route, input, slippageBps = 50) {
     // Jupiter quotes net output. Allow one base unit of rounding when reconstructing its fee.
     const difference = BigInt(fee.amount) - output * 40n / 9960n;
     check(BigInt(fee.amount) > 0n && difference >= -1n && difference <= 1n);
-    result.review = origin + "/swap/sol/usdc/";
+    result.review = origin + "/swap/sol/usdc/#swap-workspace";
   } else {
     check(resource === "agent.bridgeQuote" && d.provider === "debridge" &&
       d.executable === false && (d.warning === null || d.warning === ""));
@@ -100,7 +100,7 @@ export async function quote(route, input, slippageBps = 50) {
       result.additionalSourceFeeETH = display(extra.amount, 18);
     }
     result.provider = "deBridge";
-    result.review = origin + "/bridge/ethereum/usdc/base/usdc/";
+    result.review = origin + "/bridge/ethereum/usdc/base/usdc/#bridgeTicket";
   }
   // An envelope may shorten a quote but cannot replace the bridge provider's deadline.
   if (!swap) check(d.expiresAt != null, "Missing bridge quote deadline.");

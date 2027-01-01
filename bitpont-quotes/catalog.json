@@ -3,6 +3,7 @@
   "slug": "bitpont-quotes",
   "provider": "Bitpont",
   "providerUrl": "https://www.bitpont.com/",
+  "logo": "logo.png",
   "demo": {
     "title": "preview.mjs",
     "language": "javascript",
