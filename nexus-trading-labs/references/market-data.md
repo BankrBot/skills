@@ -18,9 +18,12 @@ Use before placing a trade when the user asks "what's BTC at?" or to size a posi
 GET https://og.nexustradinglabs.com/funding-rate?symbol=BTC
 ```
 
-Returns `{ symbol, fundingRate, fundingRatePct, nextFundingTime, estFundingRate }`.
+Returns `{ symbol, fundingRate, fundingRatePct, fundingIntervalHours, fundingSummary, nextFundingTime, estFundingRate }`, among others.
 
-High positive funding → longs pay shorts → bearish signal. High negative → shorts pay longs → bullish signal. Check this before sizing a leveraged position.
+Positive = longs pay shorts. Negative = shorts pay longs. It is charged every `fundingIntervalHours` hours, which differs by market: read it
+from the reply, never assume 8h. `null` = the interval is unread.
+
+Funding is a cost or an income of holding, not a signal. How to describe it: references/intel.md → "Describe, never predict".
 
 ---
 
@@ -41,7 +44,8 @@ All price + market data for a symbol in one call.
 | HTTP | Meaning |
 |---|---|
 | 400 | Bad request — missing params, validation failed, or Orderly error |
-| 401 | Auth failure — missing walletSig, wallet not registered, or invalid Bankr API key |
+| 401 | Auth failure — missing or expired `session` (`session_required`: sign a fresh one), missing/expired Lab signature (`labAuth`), wallet not registered, or an invalid Bankr API key |
+| 409 | `key_required` / `key_expired` — the wallet has no live trading key: run the Registration Flow, then retry |
 | 403 | Forbidden — Bankr key has `allowedRecipients` set |
 | 404 | Not found — symbol, order, or resource doesn't exist |
 | 500 | Worker internal error — do not retry |
@@ -49,7 +53,10 @@ All price + market data for a symbol in one call.
 
 | `error` field | Cause | Fix |
 |---|---|---|
-| `walletSig_required` | Missing walletSig or walletAddress | Call sign_message first |
+| `session_required` | Missing, expired or ended session, or no walletAddress | Mint and sign a fresh session (`GET /v2/session/new`), retry once |
+| `walletSig_required` | An out-of-date endpoint still asking for the retired static signature | Stop and tell the user; never sign `nexus-trading-key-v1` |
+| `sign_to_save` / `sign_to_read` (401) | Lab write, full Lab read, comment, reaction or notification change without a valid `labAuth`; `reason` says why | Sign the Lab message (feed-leaderboard.md → "The Lab signature"); nothing was written |
+| `published_permanent` (409) | Tried to delete a published call | Published calls are permanent; nothing to fix |
 | `wallet_not_registered` | No Orderly account in KV | Run registration flow |
 | `insufficient_margin` | Not enough free collateral | Reduce size, add leverage, or deposit |
 | `below_min_notional` | Order below Orderly minimum (~$10) | Increase notional |
@@ -77,7 +84,7 @@ All price + market data for a symbol in one call.
 | Orderly public API | ~20 req/s |
 | Bankr /wallet/sign | Avoid calling more than once per trade |
 
-**Best practice:** One `sign_message` per session. Reuse walletSig for all endpoints — don't re-sign before each call.
+**Best practice:** One session signature per 24 hours. Reuse the `session` object for all endpoints — don't re-sign before each call. Only the going-live challenge is signed per action.
 
 ---
 

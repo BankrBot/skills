@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "slug": "empire-builder",
+  "provider": "Empire Builder",
+  "providerUrl": "https://www.empirebuilder.world",
+  "logo": "logo.png",
+  "demo": {
+    "title": "empire-builder.txt",
+    "language": "text",
+    "code": "You: pay 10% of our treasury's ZABAL to the top 50 stakers, weighted by stake\nAgent: That is about 51,800,000 ZABAL. I'll sign \"Empire Builder: prepare one weighted payout … 10% of ZABAL to the top 50, at most 52,000,000\". OK?\nYou: ok\nAgent: (prepares the payout, then checks who is paid and how much against the stakers board it reads itself)\n       Checked: 50 wallets on Base, 1 transaction, 51,812,340 ZABAL. This can't be undone. Send?\nYou: yes\nAgent: Paid. It's recorded in the empire's history: basescan.org/tx/0x…\n\nYou: who leads our holders board?\nAgent: (reads the leaderboard, no key needed) Here are the top 10 with scores and boosts.\n\nYou: give anyone holding our NFT a 1.5x boost\nAgent: (signs with your Bankr wallet and adds the booster) Done. It applies from the next refresh."
+  },
+  "setup": [
+    "Install: `install the empire-builder skill from https://github.com/BankrBot/skills/tree/main/empire-builder`",
+    "Lookups need no key: ask about any empire, leaderboard or reward history",
+    "For changes, ask the Empire Builder team for an API key (https://discord.gg/6g8syHhvs9) and set it as EMPIRE_API_KEY",
+    "Payouts and burns: your Bankr wallet must own the treasury. Turn on MFA, then \"Enable arbitrary contract calls\", and keep ETH for gas on Base or Arbitrum",
+    "Bankr spend limits don't count treasury payouts: the agent checks each one against the leaderboard and a maximum you agree, and asks you before every send"
+  ],
+  "install": {
+    "type": "bankr",
+    "repoPath": "empire-builder",
+    "command": "install the empire-builder skill from https://github.com/BankrBot/skills/tree/main/empire-builder"
+  }
+}

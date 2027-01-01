@@ -21,7 +21,7 @@ USD limits accept `1` to `1,000,000` (`1,000` without MFA). `0` is rejected, so 
 
 ### Without MFA
 
-Until the account owner turns on MFA, the daily and per-transaction limits stay on at $1,000 or less, price impact protection stays on at 25% or less, NFT transfers allow at most 5 a day, and arbitrary contract calls stay off: `/wallet/submit` and `/wallet/sign` for transactions, typed data or 32-byte messages answer `403` with `code: "MFA_REQUIRED"`, and the agent's contract tools refuse the same way. Tightening always works. Turning MFA off brings the settings back inside these caps; turning it on leaves contract calls off until the owner switches them on. Partner-provisioned wallets have no login, so these caps don't apply to them, and their NFT transfers keep a daily count of 5 instead of a window.
+Until the account owner turns on MFA, the daily and per-transaction limits stay on at $1,000 or less, price impact protection stays on at 25% or less, NFT transfers allow at most 5 a day, and arbitrary contract calls stay off: `/wallet/submit` and `/wallet/sign` for transactions, typed data or 32-byte messages answer `403` with `code: "MFA_REQUIRED"`, and the agent's contract tools refuse the same way. Tightening always works. Turning MFA off brings the settings back inside these caps; turning it on leaves contract calls off until the owner switches them on, and on a wallet holding a larger balance the caps stay for 24 hours after MFA goes on. Partner-provisioned wallets have no login, so these caps don't apply to them, and their NFT transfers keep a daily count of 5 instead of a window.
 
 ### Spend limits are enforced everywhere
 
@@ -90,7 +90,7 @@ One key can serve the Agent API, the Wallet API and the LLM gateway. A separate 
 - Polymarket buys and sells.
 - Hyperliquid perp and spot trades, closes and deposits, and opening Avantis positions. Withdrawing from Hyperliquid to your own wallet still works.
 - NFT purchases, Seadrop and Manifold mints, listings, accepting offers and creating collection offers.
-- Airdrops (both the general and the top-members tool), and scheduled prompt automations.
+- Airdrops (both the general and the top-members tool), scheduled prompt automations, and the agent's raw transactions, contract writes and contract deploys (a listed contract could still pay an unlisted address through its arguments).
 - Over the Wallet API: every `/wallet/submit`, and `/wallet/sign` for `eth_signTransaction`, `eth_signTypedData_v4` and a 32-byte `personal_sign` message (`403 Restricted API key`). The agent's `sign_data` refuses typed data and 32-byte messages the same way. Other messages, such as logins, still sign.
 
 The agent's error names the action and points at the key administrator. It isn't transient, so retrying won't help. Swaps are unaffected because their output returns to the wallet. If an agent needs these operations, give it a key without an allowlist and bound it with wallet spend limits and an IP allowlist instead.

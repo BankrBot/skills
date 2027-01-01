@@ -5,20 +5,26 @@
 > All endpoints shipped + smoke-tested (2026-06-02). Companion to `bankr-agent-spec.md`.
 
 ## What it is (tell the user)
-"Nexus can run an autonomous trading bot on your account. It hunts funding-rate +
+"Nexus can run an autonomous trading strategy on your account. It hunts funding-rate +
 open-interest edges 24/7 inside hard limits you set. It uses an **order-only key —
 it can trade but never withdraw your funds.** Starts in risk-free PAPER mode; you
 flip it live when you trust it."
 
 ## Auth model
-- **Every mutation requires `walletSig`** from `sign_message('nexus-trading-key-v1')` — including PAPER.
-  Agent control (activate, mode, config, deactivate, kill) changes account state, so the server ecrecovers
-  the signature and requires it to resolve to the agent's own wallet; otherwise `401 walletSig_required`.
-  Pass it in the JSON body, never a query string. Only `GET /agent/{addr}` is public (read-only).
-- **ASSISTED / AUTONOMOUS** (live) use that same `walletSig` to ALSO derive the order-only key. The wallet
-  must already be registered (`/proxy/bankr-register`); if not, register first then retry.
-- **AUTONOMOUS** also needs `confirm: "GO LIVE"` — ALWAYS get an explicit yes from the user before sending it.
-- The signature is deterministic; reuse the session sig you already hold rather than re-prompting per call.
+- **Every mutation requires the trading `session`** (SKILL.md, "CRITICAL": `GET /v2/session/new` → sign its
+  `message` → `{session, issued, expires, sig}`) — including PAPER. Agent control (activate, mode, config,
+  deactivate, kill, webhooks) changes account state, so the server checks the session was signed by the agent's
+  own wallet; otherwise `401 session_required`. Pass it in the JSON body, never a query string. Only
+  `GET /agent/{addr}` is public (read-only). One session lasts 24 hours: reuse it, mint a new one when it expires.
+- **ASSISTED / AUTONOMOUS** (live) trade with the wallet's registered trading key (random, `read,trading`, 30 days;
+  it can never withdraw). No key → `409 key_required` (expired → `409 key_expired`): run the Registration Flow
+  (`POST /v2/key/bankr-register`), then retry. The agent opens nothing whose max hold runs past the key's expiry,
+  and nothing at all without `maxHoldHours`: always set it on a live config.
+- **AUTONOMOUS** also needs `confirm: "GO LIVE"` — ALWAYS get an explicit yes from the user before sending it —
+  and the going-live challenge: `GET /auth/challenge?wallet={addr}&action=agent.activate` (activate) or
+  `action=agent.mode` (mode) → `sign_message({message: challenge})` → add `nonce` + `v2Sig` to the body. Raising
+  `capitalPerTrade` or `leverage` on an AUTONOMOUS agent needs the same with `action=agent.config`. 120 s, single
+  use: fetch it after the user's yes, right before the call.
 
 ## Config — the full control surface (all of this is user-set)
 
@@ -66,6 +72,9 @@ for users who don't want to fade a strong trend. Set via config, e.g.
 
 ## Strategy presets (one-line deploys)
 
+> The strategies on Nexus's public /proof page are not these presets. To start one of those by its name (Paper or Dry run by
+> call; Assisted or Live through the /proof copy sheet), use references/strategy-start.md.
+
 Curated configs the user can name directly. Apply the preset's `config` on
 `activate`/`mode`, keeping the user's chosen mode (default PAPER — presets do NOT set
 mode). PRO presets need Nexus PRO (PRO-check first; else suggest a free preset).
@@ -81,29 +90,33 @@ Scale `capitalPerTrade` down if free collateral is low (capital guardrail below)
 | **Mean Reversion Fade** *(PRO · fade)* | `{signalMode:"MEAN_REVERSION", symbols:["PERP_BTC_USDC","PERP_ETH_USDC"], leverage:6, capitalPerTrade:30, tpPercent:1.5, slPercent:1, maxHoldHours:3, maxTradesPerDay:10, maxDailyLossUsdc:12, priceChangeThreshold:0.7}` | **PRO** |
 
 > "deploy the Funding Scalper preset in paper" → `activate {mode:"PAPER", config:{…Funding Scalper…}}`.
-> "load Mean Reversion Fade and go live" → PRO-check → confirm GO LIVE → `mode {mode:"AUTONOMOUS", confirm:"GO LIVE", walletSig, …}` after applying the preset config. Combine a preset with `respectRegime:true` for a trend-aware version.
+> "load Mean Reversion Fade and go live" → PRO-check → confirm GO LIVE → `mode {mode:"AUTONOMOUS", confirm:"GO LIVE", session, nonce, v2Sig, …}` after applying the preset config. Combine a preset with `respectRegime:true` for a trend-aware version.
 
 ## Intents → calls
 
-**⚠️ AUTH: every agent MUTATION below requires `walletSig` = `sign_message('nexus-trading-key-v1')` in the
-JSON body** — including PAPER activate/mode and config changes. The server ecrecovers it and rejects
-(`401 walletSig_required`) unless it resolves to the agent's own wallet. NEVER pass it in a query string. Only
-`GET /agent/{addr}` is public. Reuse the session signature you already hold.
+**⚠️ AUTH: every agent MUTATION below requires the trading `session` in the JSON body** — including PAPER
+activate/mode and config changes. The server rejects it (`401 session_required`) unless the agent's own wallet
+signed it. NEVER pass it in a query string. Only `GET /agent/{addr}` is public. Reuse the session you hold. Calls
+marked ⚡ also need the going-live challenge (`nonce`, `v2Sig`).
 
 | User says | Call |
 |---|---|
-| "Deploy my agent (paper) on BTC, $30/trade 5x" | `POST /agent/{addr}/bankr/activate` `{mode:"PAPER", config:{symbols:["PERP_BTC_USDC"],capitalPerTrade:30,leverage:5}, walletSig}` |
-| "Arm it in assisted mode" | `POST /agent/{addr}/bankr/activate` `{mode:"ASSISTED", walletSig}` |
-| "Make it live / go autonomous" | confirm first → `POST /agent/{addr}/bankr/mode` `{mode:"AUTONOMOUS", confirm:"GO LIVE", walletSig}` |
-| "Pause my agent" | `POST /agent/{addr}/bankr/mode` `{mode:"ASSISTED", walletSig}` |
-| "Set it back to paper" | `POST /agent/{addr}/bankr/mode` `{mode:"PAPER", walletSig}` |
-| "Change to $20/trade at 3x" | `POST /agent/{addr}/bankr/activate` `{mode:<current>, config:{capitalPerTrade:20,leverage:3}, walletSig}` |
-| "Deploy the Blue-Chip Confluence preset (paper)" | `POST /agent/{addr}/bankr/activate` `{mode:"PAPER", config:{…preset…}, walletSig}` (see Strategy presets) |
-| "Turn on the market regime filter" | `POST /agent/{addr}/bankr/activate` `{mode:<current>, config:{respectRegime:true}, walletSig}` |
+| "Deploy my agent (paper) on BTC, $30/trade 5x" | `POST /agent/{addr}/bankr/activate` `{mode:"PAPER", config:{symbols:["PERP_BTC_USDC"],capitalPerTrade:30,leverage:5}, session}` |
+| "Arm it in assisted mode" | `POST /agent/{addr}/bankr/activate` `{mode:"ASSISTED", session}` |
+| "Make it live / go autonomous" | confirm first → ⚡ `POST /agent/{addr}/bankr/mode` `{mode:"AUTONOMOUS", confirm:"GO LIVE", session, nonce, v2Sig}` (challenge `agent.mode`) |
+| "Pause my agent" | `POST /agent/{addr}/bankr/mode` `{mode:"ASSISTED", session}` |
+| "Set it back to paper" | `POST /agent/{addr}/bankr/mode` `{mode:"PAPER", session}` |
+| "Change to $20/trade at 3x" | `PUT /agent/{addr}/config` `{config:{capitalPerTrade:20,leverage:3}, session}` (⚡ challenge `agent.config` only if AUTONOMOUS and either number goes up) |
+| "Deploy the Blue-Chip Confluence preset (paper)" | `POST /agent/{addr}/bankr/activate` `{mode:"PAPER", config:{…preset…}, session}` (see Strategy presets) |
+| "Turn on the market regime filter" | `POST /agent/{addr}/bankr/activate` `{mode:<current>, config:{respectRegime:true}, session}` |
+| "Run Quiet reclaim on paper" / any Nexus strategy by name | `POST /agent/{addr}/start` `{strategy, mode:"paper", session}` (references/strategy-start.md) |
+| "Start Quiet reclaim as a dry run" (a strategy the agent isn't on yet) | `POST /agent/{addr}/start` `{strategy, mode:"dry run", session}` (references/strategy-start.md). Settings left out use the strategy's own |
+| "Switch my agent to dry run" / "do a dry run" with an agent already set up, named strategy or own settings | wait until `state.current_position` is `null`, then `POST /agent/{addr}/bankr/mode` `{mode:"dry_run", session}`. Coins, margin and leverage stay. Never `/start` here: it resets whatever you leave out |
+| "Tell me when BTC hits 60k" | a price alert, not the agent: references/price-alerts.md |
 | "How's my agent?" | `GET /agent/{addr}` → format `state` (public read, no sig) |
 | "Fund my agent $50" | `POST /deposit/prepare` `{wallet, amount:50, accountId}` → sign+submit, then suggest capital (below) |
-| "Stop my agent" | `DELETE /agent/{addr}` `{walletSig}` (⚠️ warn: leaves an open position unmanaged — offer KILL) |
-| "Kill it / close everything" | `POST /agent/{addr}/kill` `{walletSig}` |
+| "Stop my agent" | `DELETE /agent/{addr}` `{session}` (⚠️ warn: leaves an open position unmanaged — offer KILL) |
+| "Kill it / close everything" | `POST /agent/{addr}/kill` `{session}` (no challenge: stopping stays one call) |
 | "Top Nexus agents" | `GET /agents/leaderboard` |
 | "Is the record real?" | `GET /agents/ledger` (SHA-256 root + on-chain anchor) |
 
@@ -112,12 +125,14 @@ JSON body** — including PAPER activate/mode and config changes. The server ecr
 ```
 suggestedCapital = floor(freeCollateral * 0.6)
 ```
-Read balance via `POST /balance` `{walletAddress, walletSig}` (never put the signature in a query string — it's
-a replayable credential that can leak into logs/proxies). Never set `capitalPerTrade` above
+Read balance via `POST /balance` `{walletAddress, session}` (never put the session in a query string — it's a
+credential that can leak into logs/proxies until it expires). Never set `capitalPerTrade` above
 ~60% of free collateral, or live entries will margin-reject. State it:
 "With $52 free, I'd run ~$30/trade so margin keeps a buffer."
 
 ## Status formatter (from `GET /agent/{addr}` → `state`)
+Say what the position is from `config.mode`: simulated (Paper), hypothetical (Dry run), real once confirmed (Assisted, Live), or
+unverified. Rules and empty states: references/strategy-start.md → "Check on it".
 ```
 🟢 {mode} · {active ? "ON" : "OFF"}
 {current_position ? "in {dir} {symbol} @ {entry}, {pnl_percent}%" : "flat — waiting on a confluence signal"}
