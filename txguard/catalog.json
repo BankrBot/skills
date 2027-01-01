@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "slug": "txguard",
+  "provider": "TxGuard",
+  "providerUrl": "https://txguard.app",
+  "logo": "logo.svg",
+  "demo": {
+    "title": "txguard-token-check.sh",
+    "language": "bash",
+    "code": "# Free token honeypot / sell-tax check before buying (no key, no payment)\ncurl -sS -X POST https://txguard.app/v1/token-check \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"chain\":\"base\",\"token\":\"0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913\"}'\n\n# Free simulation of a transaction before signing\ncurl -sS -X POST https://txguard.app/v1/verdict \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"chain\":\"base\",\"from\":\"0xWALLET\",\"to\":\"0xCONTRACT\",\"data\":\"0xCALLDATA\",\"value\":\"0\"}'"
+  },
+  "setup": [
+    "No signup, API key or payment needed for the free verdicts",
+    "Check a token: POST https://txguard.app/v1/token-check with {\"chain\":\"base\",\"token\":\"0xTOKEN\"}",
+    "Simulate a transaction before signing: POST https://txguard.app/v1/verdict",
+    "Optional full forensic reports over x402 (0.005-0.01 USDC on Base), only with the user's consent"
+  ],
+  "install": {
+    "type": "bankr",
+    "repoPath": "txguard",
+    "command": "install the txguard skill from https://github.com/BankrBot/skills/tree/main/txguard"
+  }
+}
