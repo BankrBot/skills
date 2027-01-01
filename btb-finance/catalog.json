@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "slug": "btb-finance",
+  "provider": "BTB Finance",
+  "providerUrl": "https://btb.finance",
+  "logo": "logo.png",
+  "demo": {
+    "title": "btb-finance.sh",
+    "language": "bash",
+    "code": "# Lower risk pools on Base, with a grade and the result against just holding\ncurl \"https://btb.finance/api/v1/pools?chain=base&maxRisk=B&sortBy=apr&limit=5\"\n\n# USDC vaults on Base with real 7 and 30 day rates\ncurl \"https://btb.finance/api/v1/yield/vaults?token=USDC&chain=base&limit=5\"\n\n# Check a token before a swap\ncurl \"https://btb.finance/api/v1/tokens/base/0x22af33fe49fd1fa80c7149773dde5890d3c76f3b/quick-check\""
+  },
+  "setup": [
+    "No key and no signup for normal use",
+    "Optional: connect the MCP server https://mcp.btb.finance",
+    "Optional: a free key for more calls at https://btb.finance/account"
+  ],
+  "install": {
+    "type": "bankr",
+    "repoPath": "btb-finance",
+    "command": "install the btb-finance skill from https://github.com/BankrBot/skills/tree/main/btb-finance"
+  }
+}
