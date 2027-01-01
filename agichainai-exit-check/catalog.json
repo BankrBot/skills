@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "slug": "agichainai-exit-check",
+  "provider": "AGIChainAI",
+  "providerUrl": "https://agichainai.com",
+  "logo": "logo.svg",
+  "demo": {
+    "title": "exit-check.sh",
+    "language": "bash",
+    "code": "# Before a buy: can this Base token be sold again?\ncurl -s \"https://agichainai-notary.aslanklc04.workers.dev/token-check/lite?token=0x940181a94A35A4569E4529A3CDfB74e38FD98631\"\n\n# While holding: can this wallet still sell everything?\ncurl -s \"https://agichainai-notary.aslanklc04.workers.dev/exit-check/lite?wallet=0xYOUR_WALLET\""
+  },
+  "setup": [
+    "No API key or account needed",
+    "Give a Base token address before a buy, or a wallet address to check its positions",
+    "Free summaries: 20 token checks and 10 wallet checks a day per IP",
+    "Optional paid detail over x402 in USDC on Base"
+  ],
+  "install": {
+    "type": "bankr",
+    "repoPath": "agichainai-exit-check",
+    "command": "install the agichainai-exit-check skill from https://github.com/BankrBot/skills/tree/main/agichainai-exit-check"
+  }
+}
