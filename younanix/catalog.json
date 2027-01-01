@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "slug": "younanix",
+  "provider": "Younanix",
+  "providerUrl": "https://www.younanix.com",
+  "logo": "logo.png",
+  "demo": {
+    "title": "younanix.sh",
+    "language": "bash",
+    "code": "# 1. Free: inspect Younanix discovery manifest and OpenAPI spec\ncurl -sSL https://www.younanix.com/.well-known/x402.json | jq .\n\n# 2. Free: run a public architecture check (no auth required)\ncurl -sS -X POST \"https://bbuaschzvigwmoxekmoo.supabase.co/functions/v1/landing-audit\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"mode\":\"manual\",\"objective\":\"Verify x402 paid response usability\",\"stack\":[\"x402\",\"base\"],\"plan\":\"Serve 402 challenge and return schema-validated JSON after Base USDC settlement.\"}' | jq .\n\n# 3. Paid x402 Quick Scan (URL mode): inspect 402 terms first, then pay only with user consent\ncurl -sS -i -X POST \"https://bbuaschzvigwmoxekmoo.supabase.co/functions/v1/audit-x402/quick\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"mode\":\"url\",\"url\":\"https://example.com\"}'"
+  },
+  "setup": [
+    "No API key needed: start with free discovery files at https://www.younanix.com/.well-known/x402.json and the free public check at POST /landing-audit",
+    "Always use https://www.younanix.com (or pass -L on the apex domain) so 302 redirects are followed cleanly",
+    "For paid x402 URL scans (POST /audit-x402/quick), inspect the live 402 PAYMENT-REQUIRED header first and get explicit user approval before signing Base USDC payment",
+    "For Arete engineering postmortem queries, use our hosted Bankr x402 Cloud endpoint at https://x402.bankr.bot/0x3a8cdbf03de37e3eb52a600c5b36332f8f34dde7/younanix-memory"
+  ],
+  "install": {
+    "type": "bankr",
+    "repoPath": "younanix",
+    "command": "install the younanix skill from https://github.com/BankrBot/skills/tree/main/younanix"
+  }
+}
