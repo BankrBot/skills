@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "slug": "wallet-verify-i84145",
+  "provider": "jambohuggy",
+  "providerUrl": "https://github.com/jambohuggy",
+  "logo": null,
+  "demo": null,
+  "setup": [],
+  "install": {
+    "type": "bankr",
+    "repoPath": "wallet-verify-i84145",
+    "command": "install the wallet-verify-i84145 skill from https://github.com/BankrBot/skills/tree/main/wallet-verify-i84145"
+  }
+}
