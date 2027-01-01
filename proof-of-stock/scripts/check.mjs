@@ -33,11 +33,13 @@ function parse (argv) {
   let usd = null
   const weaker = args.includes('--weaker')
   if (weaker) args.splice(args.indexOf('--weaker'), 1)
-  const u = args.indexOf('--buy')
+  if (args.filter((a) => a === '--buy' || a.startsWith('--buy=')).length > 1) return { error: 'give --buy once' }
+  const u = args.findIndex((a) => a === '--buy' || a.startsWith('--buy='))
   if (u >= 0) {
-    const v = String(args[u + 1] || '')
+    const inline = args[u] !== '--buy'
+    const v = String((inline ? args[u].slice('--buy='.length) : args[u + 1]) || '')
     if (!/^\d{1,6}(\.\d{1,2})?$/.test(v) || !(Number(v) > 0)) return { error: '--buy takes an amount in US dollars, such as --buy 50' }
-    usd = Number(v); args.splice(u, 2)
+    usd = Number(v); args.splice(u, inline ? 1 : 2)
   }
   if (weaker && usd === null) return { error: '--weaker goes only with --buy' }
   if (args.filter((a) => a === '--chain' || a.startsWith('--chain=')).length > 1) return { error: 'give --chain once' }
@@ -82,10 +84,12 @@ function buyLines (r, usd, weaker) {
     const why = r && (r.status === 429 || r.status === 402) ? 'rate limited, try again in a minute' : 'the buy check could not be made'
     return { code: 3, lines: [`Buy check: UNAVAILABLE (${why}). Do not treat this as allowed.`] }
   }
-  const failed = words(b.rules.filter((x) => x && x.ok === false).map((x) => x.rule))
-  const unchecked = words(b.rules.filter((x) => x && x.ok !== true && x.ok !== false).map((x) => x.rule))
-  // An "allow" beside a failed or unchecked rule contradicts itself: read it the cautious way.
-  const decision = b.decision === 'allow' && (failed.length || unchecked.length) ? 'unknown' : b.decision
+  const notPassed = b.rules.filter((x) => !x || x.ok !== true)
+  const failed = words(notPassed.filter((x) => x && x.ok === false).map((x) => x.rule))
+  const unchecked = words(notPassed.filter((x) => x && x.ok !== false).map((x) => x.rule))
+  // An "allow" beside a rule that did not pass, or beside no rules at all, is read the cautious way. It is counted on
+  // the rules as they came, not on the names kept for printing.
+  const decision = b.decision === 'allow' && (notPassed.length || !b.rules.length) ? 'unknown' : b.decision
   const lines = [`Buy check for $${usd}: ${decision.toUpperCase()}${weaker ? ' (weaker check, asked for with --weaker)' : ''}.`]
   if (failed.length) lines.push(`  failed: ${failed.join(', ')}`)
   if (unchecked.length) lines.push(`  could not be checked: ${unchecked.join(', ')}`)
