@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "slug": "diamond-pretrade-check",
+  "provider": "Diamond",
+  "providerUrl": "https://diamond.btc-intel.workers.dev",
+  "logo": null,
+  "demo": {
+    "title": "diamond.sh",
+    "language": "bash",
+    "code": "# Check live offers without payment or a wallet.\ncurl -q -fsS --max-time 25 'https://diamond.btc-intel.workers.dev/api/offers?product=fees&max_usdc=0.10'\ncurl -q -fsS --max-time 25 'https://diamond.btc-intel.workers.dev/api/offers?product=token_risk&max_usdc=0.10'\n\n# Optional free trial with public Wrapped Ether on Base.\n# Stop on HTTP 402. No payment is sent.\ncurl -q -sS -i --max-time 25 'https://diamond.btc-intel.workers.dev/api/x402/token_risk?token=0x4200000000000000000000000000000000000006&trial=1'"
+  },
+  "setup": [
+    "Try a public token in the browser at https://diamond.btc-intel.workers.dev/checkout?product=token_risk&ref=bankr",
+    "For Aave V3 flash loans on Base, use the free read-only preflight for USDC, WETH or cbBTC at https://github.com/labtest669-ai/diamond-pretrade-guard/tree/main/flash-loan",
+    "Choose one optional token or address report for your route at https://diamond.btc-intel.workers.dev/quickstart#flash-loan. Never pay without approval.",
+    "Choose Use example, then Run free check. Up to 3 checks per caller share a pool of 30 per UTC day.",
+    "For a paid result, review the live price first. These checks cost 0.10 USDC each on Base. A wallet approval or an authorized x402 client is required.",
+    "For a report without an address, preview Bitcoin Market Pulse at https://diamond.btc-intel.workers.dev/checkout?product=pulse&ref=bankr"
+  ],
+  "install": {
+    "type": "bankr",
+    "repoPath": "diamond-pretrade-check",
+    "command": "install the diamond-pretrade-check skill from https://github.com/BankrBot/skills/tree/main/diamond-pretrade-check"
+  }
+}
