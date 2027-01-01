@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "slug": "bitspay-guardrails",
+  "provider": "BITSPay",
+  "providerUrl": "https://bitspayus.com",
+  "logo": "logo.svg",
+  "demo": {
+    "title": "bitspay-guardrails.sh",
+    "language": "bash",
+    "code": "# Register a governed business wallet\ncurl -s -X POST $BITSPAY_API_URL/v1/auth/register \\\n  -H 'Content-Type: application/json' \\\n  -d '{\"name\":\"Acme LLC\",\"email\":\"ops@acme.com\",\"password\":\"<8+ chars>\"}'\n\n# Create a wallet with hard spending limits\ncurl -s -X POST $BITSPAY_API_URL/v1/wallets/create \\\n  -H \"Authorization: Bearer $BITSPAY_TOKEN\" -H 'Content-Type: application/json' \\\n  -d '{\"name\":\"Supplier payments\",\"rules\":{\"perTxnMaxCents\":250000,\"dailyCapCents\":500000,\"approvalThresholdCents\":50000},\"categories\":[\"materials\",\"api\",\"vendor\"],\"whitelist\":[\"SupplierWalletAddress\"]}'\n\n# Pay — guardrails run on every call\ncurl -s -X POST $BITSPAY_API_URL/v1/wallets/$WALLET_ID/pay \\\n  -H \"Authorization: Bearer $BITSPAY_TOKEN\" -H 'Content-Type: application/json' \\\n  -d '{\"amountCents\":120000,\"currency\":\"USD\",\"recipientAddress\":\"SupplierWalletAddress\",\"category\":\"materials\"}'\n# 403 + guardrailResult = blocked (surface to human). pending_approval = human signs off."
+  },
+  "setup": [
+    "No signup in-app — the API is plain HTTP behind your own deployment",
+    "Set `BITSPAY_API_URL` to the deployment URL and `BITSPAY_TOKEN` to the JWT from /v1/auth/login",
+    "Register a business account, create a governed wallet, then pay through it",
+    "Anything over the approval threshold stops and waits for a human; a 403 names the rule that fired"
+  ],
+  "install": {
+    "type": "bankr",
+    "repoPath": "bitspay-guardrails",
+    "command": "install the bitspay-guardrails skill from https://github.com/BankrBot/skills/tree/main/bitspay-guardrails"
+  }
+}
