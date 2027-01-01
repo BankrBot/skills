@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "slug": "prprobe-i84145",
+  "provider": "jambohuggy",
+  "providerUrl": "https://github.com/jambohuggy",
+  "logo": null,
+  "demo": null,
+  "setup": [],
+  "install": {
+    "type": "bankr",
+    "repoPath": "prprobe-i84145",
+    "command": "install the prprobe-i84145 skill from https://github.com/BankrBot/skills/tree/main/prprobe-i84145"
+  }
+}
