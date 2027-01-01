@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "slug": "lockout",
+  "provider": "lockout",
+  "providerUrl": "https://lockout.exchange",
+  "logo": "logo.svg",
+  "demo": {
+    "title": "markets.sh",
+    "language": "bash",
+    "code": "curl -q -4 -fsS --proto '=https' --max-time 25 -w '\\n%{http_code}\\n' 'https://lockout.exchange/api/v1/markets?factory=0x0d0Ec8F1FcE3b6c24dF96EaE6e321d170be90Ca2' |\n  jq -es 'select(length == 2 and .[1] == 200) | .[0] | select(.chainId == 4663 and .version == \"v2\" and .factory == \"0x0d0Ec8F1FcE3b6c24dF96EaE6e321d170be90Ca2\" and .feedScope == \"FACTORY\" and (.assets | type) == \"array\") | {blockNumber, stocks: [.assets[] | {symbol, stock}]}'"
+  },
+  "setup": [
+    "Run the demo with curl and jq. Reading markets takes no wallet or key. Use a v2 account address to see its session rules.",
+    "For quotes and simulations, connect https://lockout.exchange/mcp separately over HTTP with no authentication.",
+    "One buy requires a sealed v2 account with USDG, an unused grant and the pinned scoped-buy reader in a persistent local profile with Node 22.12+ and npm.",
+    "Only the named executor can submit. Require explicit permission, location eligibility, a compatible Bankr Wallet API policy and ETH for gas on chain 4663. Stop if any check fails."
+  ],
+  "install": {
+    "type": "bankr",
+    "repoPath": "lockout",
+    "command": "install the lockout skill from https://github.com/BankrBot/skills/tree/main/lockout"
+  }
+}
