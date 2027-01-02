@@ -1,6 +1,6 @@
 # Token Deployment Reference
 
-Launch ERC-20 tokens on **Base**, **Robinhood Chain**, **Arbitrum One**, **Arc**, **BNB Chain**, **Ethereum** and **Elysium**. A launch that names no provider runs on the **Bankr Hook** (Bankr's Uniswap v4 hook, `provider: "bankr_v4"`) on every chain but Elysium, which uses **Bankr Launch v3**. **Solana token launches are not supported.** Tokens launched earlier on Doppler, Launch v3 or Clanker stay claimable — fee claims auto-detect each.
+Launch ERC-20 tokens on **Base**, **Robinhood Chain**, **Arbitrum One**, **Arc**, **BNB Chain**, **Ethereum**, **Ink** and **Elysium**. A launch that names no provider runs on the **Bankr Hook** (Bankr's Uniswap v4 hook, `provider: "bankr_v4"`) on every chain but Elysium, which uses **Bankr Launch v3**. **Solana token launches are not supported.** Tokens launched earlier on Doppler, Launch v3 or Clanker stay claimable — fee claims auto-detect each.
 
 The deploy, quote-token and fee endpoints are in the [OpenAPI spec](https://docs.bankr.bot/openapi/api.yaml) and the Hook's `bankrV4` options in the [Deploy reference](https://docs.bankr.bot/token-launching/api-reference/deploy-token-launch); the narrative guide is the [token launching overview](https://docs.bankr.bot/token-launching/overview).
 
@@ -14,11 +14,12 @@ The deploy, quote-token and fee endpoints are in the [OpenAPI spec](https://docs
 | Arc | Bankr Hook | USDC | — |
 | BNB Chain | Bankr Hook | WBNB | USDT, USDC |
 | Ethereum | Bankr Hook | WETH | USDC |
+| Ink | Bankr Hook | WETH | USDC |
 | Elysium | Bankr Launch v3 | WHYPE | — |
 
 - **Retail launches are never gas-sponsored.** The launch wallet pays the network fee in the chain's native token (USDC on Arc, HYPE on Elysium); a Bankr Hook launch the wallet can't pay for is refused before anything is sent (`400`, `code: launch_gas`, with the amounts). On Ethereum the agent states the fee estimate first and launches only on a yes. Partner launches follow their organization's gas policy. Where Bankr does sponsor gas (fee claims, transfers), a non-partner wallet gets at most **10 sponsored transactions and $3 of sponsored gas per 24-hour window** — past either, it pays its own gas.
 - **The default chain differs by surface.** `bankr launch` and the web launch form preselect **Base**; the agent and `POST /token-launches/deploy` fall back to **Robinhood Chain**. Name the chain whenever it matters.
-- `bankr launch --chain` takes `base`, `robinhood` or `arbitrum`. Launch on the other chains through the agent ("launch X on bnb"), the web form or the deploy API (`"chain": "arc"`, `"bnb"`, `"ethereum"` or `"elysium"`).
+- `bankr launch --chain` takes `base`, `robinhood` or `arbitrum`. Launch on the other chains through the agent ("launch X on bnb"), the web form or the deploy API (`"chain": "arc"`, `"bnb"`, `"ethereum"`, `"ink"` or `"elysium"`).
 - **Doppler** serves partner-key launches (Base only) and the tokens launched before the Hook. Where new Doppler launches are closed, a retail launch that sends `"provider": "doppler"` is refused with `400` "New Doppler launches are closed on …" or launched on the chain's default provider; read `provider` in the response.
 - Launching needs no tokenized-stock location verification — not for a Robinhood Chain memecoin, not for a stock-paired pool; only trading the stock itself does. Launches have their own region gate (see [Limits](#limits-and-eligibility)).
 
@@ -60,11 +61,11 @@ With `--ni`, `bankr launch` needs `--name`; everything else falls back to Base, 
 |-----------|-----------------|
 | **Creator** — the fee recipients, claimable anytime | **0.95%** |
 | Bankr treasury | 0.475% |
-| Bankr flywheel (BNKR buybacks and Bankr-owned BNKR liquidity) | 0.2375% |
-| The coin's holders | 0.0875% |
+| BNKR stakers on Base, Bankr on every other chain | 0.175% |
+| Bankr flywheel (BNKR buybacks and Bankr-owned BNKR liquidity) | 0.15% |
 
 - **Locked liquidity is off by default.** `bankrV4.economics.autoLpBps`, or asking the agent to lock a percentage of the fees as liquidity, moves that share of the creator's 0.95% into the pool for good.
-- **Creator vesting is on by default:** 15% of supply vests over **1 year with a 30-day cliff**. `bankrV4.vestPercent` sets another percentage (up to 50); "deploy with no vesting", `disableVesting: true`, `--no-vesting` or **No vesting** in the web form turns it off.
+- **Creator vesting is on by default:** 15% of supply vests to the first fee recipient (to the launching wallet when that recipient is a contract) over **1 year with a 30-day cliff**. `bankrV4.vestPercent` sets another percentage (up to 50); "deploy with no vesting", `disableVesting: true`, `--no-vesting` or **No vesting** in the web form turns it off.
 - **Wallet cap:** for the first 24 hours no wallet may hold more than **2% of supply**. Separate from the anti-snipe fee decay at launch.
 - `degenMode: true` (or asking for "degen mode" by name) starts the coin at a $2,500 market cap; a token *named* DEGEN does not enable it.
 - Fee schedules never change retroactively: older tokens keep the schedule they launched with.
@@ -82,10 +83,13 @@ The vesting endpoints serve Hook, Doppler and Launch v3 launches:
 | Endpoint | Auth | Purpose |
 |---|---|---|
 | `GET /token-launches/{tokenAddress}/vesting?beneficiary=0x…` | None | Schedule and position: `phase` (`cliff` \| `vesting` \| `complete`), `cliffEndsAt`, `vestingEndsAt`, `claimableAmount`, `lockedAmount`, `unlockedPercent`, and whether `beneficiary` is `eligible`. `404` for a non-Bankr token |
-| `POST /token-launches/{tokenAddress}/vesting/build-claim` | None | Unsigned `release()` for an external wallet (body `{ "beneficiaryAddress": "0x…" }`); `release()` pays only `msg.sender`, so holding the key is the authorization |
+| `POST /token-launches/{tokenAddress}/vesting/build-claim` | None | Unsigned claim for an external wallet to send (body `{ "beneficiaryAddress": "0x…" }`); it pays only the vest's current recipient |
 | `POST /token-launches/{tokenAddress}/vesting/claim` | Same as fee claims | Custodial claim from your Bankr wallet |
+| `POST /token-launches/{tokenAddress}/vesting/build-transfer` | None | Unsigned transfer of the whole vest to another wallet, for an external wallet that is a vesting wallet's beneficiary |
 
 A claim releases everything vested at the moment it mines. Agent: "How much of my MTK allocation has vested?", "Claim my vested MTK".
+
+Hook coins launched from a Bankr wallet since 31 December 2026 hold the vest in a **vesting wallet**, whose beneficiary can hand the whole vest on, for good, in one transaction. A Bankr wallet does that with **Transfer vesting** on the token page at bankr.bot, never with an API key. Which older vests can be redirected is in [Transferring a vest](https://docs.bankr.bot/token-launching/overview#transferring-a-vest).
 
 ### Pairing the pool with another quote token
 
@@ -137,7 +141,7 @@ On a v3 launch, options go in the deploy body's `launchV3` object (the agent tak
 | `POST /launch-v3/{token}/holders/build-claim` | `…/holders/claim` | Holder-reward claim |
 | `POST /launch-v3/{token}/fees/build-claim` | — | Creator fee claim |
 
-The builders take no credential (an `X-API-Key` is simply ignored); the transaction signature authorizes the write. The custodial routes never read `X-API-Key`, so a key-only request gets `401`. From an API key, use the builder — or `POST /token-launches/{tokenAddress}/fees/claim` for fees. Both recipient paths answer `403` unless the signer is the current recipient and `400` when `newRecipient` already is. Claim accrued fees first if they should stay with the old address; the creator-vesting allocation stays with the recipient recorded at launch.
+The builders take no credential (an `X-API-Key` is simply ignored); the transaction signature authorizes the write. The custodial routes never read `X-API-Key`, so a key-only request gets `401`. From an API key, use the builder — or `POST /token-launches/{tokenAddress}/fees/claim` for fees. Both recipient paths answer `403` unless the signer is the current recipient and `400` when `newRecipient` already is. Claim accrued fees first if they should stay with the old address; the creator vest doesn't move with it.
 
 ## Limits and eligibility
 
@@ -151,7 +155,7 @@ Every provider shares these; the gates run on every launch path (API, web, agent
 | Same token name | 3 per account per hour; 10 across all accounts per hour |
 | Fee-recipient address | 20 launches per 24 h across all accounts |
 | Per network (IP) | 10 successful non-partner API or web deploys per client IP per 24 h (`429` "Too many token deployments from this network") — the ceiling a single deploying host hits first, so pace deploys |
-| Email-only wallet | Can't launch until 72 h old; linking an X, Farcaster or Telegram account lifts the wait |
+| Email-only wallet | Can't launch until 72 h old; linking an X, Farcaster or Telegram account doesn't shorten the wait |
 | Region | Launches are geo-gated |
 | Bankr Club gate | A runtime switch that may be on. When it is, a wallet without Bankr Club gets `403` "Token launches are available to Bankr Club members only."; partner deploys are exempt |
 | Wallet age / minimum ETH | Runtime switches that may be on (24 h wallet age, a minimum native balance) — handle `TOKEN_LAUNCH_WALLET_TOO_NEW` and `TOKEN_LAUNCH_MIN_BALANCE_REQUIRED`. Arc's 0.5 USDC and Elysium's 0.01 HYPE minimums always apply |
@@ -164,7 +168,7 @@ Every provider shares these; the gates run on every launch path (API, web, agent
 | Response | Meaning | Do |
 |---|---|---|
 | `429` | A quota, rate, name, fee-recipient, lookup, IP, simulation or in-flight limit, named in `code` (e.g. `launch_quota_exceeded`, `deploy_burst_limit`, `deploy_in_flight_limit`) | Wait for `Retry-After` when it's sent, otherwise the window; don't retry into it |
-| `403 TOKEN_LAUNCH_NOT_AVAILABLE` | Deliberately generic: a region block, or an email-only wallet inside its 72 h wait | Link X, Farcaster or Telegram if the wallet is email-only; otherwise treat as terminal |
+| `403 TOKEN_LAUNCH_NOT_AVAILABLE` | Deliberately generic: a region block, or an email-only wallet inside its 72 h wait | If the wallet is email-only, retry once it is 72 h old; otherwise treat as terminal |
 | `403 TOKEN_LAUNCH_MIN_BALANCE_REQUIRED` | Below the chain's minimum native balance | Fund the wallet |
 | `403 TOKEN_LAUNCH_WALLET_TOO_NEW` | The wallet is younger than the 24 h minimum (a runtime switch) | Wait it out, or launch from an older wallet |
 | `403` Token launches are available to Bankr Club members only | The Club-only gate is on | Launch from a Bankr Club wallet |
@@ -176,7 +180,7 @@ Every provider shares these; the gates run on every launch path (API, web, agent
 ## After launch
 
 - **Claim fees:** "Claim fees for my token MTK", `bankr fees` / `bankr fees claim <tokenAddress>`, or `POST /token-launches/{tokenAddress}/fees/claim` (auto-detects Doppler, Clanker, Launch v3 or the Bankr Hook). "Claim legacy Clanker fees" covers older tokens. On a Bankr Hook coin the agent also claims holder rewards, an extension payee's fees and every Hook coin's fees on a chain at once, and moves one fee recipient's share to a new wallet. `GET /token-launches/{tokenAddress}/fees` reads a Hook coin's claimable fees too (`source: "bankr_v4"`, no history).
-- **Transfer fee rights (Doppler):** see [Transferring fees](https://docs.bankr.bot/token-launching/transferring-fees). Fees not yet claimed go to whoever is the beneficiary at claim time, so claim first; the vesting allocation stays with the original recipient.
+- **Transfer fee rights (Doppler):** see [Transferring fees](https://docs.bankr.bot/token-launching/transferring-fees). Fees not yet claimed go to whoever is the beneficiary at claim time, so claim first; the vest stays where it is and moves only by [its own transfer](#vesting-endpoints).
 - **Name and logo:** the fee recipient can set a Bankr-only display name and logo (Discover, the token page) from Bankr Console's token drawer or `PATCH /token-launches/{tokenAddress}/metadata` with `name` and/or `imageUri` (`null` clears). The on-chain name, symbol and launch metadata are immutable. Legacy Clanker tokens can still have their image and metadata updated through the agent.
 - **Taking profit (Glidepath):** builders exit gradually with a **Glidepath** — a capped, AI-paced sell set up from the token page at [bankr.bot](https://bankr.bot) for Base and Robinhood Chain launches; a web feature, not a CLI/API action ([Glidepath docs](https://docs.bankr.bot/token-launching/glidepath)). On Base, Bankr may refuse to sell a token you earn fees on through its swap and order tools and point you to Glidepath instead; buying and transferring are never affected.
 - **Raydium CPMM lock NFTs (Solana):** "claim my Raydium CPMM fees" claims the trading fees of a Raydium CPMM locked-liquidity position whose lock NFT the wallet holds. It covers that position only, not tokens launched through Bankr, which use the fee claim above.

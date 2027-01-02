@@ -16,13 +16,13 @@ The CLI resolves the gateway key as `BANKR_LLM_KEY`, then `llmKey` in `~/.bankr/
 
 ## Models
 
-Use bare, dotted IDs (`claude-opus-5.5`) in API calls and `bankr/<id>` in OpenClaw and OpenCode. The catalog changes often, so list it rather than guessing. `bankr llm models` prints the live IDs with the privacy tiers each supports (`--zdr` / `--private` filter the list). `GET /v1/models` adds context window, modalities and pricing, and the Models tab at bankr.bot/llm shows pricing too. Some current IDs:
+Use bare, dotted IDs (`claude-opus-5.6`) in API calls and `bankr/<id>` in OpenClaw and OpenCode. The catalog changes often, so list it rather than guessing. `bankr llm models` prints the live IDs with the privacy tiers each supports (`--zdr` / `--private` filter the list). `GET /v1/models` adds context window, modalities and pricing, and the Models tab at bankr.bot/llm shows pricing too. Some current IDs:
 
 | Provider | Examples |
 |----------|----------|
-| Anthropic | `claude-fable-5.2`, `claude-opus-5.5`, `claude-sonnet-5.5`, `claude-haiku-5.5` |
-| Google | `gemini-3.8-flash` (the Bankr agent's default model), `gemini-4-carbon`, `gemini-4-argon`, `gemini-4-hydrogen`, `gemini-4-neon`, `gemma-4-31b-it` |
-| Meta | `muse-wonder`, `muse-ember` |
+| Anthropic | `claude-fable-5.2`, `claude-opus-5.6`, `claude-sonnet-5.6`, `claude-haiku-5.5` |
+| Google | `gemini-3.8-flash` (the Bankr agent's default model), `gemini-4-carbon`, `gemini-4-argon`, `gemini-4-neon`, `gemini-helium`, `gemma-4-31b-it` |
+| Meta | `muse-wonder`, `muse-ember-1.1` |
 | OpenAI | `gpt-6.2-sol`, `gpt-6.3-astra`, `gpt-6.1-terra`, `gpt-6-luna` |
 | xAI | `grok-4.7`, `grok-4.20` |
 | DeepSeek | `deepseek-v4-pro-0813`, `deepseek-v4.1-flash` |
@@ -33,7 +33,7 @@ Use bare, dotted IDs (`claude-opus-5.5`) in API calls and `bankr/<id>` in OpenCl
 
 - Anthropic-style IDs work too: `claude-opus-4-8` and date-suffixed IDs map to the dotted form, and Claude Code's `[1m]` suffix is stripped.
 - An unknown ID returns `400 unsupported_model`. Deprecated IDs leave the listing but keep working until removed (see [Model deprecation](#model-deprecation)).
-- Decision models (`gemini-decision-1`, `sage-2`, `jev-1.13`) answer typed questions with probabilities, on `/v1/systemone` only: chat endpoints refuse them with `400`. See [Decision models](https://docs.bankr.bot/llm-gateway/decision-models).
+- Decision models (`gemini-decision-2`, `sage-2`, `jev-1.13`) answer typed questions with probabilities, on `/v1/systemone` only: chat endpoints refuse them with `400`. See [Decision models](https://docs.bankr.bot/llm-gateway/decision-models).
 - **Per-model discounts** (some for everyone, some for Bankr Club or partner wallets) are time-limited and applied automatically at billing. `GET /v1/models` shows a discount when one applies to you.
 
 ## Privacy Tiers
@@ -77,7 +77,7 @@ How the effective tier is decided:
 Max Mode runs the Bankr agent itself on a gateway model instead of its default (`gemini-3.8-flash`), billed per token from LLM credits. It is the pay-per-use alternative to Bankr Club for agent access, and it works with external/connected wallets, which Club checkout doesn't. Docs: [Max Mode](https://docs.bankr.bot/llm-gateway/max-mode).
 
 - **Only frontier, flagship and balanced lines are offered.** Light models such as `claude-haiku-4.5`, `gpt-5.6-luna` or `glm-5.3-flash` stay available on the gateway API, but the Agent API answers `400` if you ask for one in Max Mode.
-- **Per request:** `bankr agent "analyze my portfolio" --model claude-opus-5.5` (or `-m`), or `maxMode: { "enabled": true, "model": "<id>" }` on `POST /agent/prompt`. The CLI accepts only the two newest releases of each offered line and rejects other IDs before sending. The API also accepts an older release of an offered line while the gateway still serves it.
+- **Per request:** `bankr agent "analyze my portfolio" --model claude-opus-5.6` (or `-m`), or `maxMode: { "enabled": true, "model": "<id>" }` on `POST /agent/prompt`. The CLI accepts only the two newest releases of each offered line and rejects other IDs before sending. The API also accepts an older release of an offered line while the gateway still serves it.
 - **Wallet-wide:** choosing **Max** in Bankr Console's composer mode menu, and a model in its picker, saves the choice on the wallet; in Bankr Console, on X, Telegram, Farcaster or text, asking Bankr to switch to a named model (or back to Fast) does the same. It then applies everywhere: web, X, Farcaster, Telegram, automations, and CLI or API prompts sent without `--model`. If the gateway later removes the saved model, the saved choice moves to its replacement or the newest model in the same line; if Max Mode stops offering it, Max Mode is switched off. A removed model named explicitly in a request gets the `410` instead.
 - **Credits are enforced per LLM call.** Your effective balance (spendable credit minus usage metered but not yet deducted) must be positive to start, and it becomes the run's budget, re-checked before every model call. When it runs out, the turn stops and what it did so far stays in the thread. The daily spend budget stops runs the same way.
 - **Out of credits at the start:** in chat (Bankr Console, text, X), a saved (wallet-wide) choice answers on Fast with a one-line notice (silently on X) and resumes Max after a top-up. Agent API and CLI prompts never fall back: the job fails with a top-up message (without Bankr Club the API answers `403 subscription_required` first). Webhook runs and platforms where Fast needs Bankr Club are refused too, with a top-up message only where Bankr can reply directly (a DM, Telegram), and automations skip the run, pausing after three misses.

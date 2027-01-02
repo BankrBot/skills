@@ -1,6 +1,6 @@
 ---
 name: bankr
-description: Bankr is an AI crypto agent with its own wallets, a direct Wallet API and a pay-as-you-go LLM gateway, driven by the `bankr` CLI or the REST API. Use it when the user wants to trade or swap crypto or tokenized stocks, check balances or PnL, send tokens, trade perps (Hyperliquid, Avantis) or prediction markets (Polymarket), buy, sell or mint NFTs, look up prices, market data or token research, claim Merkl rewards, browse the web through the agent, launch a token or claim its fees, automate orders, sign or submit transactions, call or deploy x402 paid endpoints, store files on their wallet, or use and pay for LLMs through Bankr. Chains: Base, Ethereum, Polygon, Solana, Unichain, World Chain, Arbitrum, BNB Chain, Robinhood Chain, Arc and Elysium.
+description: Bankr is an AI crypto agent with its own wallets, a direct Wallet API and a pay-as-you-go LLM gateway, driven by the `bankr` CLI or the REST API. Use it when the user wants to trade or swap crypto or tokenized stocks, check balances or PnL, send tokens, trade perps (Hyperliquid, Avantis) or prediction markets (Polymarket), buy, sell or mint NFTs, look up prices, market data or token research, claim Merkl rewards, browse the web through the agent, launch a token or claim its fees, automate orders, sign or submit transactions, call or deploy x402 paid endpoints, store files on their wallet, or use and pay for LLMs through Bankr. Chains: Base, Ethereum, Polygon, Solana, Unichain, World Chain, Arbitrum, BNB Chain, Robinhood Chain, Arc, Elysium and Ink.
 metadata:
   {
     "clawdbot":
@@ -163,6 +163,7 @@ Capabilities without a reference file:
 
 - **Merkl rewards** on Base and Robinhood Chain: the agent can check what the user has earned, claim it (embedded Bankr wallets only), and list live campaigns by APR. For example: `bankr agent "Do I have any Merkl rewards to claim?"`.
 - **Web browsing:** for Bankr Club members, the agent can drive a headless browser from Bankr Console or a Farcaster direct cast. It isn't available over the Agent API (so not from the CLI), in Telegram, or in public posts ([docs](https://docs.bankr.bot/browser/overview)).
+- **Savings** earns interest on USDC on Base and stays spendable: most USDC spends on Base draw on it once the wallet's own USDC runs short. Ask the agent to add, check or withdraw ([docs](https://docs.bankr.bot/features/savings)).
 - **BNKR staking** on Base: stake, claim or unstake by asking the agent or at bankr.bot/stake; unstaking waits out a 48-hour cooldown ([docs](https://docs.bankr.bot/features/staking)).
 - **Webhooks:** `bankr webhooks` deploys endpoints that trigger the agent from external events ([docs](https://docs.bankr.bot/webhooks/overview)).
 - **Questions about Bankr itself:** the agent answers from Bankr's own documentation (official links, channels, how features work) and abstains instead of guessing.
@@ -182,11 +183,12 @@ Capabilities without a reference file:
 
 ## Chains
 
-Bankr supports Base, Ethereum, Polygon, Unichain, World Chain, Arbitrum, BNB Chain, Robinhood Chain, Arc, Elysium and Solana:
+Bankr supports Base, Ethereum, Polygon, Unichain, World Chain, Arbitrum, BNB Chain, Robinhood Chain, Arc, Elysium, Ink and Solana:
 
 - **Robinhood Chain** (chainId 4663) settles in USDG and hosts Robinhood's tokenized stocks.
 - **Arc** (chainId 5042) is Circle's L1, where USDC is the gas token. It has no aggregator swaps yet, and its gas isn't sponsored.
 - **Elysium** (chainId 99901) is Kinetiq's L2 on HyperEVM, where HYPE is the gas token and gas isn't sponsored. Swaps stay on Elysium's own pools (no cross-chain swaps), orders are limit and plain stop only, and HYPE bridges to and from HyperEVM. Name Elysium when sending HYPE there: HYPE with no chain means Hyperliquid's.
+- **Ink** (chainId 57073) is Kraken's L2, where ETH is the gas token and gas isn't sponsored.
 - **Base** also hosts the B20 tokenized equities.
 
 More in [docs.bankr.bot/getting-started/supported-chains](https://docs.bankr.bot/getting-started/supported-chains).

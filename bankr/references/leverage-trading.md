@@ -27,7 +27,7 @@ Name the venue in the prompt ("on hyperliquid", "on avantis"). A broad "show my 
 
 **TP/SL.** On a new position, give an absolute price, an ROE percent ("200% take profit") or a price move ("stop loss if price drops by $5000"). A stop loss at or past the liquidation price, or a take profit on the wrong side of entry, is refused before anything is sent. On an open position, changing TP/SL is a signed request to Avantis: the reply shows the levels Avantis actually stored (it may cap a take profit at the pair's maximum gain), or says the change isn't visible yet — check the position before relying on it. Connected wallets change TP/SL in the Avantis app.
 
-**Pricing.** Opens are priced from Avantis' own feed and fail if the feed is unavailable. **Closing never depends on the price feed** — a close is a market close and still goes through when pricing is down; only the PnL card is less detailed.
+**Pricing.** Opens are priced from Avantis' own feed and fail if the feed is unavailable. **Closing doesn't need the price feed** — Bankr still sends the close when pricing is down, but Avantis has to carry it out. If it doesn't, Bankr says the close didn't go through; try again later.
 
 ## Common Issues (Avantis)
 
@@ -36,5 +36,5 @@ Name the venue in the prompt ("on hyperliquid", "on avantis"). A broad "show my 
 | "Market for this pair is closed" | Wait for the underlying market to open |
 | "Position size … is below the minimum" | Increase collateral or leverage |
 | "Insufficient USDC balance" | Hold USDC on Base; an explicit trade lets Bankr swap owned native tokens or stablecoins into it first |
-| "Avantis is currently experiencing issues and trading pairs are unavailable" | Avantis' API is down; retry later — closes still work |
+| "Avantis is currently experiencing issues and trading pairs are unavailable" | Avantis' API is down; retry later. Bankr can still send a close, which Avantis has to carry out |
 | "Asset '…' not found" | Search the pair list for the right name |

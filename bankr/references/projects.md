@@ -9,7 +9,7 @@ Project pages at [bankr.bot/projects](https://bankr.bot/projects) showcase a pro
 Only `projectName` is required, and a wallet can hold several projects.
 
 - **Linking a token is optional.** To link one, the wallet must have launched it through Bankr or be one of its fee beneficiaries (Bankr's own fee wallets never qualify). An ineligible token is refused with `403`. Check first with `GET /agent/profile/token-eligibility?address=0x…`, which answers `200` with `eligible: false` rather than an error, because part of the check is on-chain.
-- **Derived fields aren't accepted as input:** `tokenChainId` (one of base, ethereum, polygon, solana, robinhood, arbitrum) and `tokenSymbol` come from the token, `tokenName` too unless you set it, and `twitterUsername` comes from the wallet's linked X account. That X account also supplies `profileImageUrl` when you don't send one.
+- **Derived fields aren't accepted as input:** `tokenChainId` (one of base, ethereum, polygon, solana, robinhood, arbitrum, arc, elysium, bnb, ink) and `tokenSymbol` come from the token, `tokenName` too unless you set it, and `twitterUsername` comes from the wallet's linked X account. That X account also supplies `profileImageUrl` when you don't send one.
 - **Everything else is optional:** `description` (up to 2,000 characters), `website`, `profileImageUrl`, `teamMembers` (up to 20, each with up to 10 links), `products` and `revenueSources` (up to 20 each), `projectImages` (up to 3 URLs), `tags` (up to 10) and `isPublished`. The [OpenAPI spec](https://docs.bankr.bot/openapi/api.yaml) has every field and limit.
 
 ## Review and Visibility

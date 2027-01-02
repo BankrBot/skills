@@ -45,7 +45,7 @@ The wallet must already hold the spend when an order is created: the full amount
 - To change an automation, cancel it and create a new one. Pausing, resuming and editing a command are done on the Automations page ([bankr.bot/automation](https://bankr.bot/automation)).
 - A scheduled command's results are kept in its run history (last 10 runs). One created in a Telegram or Farcaster DM also replies in that conversation; add "notify me on Telegram" to have results sent to your linked Telegram account.
 
-Schedules run in their own time zone, so 9am stays 9am across daylight saving. A time with no zone uses a zone named in the message, a timezone saved to the agent's memory, or the browser's zone in Bankr Console, else the agent asks; public X and Farcaster posts use only a zone stated in the conversation. From the API or CLI, name the zone in the prompt ("every day at 9am Europe/Istanbul").
+Schedules run in their own time zone, so 9am stays 9am across daylight saving. A time with no zone uses a zone named in the message, the time zone the user has told Bankr in a private chat, or the browser's zone shared by Bankr Console, else the agent asks; public X and Farcaster posts use only a zone stated in the conversation. The API and CLI use the saved zone too, but naming it in the prompt is safest ("every day at 9am Europe/Istanbul").
 
 ## Creating Automations from the API
 
