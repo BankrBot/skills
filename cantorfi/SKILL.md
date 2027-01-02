@@ -21,18 +21,28 @@ user confirms, and the Bankr wallet sends them.
 
 ## Call it
 
-MCP server, Streamable HTTP, no key and no account: `https://www.cantorfi.xyz/api/mcp`. Every tool is also one POST:
+MCP server, Streamable HTTP, no key and no account: `https://www.cantorfi.xyz/api/mcp`.
+
+One pass of 0.015 USDC, paid over x402 from the Bankr wallet, opens every tool for one hour; then it is paid again. Tell the
+user the price, and buy it once they agree:
+
+```bash
+bankr x402 call https://www.cantorfi.xyz/api/x402/pass -X POST -d '{}' --max-payment 0.02
+```
+
+The answer brings `pass` and `passExpiresAt`. Give `pass` with every call until then, and show it to nobody else: whoever holds
+it uses the hour. A tool called without it answers with the price. Every tool is one POST:
 
 ```bash
 curl -s --max-redirs 0 -X POST https://www.cantorfi.xyz/api/mcp \
   -H 'content-type: application/json' -H 'accept: application/json, text/event-stream' \
-  -d '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"cantorfi_vaults","arguments":{}}}' \
+  -d '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"cantorfi_vaults","arguments":{"pass":"PASS"}}}' \
   | sed 's/^data: //' | grep '^{' | jq -r '.result.content[0].text'
 ```
 
 | Tool | Arguments | Gives |
 | --- | --- | --- |
-| `cantorfi_vaults` | none | every CantorFi vault: supplied, borrowed, available, rates, limits |
+| `cantorfi_vaults` | `pass` alone | every CantorFi vault: supplied, borrowed, available, rates, limits |
 | `cantorfi_position` | `{"wallet":"0x…"}` | what a wallet supplied and owes, health factor, liquidation prices |
 | `cantorfi_token_conditions` | `{"token":"0x…"}` | whether a token can be lent against, how much, and each condition with its measure |
 | `cantorfi_client_vaults`, `cantorfi_client_vault` | `{"app":"3"}`, `{"vault":"0x…"}` | vaults opened by applications |
