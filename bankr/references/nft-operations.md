@@ -1,6 +1,6 @@
 # NFT Operations Reference
 
-Browse, buy, sell, mint and transfer NFTs through OpenSea on **Ethereum, Base, Polygon, Unichain, Arbitrum and Robinhood Chain**.
+Browse, buy, sell, mint and transfer NFTs through OpenSea on **Ethereum, Base, Polygon, Unichain, Arbitrum and Robinhood Chain**, and, all but minting, on **Ink**.
 
 ## What the agent can do
 
