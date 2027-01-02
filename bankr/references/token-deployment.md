@@ -141,7 +141,7 @@ On a v3 launch, options go in the deploy body's `launchV3` object (the agent tak
 | `POST /launch-v3/{token}/holders/build-claim` | `…/holders/claim` | Holder-reward claim |
 | `POST /launch-v3/{token}/fees/build-claim` | — | Creator fee claim |
 
-The builders take no credential (an `X-API-Key` is simply ignored); the transaction signature authorizes the write. The custodial routes never read `X-API-Key`, so a key-only request gets `401`. From an API key, use the builder — or `POST /token-launches/{tokenAddress}/fees/claim` for fees. Both recipient paths answer `403` unless the signer is the current recipient and `400` when `newRecipient` already is. Claim accrued fees first if they should stay with the old address; the creator-vesting allocation stays with the recipient recorded at launch.
+The builders take no credential (an `X-API-Key` is simply ignored); the transaction signature authorizes the write. The custodial routes never read `X-API-Key`, so a key-only request gets `401`. From an API key, use the builder — or `POST /token-launches/{tokenAddress}/fees/claim` for fees. Both recipient paths answer `403` unless the signer is the current recipient and `400` when `newRecipient` already is. Claim accrued fees first if they should stay with the old address; the creator vest doesn't move with it.
 
 ## Limits and eligibility
 
@@ -155,7 +155,7 @@ Every provider shares these; the gates run on every launch path (API, web, agent
 | Same token name | 3 per account per hour; 10 across all accounts per hour |
 | Fee-recipient address | 20 launches per 24 h across all accounts |
 | Per network (IP) | 10 successful non-partner API or web deploys per client IP per 24 h (`429` "Too many token deployments from this network") — the ceiling a single deploying host hits first, so pace deploys |
-| Email-only wallet | Can't launch until 72 h old; linking an X, Farcaster or Telegram account lifts the wait |
+| Email-only wallet | Can't launch until 72 h old; linking an X, Farcaster or Telegram account doesn't shorten the wait |
 | Region | Launches are geo-gated |
 | Bankr Club gate | A runtime switch that may be on. When it is, a wallet without Bankr Club gets `403` "Token launches are available to Bankr Club members only."; partner deploys are exempt |
 | Wallet age / minimum ETH | Runtime switches that may be on (24 h wallet age, a minimum native balance) — handle `TOKEN_LAUNCH_WALLET_TOO_NEW` and `TOKEN_LAUNCH_MIN_BALANCE_REQUIRED`. Arc's 0.5 USDC and Elysium's 0.01 HYPE minimums always apply |
@@ -168,7 +168,7 @@ Every provider shares these; the gates run on every launch path (API, web, agent
 | Response | Meaning | Do |
 |---|---|---|
 | `429` | A quota, rate, name, fee-recipient, lookup, IP, simulation or in-flight limit, named in `code` (e.g. `launch_quota_exceeded`, `deploy_burst_limit`, `deploy_in_flight_limit`) | Wait for `Retry-After` when it's sent, otherwise the window; don't retry into it |
-| `403 TOKEN_LAUNCH_NOT_AVAILABLE` | Deliberately generic: a region block, or an email-only wallet inside its 72 h wait | Link X, Farcaster or Telegram if the wallet is email-only; otherwise treat as terminal |
+| `403 TOKEN_LAUNCH_NOT_AVAILABLE` | Deliberately generic: a region block, or an email-only wallet inside its 72 h wait | If the wallet is email-only, retry once it is 72 h old; otherwise treat as terminal |
 | `403 TOKEN_LAUNCH_MIN_BALANCE_REQUIRED` | Below the chain's minimum native balance | Fund the wallet |
 | `403 TOKEN_LAUNCH_WALLET_TOO_NEW` | The wallet is younger than the 24 h minimum (a runtime switch) | Wait it out, or launch from an older wallet |
 | `403` Token launches are available to Bankr Club members only | The Club-only gate is on | Launch from a Bankr Club wallet |
