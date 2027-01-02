@@ -201,7 +201,9 @@ facts about what the wallet actually has to do, so the checks are right:
    `cancelled`, `shipped` with tracking delivered, `complete` for a pickup
    that was collected. It deletes the
    trigger when no file is open. Poll at most every 10 minutes: the server
-   rate-limits by IP (429), and agents on one host share that limit.
+   rate-limits by IP (429), and agents on one host share that limit. A
+   webhook nudge (see "Webhook nudges") runs the same handling for one
+   paid order, except paying.
 
 4. **Telegram push for the milestones, from the automation.** With
    `send_telegram_message`, send one message per change, never more:
@@ -277,6 +279,78 @@ A public post can start an order. Nothing private goes back into public view.
 9. **Resuming.** Save the quote in `/d3myur/quotes/` as usual. The user can
    continue from any interface you serve them on, so there is no code to
    hand out.
+
+## Apps you build for the user (viewers, timelines, dashboards)
+
+A runtime that hosts apps (on Bankr, an app under bankr.bot/apps) may show
+the user their D3MYUR quotes and orders. Build it from the `/d3myur` files
+(see State) and the status replies. D3MYUR has no separate viewer API.
+
+1. **One user, signed in.** A page shows one user's own files, and only
+   after that user's own sign-in. A page anyone can open (a public feed, a
+   shared link, a showcase) shows nothing from `/d3myur`: no quote, price,
+   preview, status, or order.
+2. **Never on any page, signed in or not:** `statusUrl` or any link that
+   carries `k=`, `receiptUrl`, `acceptUrl`, `declineUrl`, `verifyUrl` (in
+   `shipping` or `payment.fallback`), `linkStatusUrl`, and `shippingUrl`.
+   The shipping link is single use (whoever opens it first enters the
+   delivery address) and often goes to a different person, so it is sent
+   in the private chat only (Running on Bankr, item 4). Buttons call your
+   own backend, which reads the URL from the file. No raw D3MYUR API URL
+   appears in a page or in its client-side state.
+3. **Upload links.** An `uploadUrl` may sit behind a button on the
+   signed-in page. Never show it as text or keep it after it is used.
+4. **Previews.** `previewUrl` images appear on the signed-in page only. A
+   self-likeness preview shows a real person: never cache it outside
+   `/d3myur`, and drop it when the quote file is deleted.
+5. **Words come from the reply.** Show the price, print time, size, and
+   status exactly as the server returned them. Your own checks appear as
+   "first check done; D3MYUR's operator reviews every order before
+   anything prints". Nothing on a page says "approved" until the status
+   says `approved`.
+6. **Timeline.** The status reply holds the current state only. Each time
+   you observe a new status (schedule, nudge, or the user asking), append
+   `{"status", "at"}` to the order file's `history` (State) before you
+   report it. The timeline is that list. Carrier and tracking appear on the
+   signed-in page only.
+7. **Buttons never decide for the user.** A page may request a revision
+   (`POST /agent/quote/{quoteId}/revise`) and start an upload. Consent,
+   paying, accepting or declining a change, and cancelling happen in the
+   chat, in the user's own words (Consent and approval; When the operator
+   proposes a change). A button never records consent and never moves
+   money.
+8. **Features the manifest does not list do not exist.** Token-holder
+   features, a timeline field from the server, or any route not in
+   `GET /agent` is shown as nothing at all, not as "coming soon" from
+   D3MYUR.
+
+## Webhook nudges (notifyUrl into your runtime)
+
+Polling works everywhere. A runtime that can receive HTTP can also be
+nudged the moment a paid order changes.
+
+1. **Scope.** `notifyUrl` exists only when the manifest lists it under
+   the order endpoint, and it covers paid orders only. Quotes waiting for
+   approval are still polled (Running on Bankr, item 3).
+2. **On Bankr.** Deploy a webhook handler (`bankr webhooks deploy`) and
+   pass its URL as `notifyUrl` in the order JSON (Flow, step 4). Keep the
+   handler read-only.
+3. **The handler treats the POST as a nudge, nothing more.** It reads
+   `orderId` from the body, checks it matches `^ORD-[0-9]{4,}$`, and
+   returns a prompt like: "D3MYUR order ORD-0042 may have changed. Read its
+   statusUrl from /d3myur/orders/ORD-0042.json, fetch it, and report the
+   change." The prompt never carries the body's `statusUrl`, `status`, or
+   any other body field. An `orderId` with no order file is ignored.
+4. **Trust only your own fetch.** The body is signed
+   (`X-D3MYUR-Signature`, keyed with the `k` in the statusUrl). Verify it
+   if your handler can read that key; either way, act only on what your
+   own GET of `statusUrl` returns.
+5. **A nudge never moves money.** The run it starts reads, records, and
+   reports. Paying stays with the scheduled automation and the yes the
+   user gave at consent (Running on Bankr, items 3 and 5).
+6. **Keep the schedule as a backstop.** D3MYUR retries a failed push for
+   about 31 minutes, then skips that status, so the 1 to 2 hour schedule
+   still runs. Ignore a nudge for an order you fetched in the last minute.
 
 ## How to run the conversation
 
@@ -810,8 +884,9 @@ start a new quote from scratch. Use
      `{event, orderId, status,
      statusUrl, at}` on every status change, signed `X-D3MYUR-Signature:
      sha256=<HMAC-SHA256 of the raw body>` keyed with the `k` value in your
-     statusUrl. Verify it, then GET statusUrl for the details (the body
-     never carries the shipping link).
+     statusUrl. Verify it where your receiver can read the key; either way,
+     GET statusUrl and act only on that reply (the body never carries the
+     shipping link). See "Webhook nudges".
    A bad `notifyUrl` is refused with 400 BEFORE any payment.
 5. **Order (x402).** `POST /agent/order/{quoteId}` with JSON
    `{"payer": "<the consenting wallet>", "contact": "<how to reach them>", "expectedUsd": <the price the user confirmed>}`
@@ -971,8 +1046,12 @@ durable files). Four folders; create each one before its first write:
 {"orderId": "...", "statusUrl": "<EXACT url incl. ?k=>", "quoteId": "...",
  "confirmedUsd": 0.0, "lastStatus": "...", "lastReportedStatus": "...",
  "attestTx": "0x... (image and model orders)", "orderCode": "XXXXX-XXXXX",
- "createdAt": "ISO-8601"}
+ "createdAt": "ISO-8601",
+ "history": [{"status": "received", "at": "ISO-8601"}]}
 ```
+
+  Append to `history` once per new status you observe, before reporting
+  it; an app's timeline reads this list (Apps you build for the user).
 
 - `/d3myur/uploads/<imageRef>.json`: the upload record for image and
   model orders, saved exactly as returned (`imageHash`, `commitment`, the
